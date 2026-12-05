@@ -1,11 +1,12 @@
 """Independent verifier for ATLAS evidence packages (Section 9.3).
 
 Implemented checks: V1 (ledger chain), V2 (signed checkpoints), V3 (approvals and
-authorization), V7 (suitability of executed baskets, see ``independent_compliance``), V8
-(passive-breach detection and management, see ``passive``) and V12 (summary consistency).
-V4 to V6 and V9 to V11 are not implemented and are reported as such in
-``verification_report.json``; parts of V4 (approval binding to basket, snapshot and ruleset)
-are covered inside V7.
+authorization), V4 (binding), V7 (suitability of executed baskets, see
+``independent_compliance``), V8 (passive-breach detection and management, see ``passive``),
+V9 (liquidity), V10 (market and ruleset consistency), V11 (look-ahead) and V12 (summary
+consistency); V4 and V9 to V11 are in ``evidence_checks``, with their exact scope. V5 (state
+reconstruction) and V6 (accounting) are not implemented and are reported as such in
+``verification_report.json``.
 
 The verifier imports nothing from ``compliance/``, ``accounting/``, ``execution/``,
 ``liquidity/``, ``simulation/``, ``agents/``, ``crypto/`` or ``core/``; only data contracts from
@@ -19,6 +20,13 @@ from pathlib import Path
 from atlas.contracts.files import RunManifest, SummaryFile
 from atlas.contracts.ledger_records import LedgerRecord
 from atlas.verifier.authorization import verify_authorization, verify_checkpoints
+from atlas.verifier.evidence_checks import (
+    load_snapshots,
+    verify_binding,
+    verify_liquidity,
+    verify_look_ahead,
+    verify_market_consistency,
+)
 from atlas.verifier.independent_canonical import genesis_hash, record_hash
 from atlas.verifier.independent_compliance import verify_suitability
 from atlas.verifier.independent_crypto import PublicKey
@@ -26,12 +34,8 @@ from atlas.verifier.passive import PassiveOutcome, verify_passive_breaches
 from atlas.verifier.results import VerificationCheck, VerificationReport, fail, pass_
 
 NOT_IMPLEMENTED: tuple[str, ...] = (
-    "V4_BINDING (partly covered by V7)",
     "V5_STATE_RECONSTRUCTION",
     "V6_ACCOUNTING",
-    "V9_LIQUIDITY",
-    "V10_MARKET_CONSISTENCY",
-    "V11_LOOK_AHEAD",
 )
 
 # Backwards-compatible names for callers of the original module.
@@ -114,6 +118,12 @@ def _profiles(initial_obj: object) -> tuple[dict[str, dict[str, dict]], dict[str
     return versioned, initial
 
 
+def _instruments(initial_obj: object) -> dict[str, dict]:  # type: ignore[type-arg]
+    if not isinstance(initial_obj, dict):
+        raise ValueError("initial_state.json is not an object")
+    return {str(k): dict(v) for k, v in dict(initial_obj["instruments"]["instruments"]).items()}
+
+
 def verify_package(results_dir: Path | str) -> VerificationReport:
     """Verify a generated package without importing production execution/compliance modules."""
     root = Path(results_dir)
@@ -133,6 +143,7 @@ def _verify(root: Path) -> VerificationReport:
         "rules.json",
         "initial_state.json",
         "public_key.pem",
+        "market_snapshots.jsonl",
     )
     missing = [f for f in required if not (root / f).exists()]
     if missing:
@@ -150,8 +161,14 @@ def _verify(root: Path) -> VerificationReport:
         summary = SummaryFile.model_validate_json(
             (root / "summary.json").read_text(encoding="utf-8")
         )
-        ruleset_hashes, rules_by_version = _rules_by_version(_load_json(root / "rules.json"))
-        versioned_profiles, initial_versions = _profiles(_load_json(root / "initial_state.json"))
+        rules_obj = _load_json(root / "rules.json")
+        ruleset_hashes, rules_by_version = _rules_by_version(rules_obj)
+        if not isinstance(rules_obj, dict):
+            raise TypeError("rules.json is not an object")
+        snapshots = load_snapshots(root / "market_snapshots.jsonl")
+        initial_obj = _load_json(root / "initial_state.json")
+        versioned_profiles, initial_versions = _profiles(initial_obj)
+        instruments = _instruments(initial_obj)
     except (ValueError, KeyError, TypeError) as exc:
         return VerificationReport(
             "FAIL",
@@ -195,7 +212,11 @@ def _verify(root: Path) -> VerificationReport:
         "infeasible_accounts": sum(1 for s in v8.final_states.values() if s == "INFEASIBLE"),
     }
     v12 = _verify_summary(manifest=manifest, summary=summary, records=records, recomputed=counters)
-    checks = (v1, v2, v3.check, v7.check, v8.check, v12)
+    v4 = verify_binding(records=records, rules_obj=rules_obj)
+    v9 = verify_liquidity(records=records, snapshots=snapshots, instruments=instruments)
+    v10 = verify_market_consistency(records=records, snapshots=snapshots, rules_obj=rules_obj)
+    v11 = verify_look_ahead(records=records, snapshots=snapshots)
+    checks = (v1, v2, v3.check, v4, v7.check, v8.check, v9, v10, v11, v12)
     return VerificationReport(
         "PASS" if all(c.status == "PASS" for c in checks) else "FAIL",
         checks,

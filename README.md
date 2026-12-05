@@ -26,7 +26,11 @@ V1_LEDGER_CHAIN: PASS — verified <n> records
 V2_CHECKPOINTS: PASS — ...
 V3_APPROVALS: PASS — ...; unauthorized_executions=0
 V7_SUITABILITY: PASS — ...; executed_unsuitable_trades=0
+V4_BINDING: PASS — ...
 V8_PASSIVE_BREACHES: PASS — ...; unmanaged_passive_breaches=0
+V9_LIQUIDITY: PASS — ...
+V10_MARKET_CONSISTENCY: PASS — ...
+V11_LOOK_AHEAD: PASS — ...
 V12_SUMMARY: PASS — manifest hash and 6 counters agree with the evidence
 /app/results/report.html
 golden hash: MATCH <logical ledger hash>
@@ -66,12 +70,17 @@ The verifier (`src/atlas/verifier`, imports only `atlas.contracts`) implements:
 | V1 | Hash chain from genesis, sequence, record schema |
 | V2 | Ed25519 checkpoint signatures; the last record is a signed checkpoint |
 | V3 | Every approval's signature, payload hash, nonce; every `TXN` covered by a single-use approval with equal legs, session window and limit prices |
+| V4 | Every executed approval bound to its basket's legs, the account version rebuilt from the ledger, the active ruleset and the session's snapshot |
 | V7 | Every executed basket bound to an `APPROVE` verdict; pre-trade state equals the sweep; cure mode and gate decision re-derived |
 | V8 | Passive breaches detected and escalated within the R25 window |
+| V9 | Every liquidity clearing recomputed (pro rata, lots, cursor, minimum ticket); executions within allocations |
+| V10 | Snapshot hashes recompute and match `SESSION_OPEN`; ruleset hashes recompute and match the run header |
+| V11 | No quote, event, proposal or approval uses a fact published after its session |
 | V12 | Summary counters equal the recomputed counters |
 
-V4, V5, V6, V9, V10 and V11 are **not implemented**; `verification_report.json` lists them
-under `not_implemented`. Scope limits are in `docs/verification_plan.md`.
+V5 (state reconstruction) and V6 (accounting) are **not implemented**;
+`verification_report.json` lists them under `not_implemented`. Scope limits are in
+`docs/verification_plan.md`.
 
 ## Tests, benchmark
 

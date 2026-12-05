@@ -49,7 +49,9 @@ insider; each fails the intended verifier check. Z3 (`atlas prove`) proves on th
 ratio-rule model that acceptance implies `10000*E <= L*N + b` (b: grandfather baseline) and
 that the 128-bit cross-multiplication is exact; five deliberately broken models are caught.
 The spec's F1 without `b` is false under grandfathering (Z3 counterexample, logged as a spec
-gap). Not done: Z3 F2 to F8, mutation testing, verifier checks V4 to V6 and V9 to V11.
+gap). The verifier also recomputes every liquidity clearing, snapshot and ruleset hash, approval
+binding and look-ahead (V4, V9 to V11). Not done: Z3 F2 to F8, mutation testing, verifier V5
+(state reconstruction) and V6 (accounting).
 
 ## 6. Empirical Benchmarks & Performance Metrics
 

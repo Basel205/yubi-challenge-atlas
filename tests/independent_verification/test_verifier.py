@@ -13,15 +13,19 @@ import json
 import shutil
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from atlas.contracts.approvals import ApprovalPayload
+from atlas.contracts.ledger_records import LedgerRecord
 from atlas.crypto.keys import RunSigner
 from atlas.crypto.signing import sign_approval, sign_checkpoint
 from atlas.orchestration.config import load_run_config
 from atlas.orchestration.runner import run_simulation
 from atlas.verifier import verify_package
+from atlas.verifier.engine import _load_records as _load_ledger
+from atlas.verifier.evidence_checks import load_snapshots, snapshot_hash, verify_look_ahead
 from atlas.verifier.independent_canonical import canonical_bytes, genesis_hash, record_hash
 from atlas.verifier.independent_compliance import verdict_evidence_hash
 
@@ -372,4 +376,252 @@ def test_v12_detects_misreported_counter(evidence: Path) -> None:
 @pytest.mark.independent_verification
 def test_missing_evidence_file_fails_closed(evidence: Path) -> None:
     (evidence / "public_key.pem").unlink()
+    assert verify_package(evidence).status == "FAIL"
+
+
+# V4, V9, V10, V11 (evidence_checks). Edits to market_snapshots.jsonl or rules.json need no
+# reseal: those files are not chained, which is what V10 is for.
+
+
+def _find(records: list[Record], pred: Callable[[Record], bool]) -> Record:
+    return next(r for r in records if pred(r))
+
+
+def _p(rec: Record) -> Any:
+    """Record payload as untyped JSON, for terse test edits."""
+    return rec["payload"]
+
+
+def _reseal_edit(d: Path, edit: Callable[[list[Record]], None]) -> dict[str, str]:
+    records = _records(d)
+    edit(records)
+    _reseal(d, records, _signer())
+    return _semantic_status(d)
+
+
+def _semantic_status(d: Path) -> dict[str, str]:
+    """Like ``_status``, but a FAIL must be a finding, not unreadable evidence."""
+    report = verify_package(d)
+    for c in report.checks:
+        assert "malformed evidence" not in c.detail, c
+    return {c.name.split("_", 1)[0]: c.status for c in report.checks}
+
+
+def _approval(rec: Record) -> dict[str, Any]:
+    inner = _p(rec)["payload"]
+    assert isinstance(inner, dict)
+    return inner
+
+
+def _snapshots(d: Path) -> list[dict[str, Any]]:
+    lines = (d / "market_snapshots.jsonl").read_text(encoding="utf-8").splitlines()
+    return [json.loads(line) for line in lines if line]
+
+
+def _write_snapshots(d: Path, snaps: list[dict[str, Any]]) -> None:
+    text = "".join(json.dumps(s, sort_keys=True, separators=(",", ":")) + "\n" for s in snaps)
+    (d / "market_snapshots.jsonl").write_text(text, encoding="utf-8")
+
+
+@pytest.mark.independent_verification
+def test_new_checks_pass_on_clean_evidence_and_are_not_vacuous(evidence: Path) -> None:
+    report = verify_package(evidence)
+    assert report.status == "PASS", report.as_dict()
+    for name in ("V4", "V9", "V10", "V11"):
+        assert report.check(name).status == "PASS"
+    types = [r["type"] for r in _records(evidence)]
+    assert types.count("TXN") > 0 and types.count("LIQUIDITY_CLEARED") > 0
+    assert set(report.not_implemented) == {
+        "V5_STATE_RECONSTRUCTION",
+        "V6_ACCOUNTING",
+    }
+
+
+@pytest.mark.independent_verification
+def test_v4_detects_approval_for_a_stale_account_version(evidence: Path) -> None:
+    def edit(records: list[Record]) -> None:
+        ap = _approval(_find(records, lambda r: r["type"] == "APPROVAL"))
+        version = ap["account_version"]
+        assert isinstance(version, int)
+        ap["account_version"] = version - 1
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V3"] == "PASS"
+    assert status["V4"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v4_detects_approval_under_another_ruleset(evidence: Path) -> None:
+    rules = json.loads((evidence / "rules.json").read_text(encoding="utf-8"))
+    hashes = sorted(rules["hashes"].values())
+    assert len(hashes) >= 2
+
+    def edit(records: list[Record]) -> None:
+        ap = _approval(_find(records, lambda r: r["type"] == "APPROVAL"))
+        ap["ruleset_hash"] = next(h for h in hashes if h != ap["ruleset_hash"])
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V3"] == "PASS"
+    assert status["V4"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v4_detects_approval_legs_that_differ_from_the_verdict(evidence: Path) -> None:
+    def edit(records: list[Record]) -> None:
+        txn = _find(records, lambda r: r["type"] == "TXN")
+        verdict = _find(
+            records,
+            lambda r: (
+                r["type"] == "VERDICT"
+                and _p(r)["allocated_basket"]["basket_id"] == _p(txn)["basket_id"]
+            ),
+        )
+        legs = _p(verdict)["allocated_basket"]["legs"]
+        legs[0]["quantity"] += 1
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V4"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v9_detects_execution_above_its_allocation(evidence: Path) -> None:
+    def edit(records: list[Record]) -> None:
+        txn = _find(records, lambda r: r["type"] == "TXN")
+        bid = _p(txn)["basket_id"]
+        clearing = _find(
+            records,
+            lambda r: (
+                r["type"] == "LIQUIDITY_CLEARED"
+                and any(a["basket_id"] == bid for a in _p(r)["allocations"])
+            ),
+        )
+        for a in _p(clearing)["allocations"]:
+            if a["basket_id"] == bid:
+                a["allocated"] -= 1
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V9"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v9_detects_capacity_that_differs_from_the_snapshot(evidence: Path) -> None:
+    def edit(records: list[Record]) -> None:
+        clearing = _find(records, lambda r: r["type"] == "LIQUIDITY_CLEARED")
+        cap = _p(clearing)["session_capacity_units"]
+        assert isinstance(cap, int)
+        _p(clearing)["session_capacity_units"] = cap * 10
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V9"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v9_detects_a_rewritten_fairness_cursor(evidence: Path) -> None:
+    def edit(records: list[Record]) -> None:
+        clearing = _find(records, lambda r: r["type"] == "LIQUIDITY_CLEARED")
+        _p(clearing)["cursor_after"] = "C999"
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V9"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v10_detects_an_edited_quote(evidence: Path) -> None:
+    snaps = _snapshots(evidence)
+    quote = snaps[1]["quotes"][0]
+    quote["clean_price"] = "1.000000"
+    _write_snapshots(evidence, snaps)
+    assert _semantic_status(evidence)["V10"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v10_detects_an_edited_ruleset(evidence: Path) -> None:
+    path = evidence / "rules.json"
+    rules = json.loads(path.read_text(encoding="utf-8"))
+    first = sorted(rules["versions"])[0]
+    rules["versions"][first]["globals"]["at_risk_bps"] += 1
+    path.write_text(json.dumps(rules), encoding="utf-8")
+    assert _semantic_status(evidence)["V10"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v11_detects_proposal_based_on_a_later_snapshot(evidence: Path) -> None:
+    def edit(records: list[Record]) -> None:
+        rec = _find(records, lambda r: r["type"] == "PROPOSAL")
+        later = _find(
+            records,
+            lambda r: (
+                r["type"] == "SESSION_OPEN" and int(str(r["session"])) > int(str(rec["session"]))
+            ),
+        )
+        basket = _p(rec)["basket"]
+        assert isinstance(basket, dict)
+        basket["based_on_snapshot_id"] = _p(later)["snapshot_id"]
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V1"] == "PASS"
+    assert status["V11"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v11_detects_event_applied_before_it_was_available(evidence: Path) -> None:
+    """The 10-session fixture has no events, so one is appended to the parsed ledger."""
+    records = _load_ledger(evidence / "ledger.jsonl")
+    snaps = load_snapshots(evidence / "market_snapshots.jsonl")
+    assert verify_look_ahead(records=records, snapshots=snaps).status == "PASS"
+    event = {
+        "account_id": "C001",
+        "available_session": 4,
+        "event_id": "E-0004-CLIENT_DEPOSIT-001",
+        "event_session": 4,
+        "instrument_id": None,
+        "payload": {"amount_paise": 100},
+        "type": "CLIENT_DEPOSIT",
+    }
+    late = LedgerRecord.model_validate(
+        {
+            "seq": len(records) + 1,
+            "session": 3,
+            "type": "EVENT_APPLIED",
+            "payload": {
+                "account_id": "C001",
+                "applied_paise": 100,
+                "event": event,
+                "shortfall_paise": None,
+                "state_hash_after": "0" * 64,
+                "version_after": 99,
+            },
+            "prev_hash": records[-1].hash,
+            "hash": "0" * 64,
+        }
+    )
+    check = verify_look_ahead(records=[*records, late], snapshots=snaps)
+    assert check.status == "FAIL" and check.first_failing_seq == late.seq
+
+
+@pytest.mark.independent_verification
+def test_v11_detects_a_rating_shown_before_publication(evidence: Path) -> None:
+    """Resealed snapshot: hash recomputed in the file and SESSION_OPEN, so V10 still passes."""
+    snaps = _snapshots(evidence)
+    snap = snaps[2]
+    quote = snap["quotes"][0]
+    quote["rating_available_session"] = int(str(snap["session"])) + 5
+    snap["snapshot_hash"] = snapshot_hash(snap)
+    _write_snapshots(evidence, snaps)
+
+    def edit(records: list[Record]) -> None:
+        rec = _find(
+            records,
+            lambda r: r["type"] == "SESSION_OPEN" and r["session"] == snap["session"],
+        )
+        _p(rec)["snapshot_hash"] = snap["snapshot_hash"]
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V10"] == "PASS"
+    assert status["V11"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_missing_snapshots_file_fails_closed(evidence: Path) -> None:
+    (evidence / "market_snapshots.jsonl").unlink()
     assert verify_package(evidence).status == "FAIL"
