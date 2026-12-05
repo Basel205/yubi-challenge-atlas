@@ -19,7 +19,7 @@ test:
 	uv run pytest
 
 run-local:
-	uv run atlas run-all --config configs/sample.yaml --out results
+	uv run atlas run-all --config configs/sample.yaml --out results --golden benchmarks/golden/sample_logical_hash.txt
 
 run:
 	docker build -t atlas:local .

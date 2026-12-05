@@ -1,6 +1,6 @@
 # ATLAS workstream status
 
-Updated: 2026-12-05 late evening IST (M1 to M3 done).
+Updated: 2026-12-05 night IST (M1 to M4 done).
 Specification: `docs/ATLAS_IMPLEMENTATION_SPEC.md` version 1.2. Section 20 (deadline scope),
 item T and ADR-0010 were approved by the candidate on 2026-12-05.
 Branch: `ws/e-hardening` (from `main` at `daeec8c`). Next steps: `docs/HANDOFF.md`.
@@ -47,6 +47,7 @@ failing lint and type checks. That is no longer true.
 | `atlas verify` | PASS (V1, V3, V12), 11 s |
 | Full run after M1 to M3 (2026-12-05 23:10 IST, 500 sessions, workers 4, Windows host) | Exit 0, 105 s wall including `uv run` (summary `wall_seconds` 99.4), ledger 117,682,100 bytes, 58,792 records, 931 executed baskets |
 | `atlas verify` after M3 (same package) | PASS on V1, V2 (20 checkpoints), V3 (931 approvals), V7 (931 baskets), V8 (401 breach account-sessions), V12; 9.9 s; recomputed `unauthorized_executions` 0, `executed_unsuitable_trades` 0, `unmanaged_passive_breaches` 0 |
+| Docker run after M4 (2026-12-05 night, not a clean timing: host was running pytest at the same time) | Exit 0, golden MATCH, verify PASS. 5 m 45 s for `docker run`; summary `wall_seconds` 336.5 versus 99.4 on the host. The 90 s container budget (spec 12) is not met yet; cause not separated (CPU contention or bind-mount write speed). M7 must measure on an idle host. |
 | Workers 1 vs 4 (50 sessions) | Identical except key-derived `CHECKPOINT` fields (ADR-0010) |
 
 ## Must items (spec 20.2, HANDOFF section 4)
@@ -56,7 +57,7 @@ failing lint and type checks. That is no longer true.
 | M1 ADR-0010 | Done | `tests/determinism/test_cli_logical_hash.py`: two CLI runs (workers 1 and 4, different ephemeral keys, 4 sessions) give byte-identical ledgers and one logical hash |
 | M2 honest counters | Done | `orchestration/counters.py` measures `unauthorized_executions`, `executed_unsuitable_trades`, `unmanaged_passive_breaches` from records (no constants); `tests/integration/test_safety_counters.py` shows a forged TXN is counted |
 | M3 verifier V2, V7, V8 | Done | V1, V2, V3 (strengthened: signatures, single use, window, legs, prices), V7 (scoped), V8 (scoped), V12 (counters); one or more tamper tests per check; scope in `docs/verification_plan.md` |
-| M4 golden hash | Pending | |
+| M4 golden hash | Done | `benchmarks/golden/sample_logical_hash.txt` = `fec8425a…c8480` from `atlas run --config configs/sample.yaml`. `atlas run-all --golden FILE` exits 4 on mismatch; the Docker `CMD` and `make run-local` pass it. The Linux container (`docker run atlas:local`) printed `golden hash: MATCH`, so Windows host and Linux image agree. |
 | M5 no-hardcoded-ids, out-of-sample | Pending | |
 | M6 quick benchmark | Pending | |
 | M7 delivery | Pending | |

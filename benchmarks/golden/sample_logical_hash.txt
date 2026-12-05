@@ -1,0 +1,3 @@
+# Logical ledger hash of `atlas run --config configs/sample.yaml` (spec 8.3, ADR-0010).
+# Independent of worker count and signing key. Regenerate only after an intended logic change.
+fec8425a66cad2044dba86d44c8cbf94dd0d7d2cf1aea15e1219ce91222c8480

@@ -1615,7 +1615,7 @@ No number in prose or in `SUBMISSION.md` without a source file under `benchmarks
 |---|---|---|---|
 | `atlas run` | Run the simulation, write the evidence package | `--config`, `--clients`, `--instruments`, `--scenario`, `--rules`, `--seed`, `--workers`, `--out`, `--resume`, `--fsync-policy`, `--live-llm` | 0 ok, 2 invariant failure, 3 input validation error |
 | `atlas verify RESULTS_DIR` | Independent verification | `--expect-hash`, `--json` | 0 all PASS, 1 any FAIL |
-| `atlas run-all` | `run`, then `verify`, `report`, summary (this is the container default) | as `run` | non-zero if any step fails |
+| `atlas run-all` | `run`, then `verify`, `report`, summary (this is the container default) | as `run`, plus `--golden FILE` | non-zero if any step fails; 4 if the logical ledger hash differs from `--golden` |
 | `atlas report RESULTS_DIR` | Build `report.html` | | |
 | `atlas replay RESULTS_DIR` | State replay (and decision replay with `--decisions`) | | 0 if hashes match |
 | `atlas generate-data` | `universe`, `clients`, `all`, `--variant oos`, `--seed` | | |

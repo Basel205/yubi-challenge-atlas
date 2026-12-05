@@ -86,6 +86,7 @@ Yubi Engineering Campus Challenge Problem 5 (`docs/VIT X Yubi Assignment  (1).pd
   ```python
   from atlas.orchestration.config import load_run_config
   from atlas.orchestration.runner import run_simulation
+
   run_simulation(load_run_config(overrides={"num_sessions": 50, "workers": 1}), output_dir=...)
   ```
 
