@@ -112,6 +112,7 @@ def max_buy_quantity(
             session_date=session_date,
             pending_ruleset=pending_ruleset,
             mint_approval=False,
+            compute_evidence_hash=False,
         )
         return verdict.decision == "APPROVE"
 

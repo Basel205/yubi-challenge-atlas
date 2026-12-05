@@ -30,6 +30,7 @@ from atlas.contracts.messages import (
 from atlas.contracts.results import BasketVerdict, RuleResult, StateEvaluation
 from atlas.contracts.rules import RuleSetDef
 from atlas.contracts.trades import TradeBasket
+from atlas.core.errors import InvariantViolation
 from atlas.core.rng import StreamFactory
 from atlas.domain.account import AccountState
 from atlas.domain.market import AgentView
@@ -257,14 +258,84 @@ def _evaluate_account_task(task: AccountDecisionTask) -> AccountDecisionResult:
     )
 
 
+def _failed_account_result(task: AccountDecisionTask, exc: Exception) -> AccountDecisionResult:
+    """Fail-closed result for one account whose Step 5 pipeline raised (P6, Section 8.1).
+
+    The account proposes nothing this session; an INCIDENT records the error and the
+    run continues with the other accounts.
+    """
+    details = f"Step 5 decision pipeline failed: {type(exc).__name__}: {exc}"[:500]
+    return AccountDecisionResult(
+        account_id=task.account.account_id,
+        proposals=(),
+        updated_target_weights_bps=None,
+        soft_alerts=(),
+        objective_unattainable=False,
+        unattainable_reason=None,
+        updated_profile=None,
+        profile_update_payload=None,
+        incidents=(
+            IncidentPayload(
+                kind="DECISION_PIPELINE_ERROR",
+                account_id=task.account.account_id,
+                details=details,
+            ),
+        ),
+        attempted_cure_basket_ids=(),
+        bus_records=(),
+    )
+
+
+def _evaluate_account_task_fail_closed(task: AccountDecisionTask) -> AccountDecisionResult:
+    try:
+        return _evaluate_account_task(task)
+    except InvariantViolation:
+        raise
+    except Exception as exc:  # P6: reject the account, record INCIDENT, continue
+        return _failed_account_result(task, exc)
+
+
 def _evaluate_chunk(tasks: list[AccountDecisionTask]) -> list[AccountDecisionResult]:
-    return [_evaluate_account_task(t) for t in tasks]
+    return [_evaluate_account_task_fail_closed(t) for t in tasks]
+
+
+class DecisionPool:
+    """Run-scoped spawn process pool reused by every session's Step 5 (Section 8.9, D8).
+
+    Spawning workers re-imports numpy, scipy and pydantic, which costs seconds per
+    worker; creating the pool once per run instead of once per session removes that cost.
+    Determinism is unaffected: results are merged and sorted by account id before use.
+    """
+
+    def __init__(self, workers: int) -> None:
+        self.workers = workers
+        self._pool: ProcessPoolExecutor | None = None
+
+    def executor(self) -> ProcessPoolExecutor:
+        """Return the shared executor, creating it on first use."""
+        if self._pool is None:
+            mp_ctx = multiprocessing.get_context("spawn")
+            self._pool = ProcessPoolExecutor(max_workers=self.workers, mp_context=mp_ctx)
+        return self._pool
+
+    def close(self) -> None:
+        """Shut the worker processes down (idempotent)."""
+        if self._pool is not None:
+            self._pool.shutdown(wait=True)
+            self._pool = None
+
+    def __enter__(self) -> "DecisionPool":
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
 
 
 def run_step5_decisions(
     *,
     tasks: Sequence[AccountDecisionTask],
     workers: int,
+    pool: DecisionPool | None = None,
 ) -> list[AccountDecisionResult]:
     """Execute Step 5 per-account decisions in contiguous sorted chunks using spawn pool."""
     sorted_tasks = sorted(tasks, key=lambda t: t.account.account_id)
@@ -280,11 +351,14 @@ def run_step5_decisions(
         chunks[min(n_workers - 1, idx // chunk_size)].append(t)
     non_empty = [c for c in chunks if c]
 
-    mp_ctx = multiprocessing.get_context("spawn")
     results: list[AccountDecisionResult] = []
-    with ProcessPoolExecutor(max_workers=n_workers, mp_context=mp_ctx) as pool:
-        for chunk_res in pool.map(_evaluate_chunk, non_empty):
+    if pool is not None:
+        for chunk_res in pool.executor().map(_evaluate_chunk, non_empty):
             results.extend(chunk_res)
+    else:
+        with DecisionPool(n_workers) as own_pool:
+            for chunk_res in own_pool.executor().map(_evaluate_chunk, non_empty):
+                results.extend(chunk_res)
 
     results.sort(key=lambda r: r.account_id)
     return results

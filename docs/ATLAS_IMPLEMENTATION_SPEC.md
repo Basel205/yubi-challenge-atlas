@@ -5,7 +5,7 @@ Yubi Engineering Campus Challenge — Problem 5
 
 | Field | Value |
 |---|---|
-| Document | `ATLAS_IMPLEMENTATION_SPEC.md`, version 1.1 (supersedes 1.0; see section 19) |
+| Document | `ATLAS_IMPLEMENTATION_SPEC.md`, version 1.2 (1.1 plus the deadline-scope amendment in section 20) |
 | Date | 2026-12-05 |
 | Primary audience | Coding agents that will write the code |
 | Secondary audience | The candidate (Basel Ali Khan), who reviews critical modules and defends the design live |
@@ -2106,3 +2106,94 @@ class StateEvaluation(Frozen):
 ```
 
 Reason codes are listed in 6.10. Generic data failures use `{rule_id}.DATA_UNKNOWN`.
+
+---
+
+## 20. Amendment in version 1.2 (deadline scope)
+
+**Status:** Approved by the candidate on 2026-12-05 (evening IST), including item T and ADR-0010. The candidate chose the scope "Must, then Should, then Stretch": the Cut tier below becomes a Stretch tier, attempted in order only after Must and Should are done, and dropped without claims if time runs out. Code freeze 15:30 IST on 6 December 2026.
+
+About 19 hours remain before the deadline (Sunday 6 December 2026, 17:00 IST). WS-0 to WS-D are merged and the full sample run now completes, but sections 9.13 and 17 cannot all be met in that time. This amendment sets the order of the remaining work and records one change to section 8.7 (not FROZEN). It changes no FROZEN semantics: FROZEN changes still need an ADR (ADR-0010 is pending).
+
+### 20.1 Facts measured on 2026-12-05 (Windows 11 host, 4 workers, `configs/sample.yaml`, 50 clients, 500 sessions)
+
+| Item | Before fixes | After fixes (20.4) | Budget (8.11, 9.13) |
+|---|---|---|---|
+| Full run completes | crashed at session 250 | completes | completes |
+| `atlas run` wall time | not measurable | 103 s on the Windows host | at most 90 s in a 4-vCPU container |
+| `atlas verify` wall time | — | 11 s | at most 20 s |
+| Ledger size | 122 MB (run 1) | 118 MB | at most 150 MB |
+| LP solves | about 41 per session (4,109 in 100 sessions) | 2,309 per run | at most 3,000 per run |
+| `--workers 1` vs `--workers 4` | identical except `RUN_HEADER`/`CHECKPOINT` key fields | unchanged; still needs ADR-0010 | identical logical hash (ADR-0010) |
+| Verifier | V1, V3, V12 implemented | unchanged | V1 to V12 |
+| Summary counters | `unauthorized_executions` hardcoded to 0; `unmanaged_passive_breaches` never incremented | unchanged | measured (P7) |
+
+The zeros for `unauthorized_executions` and `unmanaged_passive_breaches` in `summary.json` are **not measured yet**. They must not appear in `SUBMISSION.md` until 20.2 item 2 is done.
+
+Defects fixed during this audit:
+
+- highspy `passModel` was called with positional arrays and raised `TypeError` on every call, so every LP silently fell back to scipy (now a `HighsLp` model; 0 fallbacks).
+- Profile updates used `model_copy(update=...)`, which skips validation. Raw strings reached enum fields and the Profiling agent crashed at session 250. Updates are now re-validated.
+- One account's Step 5 exception aborted the whole run. It now fails closed: no proposal for that account, an `INCIDENT` (`DECISION_PIPELINE_ERROR`), and the run continues (P6). `InvariantViolation` still propagates.
+- Optimization triggers over-fired (item T below).
+
+### 20.2 Priority tiers
+
+**Must (submission is not credible without these):**
+
+1. Performance and size: the sample run within the 90 s container budget, the ledger within 150 MB, LP solves within 3,000 per run.
+2. Honest counters: compute `unauthorized_executions`, `executed_unsuitable_trades` and `unmanaged_passive_breaches` from records, not constants (P7).
+3. Verifier V7 (unsuitable executions) and V8 (unmanaged breaches); V2, V4, V5 and V6 as time allows; one tamper test per implemented check.
+4. ADR-0010 applied (after approval), so `--workers 1` equals `--workers N` from the CLI; golden hash committed.
+5. `test_no_hardcoded_ids` and one out-of-sample run.
+6. Quick benchmark: `reject_all` vs `atlas_cvar` (plus `static_policy` if time allows), 3 seeds, results committed to `benchmarks/results/`.
+7. Delivery: `scripts/run_clean_container.sh`, `scripts/freeze_commit.sh`, `scripts/check_submission_words.py`; Dockerfile copies `benchmarks/golden/`; `SUBMISSION.md` with real numbers only; `docs/AI_AUDIT_LOG.md` entry for a real code-generation failure caught by a test.
+
+**Should (if Must is done by about 12:00 IST on 6 December):**
+
+8. Rogue-agent ablation (gate on: 0 executed violations; gate off: more than 0).
+9. Z3 proofs for F1 and F9 with negative controls.
+10. `docs/threat_model.md`.
+
+**Stretch (in this order, only after Must and Should; anything not finished is listed as not done in `SUBMISSION.md` and never claimed):**
+
+11. Remaining verifier checks V2, V4, V5, V6, V9, V10, V11.
+12. More benchmark strategies (`static_policy`, `calendar_rebalancer`, `unconstrained_sandbox`) and more seeds.
+13. Mutation testing on `compliance/rules/*` and `execution/validation.py` (subset, honest score).
+14. HTML report with per-client drill-down.
+15. `atlas demo` scripts for the live defense.
+
+Not planned: 5,000-account scale benchmark, adaptive attack search, in-browser `verify.js`.
+
+**Item T — change to 8.7 triggers (approved; implemented in `optimization/triggers.py`):**
+
+Measured over the first 100 sessions, almost every account re-solved the LP every session. Three causes:
+
+1. `CREDIT_EVENT` fired for every account on any rating change. Section 8.7 says "on a held issuer". It now fires only when the event's instrument belongs to an issuer the account holds.
+2. The agent view carries the whole event history, and the trigger code read all of it, so every past deposit re-fired `INFLOW` each session. An event now triggers only in the session where it is both applied and visible: `max(event_session, available_session) == session`. A pre-announced event therefore triggers when it takes effect.
+3. Level conditions (`AT_RISK`, utilization at or above `at_risk_bps`, drift) re-fired every session while they held. Optimizer caps sit at 99% of each limit (safety margin 1%), and `at_risk_bps` is 90%, so a portfolio exactly on target is AT_RISK by design and re-solving returns the same target. Level conditions are now:
+   - re-checked every `level_trigger_every_sessions` sessions (new key in `configs/optimizer.yaml`, default 5, not in Appendix A), staggered by `account_index`;
+   - for `AT_RISK` and utilization, counted only when holdings have drifted at least `drift_trigger_bps` from the target, or there is no target.
+
+Scheduled, inflow, profile, ruleset, credit, R21, pending-purpose and cash-settlement triggers are otherwise unchanged. The compliance gate is not affected: it still checks every basket. Effect on the first 100 sessions: 4,109 LP solves fell to 518.
+
+### 20.3 Changes to sections 14 and 17
+
+- M7 gate becomes: V1, V3, V7, V8 and V12 implemented and tamper-tested; the other V-checks are listed as not implemented.
+- M8 gate becomes: the quick benchmark of 20.2 item 6.
+- Section 17 items that depend on Cut work are marked "not done" in `SUBMISSION.md` rather than ticked.
+
+### 20.4 Measurements after the fixes
+
+| Run | `atlas run` | Ledger | `atlas verify` | INCIDENTs | LP solves | Notes |
+|---|---|---|---|---|---|---|
+| 1: P6 and profile fixes only | 127 s | 122 MB | 12 s, PASS (V1, V3, V12) | 0 | about 41 per session | before item T |
+| 2: with item T | 103 s | 118 MB (58,792 records) | 11 s, PASS (V1, V3, V12) | 0 | 2,309 per run (all OPTIMAL) | final trigger logic |
+
+Run 2 trigger census (account-sessions with the code): `SCHEDULED_REBALANCE` 1,106; `DRIFT` 604; `CASH_SETTLED` 360; `UTILIZATION_AT_RISK` 314; `AT_RISK` 313; `PENDING_CASH_PURPOSE` 262; `INFLOW` 92; `RULESET_CHANGE` 58; `CREDIT_EVENT` 38; `PROFILE_UPDATED` 3. Every event trigger type therefore still fires.
+
+Run 2 outcome: aggregate return 27.17% over the run; 401 passive breach account-sessions; 0 escalated and 0 infeasible accounts at the end.
+
+`--workers 1` vs `--workers 4` (50 sessions, 7,047 records each): every record is identical except the two `CHECKPOINT` records. These differ only in `key_id` and in `through_hash`, which descends from the `RUN_HEADER` key fields. ADR-0010 removes this difference.
+
+Times are wall-clock on the Windows development host, including `uv run` start-up. The 90 s budget applies to a 4-vCPU Linux container and is not yet measured there (Docker was not running).

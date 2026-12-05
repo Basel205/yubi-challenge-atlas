@@ -16,6 +16,27 @@ type CanonicalValue = CanonicalScalar | list["CanonicalValue"] | dict[str, "Cano
 
 
 def _normalize(obj: object) -> CanonicalValue:
+    # Fast paths on exact builtin types (the bulk of every payload). They produce exactly
+    # what the general isinstance chain below produces; key order is left to json.dumps
+    # (sort_keys=True), which sorts identically to the explicit sort below.
+    t = type(obj)
+    if t is str:
+        return obj  # type: ignore[return-value]
+    if t is int:
+        if -SAFE_INT_LIMIT < obj < SAFE_INT_LIMIT:  # type: ignore[operator]
+            return obj  # type: ignore[return-value]
+    elif t is dict:
+        for k in obj:  # type: ignore[attr-defined]
+            if type(k) is not str:
+                break
+        else:
+            return {k: _normalize(v) for k, v in obj.items()}  # type: ignore[attr-defined]
+    elif t is list or t is tuple:
+        return [_normalize(item) for item in obj]  # type: ignore[attr-defined]
+    return _normalize_general(obj)
+
+
+def _normalize_general(obj: object) -> CanonicalValue:
     if obj is None:
         return None
     if isinstance(obj, bool):

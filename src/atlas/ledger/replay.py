@@ -1,6 +1,6 @@
 """Deterministic standalone ledger replay without agents or optimizer (Sections 8.2, 9.8)."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -52,9 +52,15 @@ def replay_ledger(
     settlement_lags: Mapping[str, int],
     ledger_path: Path,
     expected_genesis_hash: str | None = None,
+    records: Sequence[LedgerRecord] | None = None,
 ) -> ReplayResult:
-    """Replay every ledger record onto initial_accounts, verifying every recorded hash (9.8)."""
-    records = read_ledger(ledger_path, expected_genesis_hash=expected_genesis_hash)
+    """Replay every ledger record onto initial_accounts, verifying every recorded hash (9.8).
+
+    ``records`` may carry records already read (and chain-verified) by ``read_ledger`` from
+    the same ``ledger_path``, to avoid parsing the file twice.
+    """
+    if records is None:
+        records = read_ledger(ledger_path, expected_genesis_hash=expected_genesis_hash)
     inst_classes, _ = build_instrument_metadata(book)
     accounts: dict[str, AccountState] = {
         cid: st.clone() for cid, st in sorted(initial_accounts.items())

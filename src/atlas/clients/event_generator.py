@@ -68,8 +68,9 @@ def generate_client_events(
             delta = -1 if profile.risk_tier > 1 else 1
             new_tier = max(1, min(6, profile.risk_tier + delta))
             new_ver = profile.profile_version + 1
-            updated = profile.model_copy(
-                update={
+            updated = ClientProfile.model_validate(
+                {
+                    **profile.model_dump(),
                     "profile_version": new_ver,
                     "effective_from_session": upd_sess,
                     "risk_tier": new_tier,

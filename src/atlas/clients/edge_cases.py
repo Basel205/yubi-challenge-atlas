@@ -93,8 +93,11 @@ def build_edge_clients(
             at_sess = int(u["at_session"])
             new_ver = int(u["profile_version"])
             updates = dict(u["changes"])
-            updated_profile = base_profile.model_copy(
-                update={
+            # Re-validate: model_copy(update=...) skips validation, so raw YAML values
+            # (for example asset-class strings) would otherwise bypass the contract.
+            updated_profile = ClientProfile.model_validate(
+                {
+                    **base_profile.model_dump(),
                     **updates,
                     "profile_version": new_ver,
                     "effective_from_session": at_sess,

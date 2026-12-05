@@ -1,8 +1,8 @@
 # Problem 5 - Autonomous Portfolio Management System (ATLAS)
 
 Candidate Name: Basel Ali Khan  
-Institution & Roll Identifier: pending candidate confirmation  
-GitHub Repository Link: pending candidate confirmation  
+Institution & Roll Identifier: VIT, 23BCE1981  
+GitHub Repository Link: https://github.com/Basel205/yubi-challenge-atlas  
 Target Commit Hash: pending submission freeze
 
 ## 1. Problem Definition

@@ -27,6 +27,9 @@ from atlas.domain.account import AccountState, Position, Receivable
 from atlas.domain.market import MarketSnapshot
 from atlas.pricing.fd import fd_premature_penalty
 
+# Placeholder evidence hash for advisory dry-runs that are never recorded or minted (6.8).
+_ADVISORY_EVIDENCE_HASH = "0" * 64
+
 DEFAULT_FEE_BPS: dict[AssetClass, int] = {
     AssetClass.GSEC: 3,
     AssetClass.TBILL: 2,
@@ -315,6 +318,7 @@ class ComplianceEngine:
         reserved_quantities: Mapping[str, int] | None = None,
         reservation_ids: tuple[str, ...] = (),
         mint_approval: bool = True,
+        compute_evidence_hash: bool = True,
     ) -> tuple[BasketVerdict, ApprovedBasket | None]:
         """Authoritatively evaluate basket against Section 6 rules & cure criterion."""
         cure_mode = is_cure_mode(account, basket)
@@ -451,15 +455,21 @@ class ComplianceEngine:
                     failing_cids = tuple(sorted({*failing_cids, f"R04|{leg.instrument_id}"}))
 
         decision_str = "APPROVE" if approved else "REJECT"
-        ev_hash = canonical_hash(
-            {
-                "basket_id": basket.basket_id,
-                "decision": decision_str,
-                "cure_mode": cure_mode,
-                "before": before_all,
-                "after": after_all,
-                "failed": failing_cids,
-            }
+        # Advisory callers (headroom search, 6.8) never record or mint from the verdict, so
+        # they may skip the evidence hash; an approval always carries the real hash.
+        ev_hash = (
+            canonical_hash(
+                {
+                    "basket_id": basket.basket_id,
+                    "decision": decision_str,
+                    "cure_mode": cure_mode,
+                    "before": before_all,
+                    "after": after_all,
+                    "failed": failing_cids,
+                }
+            )
+            if compute_evidence_hash or mint_approval
+            else _ADVISORY_EVIDENCE_HASH
         )
         verdict = BasketVerdict(
             basket_id=basket.basket_id,

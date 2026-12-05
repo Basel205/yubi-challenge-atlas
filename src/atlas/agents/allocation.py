@@ -98,6 +98,11 @@ class AllocationAgent:
             has_pending_cash_purpose=ctx.pending_cash_purpose,
             cash_inflow_or_settlement=ctx.has_cash_inflow_or_settlement,
             optimizer_cfg=ctx.optimizer_cfg,
+            issuer_of={
+                ev.instrument_id: ctx.book[ev.instrument_id].issuer_id
+                for ev in ctx.view.events
+                if ev.instrument_id is not None and ev.instrument_id in ctx.book
+            },
         )
 
         # Guarantee initial onboarding triggers on session 0 when holding excess cash

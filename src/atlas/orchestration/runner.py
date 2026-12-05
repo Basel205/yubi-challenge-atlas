@@ -54,6 +54,7 @@ from atlas.liquidity.coordinator import LiquidityCoordinator
 from atlas.liquidity.fairness import FairnessCursorMap
 from atlas.liquidity.reservations import ReservationStore
 from atlas.orchestration.config import RunConfig
+from atlas.orchestration.parallel import DecisionPool
 from atlas.orchestration.session import SessionRuntimeState, run_single_session
 from atlas.simulation.engine import MarketSimulator
 
@@ -312,78 +313,83 @@ def run_simulation(
     all_compliance_rows: list[dict[str, object]] = []
     all_trade_rows: list[TradeHistoryRow] = []
 
-    for sess in range(cfg.num_sessions):
-        sess_date = cfg.calendar.date_for_session(sess)
-        sim_step = sim.step(sess)
+    decision_pool = DecisionPool(cfg.workers)
+    try:
+        for sess in range(cfg.num_sessions):
+            sess_date = cfg.calendar.date_for_session(sess)
+            sim_step = sim.step(sess)
 
-        if sess < completed_sessions:
-            # Fast-forward shared scenario RNG consumption to preserve bit-identity on resume
-            from atlas.optimization.scenarios import build_scenario_matrix
+            if sess < completed_sessions:
+                # Fast-forward shared scenario RNG consumption to preserve bit-identity on resume
+                from atlas.optimization.scenarios import build_scenario_matrix
 
-            _ = build_scenario_matrix(
+                _ = build_scenario_matrix(
+                    session=sess,
+                    book=cfg.book,
+                    snapshot=sim_step.snapshot,
+                    market_model_cfg=cfg.market_model_cfg,
+                    optimizer_cfg=cfg.optimizer_cfg,
+                    stream_factory=sf,
+                )
+                snap_lines_keep.append(canonical_bytes(sim_step.snapshot) + b"\n")
+                hidden_lines_keep.append(_sidecar_json_bytes(sim_step.hidden_record) + b"\n")
+                continue
+
+            if sess == completed_sessions and completed_sessions > 0:
+                if snap_lines_keep:
+                    snapshots_path.write_bytes(b"".join(snap_lines_keep))
+                    snap_lines_keep.clear()
+                if hidden_lines_keep:
+                    hidden_path.write_bytes(b"".join(hidden_lines_keep))
+                    hidden_lines_keep.clear()
+
+            with snapshots_path.open("ab") as fh:
+                fh.write(canonical_bytes(sim_step.snapshot) + b"\n")
+
+            with hidden_path.open("ab") as fh:
+                fh.write(_sidecar_json_bytes(sim_step.hidden_record) + b"\n")
+
+            sched_for_sess = events_by_session.get(sess, [])
+            artifacts = run_single_session(
                 session=sess,
+                session_date=sess_date,
+                sim_step=sim_step,
+                scheduled_events=sched_for_sess,
                 book=cfg.book,
-                snapshot=sim_step.snapshot,
-                market_model_cfg=cfg.market_model_cfg,
-                optimizer_cfg=cfg.optimizer_cfg,
+                rt=rt,
+                engine=engine,
+                executor=executor,
+                writer=writer,
                 stream_factory=sf,
+                market_model_cfg=cfg.market_model_cfg,
+                costs_config=cfg.costs_liquidity_cfg,
+                optimizer_cfg=cfg.optimizer_cfg,
+                policy_portfolios=cfg.policy_portfolios_cfg,
+                settlement_lags=settlement_lags,
+                master_seed=cfg.master_seed,
+                workers=cfg.workers,
+                strategy=cfg.strategy,
+                parser_mode=cfg.parser_mode,
+                llm_fixtures_dir=cfg.llm_fixtures_dir,
+                checkpoint_every_sessions=cfg.checkpoint_every_sessions,
+                total_sessions=cfg.num_sessions,
+                crash_hook=crash_hook,
+                decision_pool=decision_pool,
             )
-            snap_lines_keep.append(canonical_bytes(sim_step.snapshot) + b"\n")
-            hidden_lines_keep.append(_sidecar_json_bytes(sim_step.hidden_record) + b"\n")
-            continue
+            all_compliance_rows.extend(artifacts.compliance_rows)
 
-        if sess == completed_sessions and completed_sessions > 0:
-            if snap_lines_keep:
-                snapshots_path.write_bytes(b"".join(snap_lines_keep))
-                snap_lines_keep.clear()
-            if hidden_lines_keep:
-                hidden_path.write_bytes(b"".join(hidden_lines_keep))
-                hidden_lines_keep.clear()
-
-        with snapshots_path.open("ab") as fh:
-            fh.write(canonical_bytes(sim_step.snapshot) + b"\n")
-
-        with hidden_path.open("ab") as fh:
-            fh.write(_sidecar_json_bytes(sim_step.hidden_record) + b"\n")
-
-        sched_for_sess = events_by_session.get(sess, [])
-        artifacts = run_single_session(
-            session=sess,
-            session_date=sess_date,
-            sim_step=sim_step,
-            scheduled_events=sched_for_sess,
-            book=cfg.book,
-            rt=rt,
-            engine=engine,
-            executor=executor,
-            writer=writer,
-            stream_factory=sf,
-            market_model_cfg=cfg.market_model_cfg,
-            costs_config=cfg.costs_liquidity_cfg,
-            optimizer_cfg=cfg.optimizer_cfg,
-            policy_portfolios=cfg.policy_portfolios_cfg,
-            settlement_lags=settlement_lags,
-            master_seed=cfg.master_seed,
-            workers=cfg.workers,
-            strategy=cfg.strategy,
-            parser_mode=cfg.parser_mode,
-            llm_fixtures_dir=cfg.llm_fixtures_dir,
-            checkpoint_every_sessions=cfg.checkpoint_every_sessions,
-            total_sessions=cfg.num_sessions,
-            crash_hook=crash_hook,
-        )
-        all_compliance_rows.extend(artifacts.compliance_rows)
-
-        # Persist recoverable target weights atomically at session close
-        tmp_t = out_dir / ".resume_targets.tmp"
-        tmp_t.write_text(
-            json.dumps(
-                {"completed_sessions": sess + 1, "targets": rt.target_weights_by_account},
-                sort_keys=True,
-            ),
-            encoding="utf-8",
-        )
-        tmp_t.replace(existing_target_state_path)
+            # Persist recoverable target weights atomically at session close
+            tmp_t = out_dir / ".resume_targets.tmp"
+            tmp_t.write_text(
+                json.dumps(
+                    {"completed_sessions": sess + 1, "targets": rt.target_weights_by_account},
+                    sort_keys=True,
+                ),
+                encoding="utf-8",
+            )
+            tmp_t.replace(existing_target_state_path)
+    finally:
+        decision_pool.close()
 
     # Write cases, events, trades, compliance events, and the summary evidence.
     if existing_target_state_path.exists():
@@ -425,6 +431,7 @@ def run_simulation(
             settlement_lags=settlement_lags,
             ledger_path=ledger_path,
             expected_genesis_hash=genesis,
+            records=all_records,
         )
         for cid in sorted(rt.accounts):
             if rep_final.accounts[cid].state_hash() != rt.accounts[cid].state_hash():

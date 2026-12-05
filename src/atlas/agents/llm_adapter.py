@@ -167,7 +167,8 @@ def merge_tighten(
 
     new_version = profile.profile_version + 1
     updates["profile_version"] = new_version
-    updated_profile = profile.model_copy(update=updates)
+    # Re-validate: model_copy(update=...) would skip contract validation of parsed values.
+    updated_profile = ClientProfile.model_validate({**profile.model_dump(), **updates})
     payload = ProfileUpdatedPayload(
         profile_version=new_version,
         source=source,

@@ -62,7 +62,7 @@ from atlas.ledger.writer import LedgerWriter
 from atlas.liquidity.coordinator import LiquidityCoordinator
 from atlas.messaging.bus import MessageBus
 from atlas.optimization.scenarios import ScenarioMatrix, build_scenario_matrix
-from atlas.orchestration.parallel import AccountDecisionTask, run_step5_decisions
+from atlas.orchestration.parallel import AccountDecisionTask, DecisionPool, run_step5_decisions
 from atlas.simulation.corporate_actions import coupon_per_unit_paise
 from atlas.simulation.engine import SimulationStep
 
@@ -180,6 +180,7 @@ def run_single_session(
     checkpoint_every_sessions: int,
     total_sessions: int,
     crash_hook: Callable[[int, str], None] | None = None,
+    decision_pool: DecisionPool | None = None,
 ) -> SessionArtifacts:
     """Execute Section 8.1 steps 0..11 deterministically for one business session."""
     inst_classes, _ = build_instrument_metadata(book)
@@ -840,7 +841,7 @@ def run_single_session(
             )
         )
 
-    step5_results = run_step5_decisions(tasks=tasks, workers=workers)
+    step5_results = run_step5_decisions(tasks=tasks, workers=workers, pool=decision_pool)
     bus = MessageBus()
 
     selected_baskets: list[TradeBasket] = []

@@ -231,23 +231,27 @@ def _solve_with_highspy(
 
     csc = csc_matrix(a_all)
     n_rows = a_all.shape[0]
-    h.passModel(  # type: ignore[call-overload]
-        n_vars,
-        n_rows,
-        int(csc.nnz),
-        int(highspy.MatrixFormat.kColwise),
-        int(highspy.ObjSense.kMinimize),
-        0.0,
-        c.astype(np.float64, copy=False),
-        lb_h.astype(np.float64, copy=False),
-        ub_h.astype(np.float64, copy=False),
-        row_lower.astype(np.float64, copy=False),
-        row_upper.astype(np.float64, copy=False),
-        csc.indptr.astype(np.int32, copy=False),
-        csc.indices.astype(np.int32, copy=False),
-        csc.data.astype(np.float64, copy=False),
-        None,
-    )
+    # Pass a HighsLp object: the positional passModel overload rejects these argument
+    # types, and building that TypeError's message reprs every array (very slow).
+    lp = highspy.HighsLp()
+    lp.num_col_ = n_vars
+    lp.num_row_ = n_rows
+    lp.sense_ = highspy.ObjSense.kMinimize
+    lp.offset_ = 0.0
+    lp.col_cost_ = c.astype(np.float64, copy=False)
+    lp.col_lower_ = lb_h.astype(np.float64, copy=False)
+    lp.col_upper_ = ub_h.astype(np.float64, copy=False)
+    lp.row_lower_ = row_lower.astype(np.float64, copy=False)
+    lp.row_upper_ = row_upper.astype(np.float64, copy=False)
+    lp.a_matrix_.format_ = highspy.MatrixFormat.kColwise
+    lp.a_matrix_.num_col_ = n_vars
+    lp.a_matrix_.num_row_ = n_rows
+    lp.a_matrix_.start_ = csc.indptr.astype(np.int32, copy=False)
+    lp.a_matrix_.index_ = csc.indices.astype(np.int32, copy=False)
+    lp.a_matrix_.value_ = csc.data.astype(np.float64, copy=False)
+    pass_status = h.passModel(lp)
+    if pass_status != highspy.HighsStatus.kOk:
+        return False, None, f"PASS_MODEL:{pass_status}", 0.0
     h.run()
     status = h.getModelStatus()
     if status == highspy.HighsModelStatus.kOptimal:
