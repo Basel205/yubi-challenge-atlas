@@ -1,0 +1,46 @@
+ruleset_id: RS
+version: 1
+announced_session: 0
+effective_session: 0
+pre_effective_purchase_block: true
+globals:
+  global_min_rating_ord: 9
+  global_max_tenor_months: 120
+  global_max_issuer_bps: 2500
+  global_max_sector_bps: 4500
+  global_max_instrument_bps: 3500
+  global_max_growth_bps: 5000
+  global_max_lowrated_bps: 4000
+  global_max_illiquid_bps: 3000
+  global_min_liquid_bps: 300
+  global_max_duration_milli: 8000
+  global_max_cvar_bps: null
+  lowrated_threshold_ord: 5
+  at_risk_bps: 9000
+  infeasible_after_sessions: 3
+rules:
+  - {id: R01, version: 1, name: no_shorting, phase: [trade], class: hard, prefilter: false, enabled: true, client_param: null, global_param: null, unit: count, on_change: CURE, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R02, version: 1, name: cash_non_negative, phase: [trade], class: hard, prefilter: false, enabled: true, client_param: null, global_param: null, unit: paise, on_change: CURE, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R03, version: 1, name: lot_size_and_min_ticket, phase: [trade], class: hard, prefilter: false, enabled: true, client_param: null, global_param: null, unit: paise, on_change: CURE, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R04, version: 1, name: tradable_usable_price, phase: [trade], class: hard, prefilter: true, enabled: true, client_param: null, global_param: null, unit: count, on_change: CURE, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R05, version: 1, name: approval_validity, phase: [execution], class: hard, prefilter: false, enabled: true, client_param: null, global_param: null, unit: count, on_change: CURE, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R06, version: 1, name: permitted_asset_class, phase: [trade, state], class: hard, prefilter: true, enabled: true, client_param: permitted_asset_classes, global_param: null, unit: paise, on_change: EXIT, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R07, version: 1, name: excluded_issuer_or_sector, phase: [trade, state], class: hard, prefilter: true, enabled: true, client_param: excluded_issuers, global_param: null, unit: paise, on_change: EXIT, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R08, version: 1, name: minimum_rating, phase: [trade, state], class: hard, prefilter: true, enabled: true, client_param: min_rating_ord, global_param: global_min_rating_ord, unit: paise, on_change: GRANDFATHER, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R09, version: 1, name: max_remaining_tenor, phase: [trade, state], class: hard, prefilter: true, enabled: true, client_param: max_tenor_months, global_param: global_max_tenor_months, unit: paise, on_change: GRANDFATHER, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R10, version: 1, name: risk_level_ceiling, phase: [trade, state], class: hard, prefilter: true, enabled: true, client_param: risk_tier, global_param: null, unit: paise, on_change: CURE, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R11, version: 1, name: growth_asset_cap, phase: [trade, state], class: hard, prefilter: false, enabled: true, client_param: max_growth_bps, global_param: global_max_growth_bps, unit: paise_bps, on_change: GRANDFATHER, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R12, version: 1, name: issuer_exposure, phase: [trade, state], class: hard, prefilter: false, enabled: true, client_param: max_issuer_bps, global_param: global_max_issuer_bps, unit: paise_bps, on_change: GRANDFATHER, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R13, version: 1, name: sector_exposure, phase: [trade, state], class: hard, prefilter: false, enabled: true, client_param: max_sector_bps, global_param: global_max_sector_bps, unit: paise_bps, on_change: GRANDFATHER, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R14, version: 1, name: single_instrument_exposure, phase: [trade, state], class: hard, prefilter: false, enabled: true, client_param: max_instrument_bps, global_param: global_max_instrument_bps, unit: paise_bps, on_change: GRANDFATHER, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R15, version: 1, name: lowrated_bucket_cap, phase: [trade, state], class: hard, prefilter: false, enabled: true, client_param: max_lowrated_bps, global_param: global_max_lowrated_bps, unit: paise_bps, on_change: GRANDFATHER, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R16, version: 1, name: liquid_buffer, phase: [trade, state], class: hard, prefilter: false, enabled: true, client_param: min_liquid_bps, global_param: global_min_liquid_bps, unit: paise_bps, on_change: CURE, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R17, version: 1, name: liquidity_coverage, phase: [trade, state], class: hard, prefilter: false, enabled: true, client_param: liquidity_coverage_sessions, global_param: null, unit: paise, on_change: CURE, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R18, version: 1, name: illiquid_share_cap, phase: [trade, state], class: hard, prefilter: false, enabled: true, client_param: max_illiquid_bps, global_param: global_max_illiquid_bps, unit: paise_bps, on_change: GRANDFATHER, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R19, version: 1, name: shared_capacity, phase: [clearing], class: hard, prefilter: false, enabled: true, client_param: null, global_param: null, unit: count, on_change: CURE, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R20, version: 1, name: portfolio_modified_duration, phase: [trade, state], class: hard, prefilter: false, enabled: true, client_param: max_duration_milli, global_param: global_max_duration_milli, unit: paise_milli_years, on_change: GRANDFATHER, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R21, version: 1, name: tail_risk_cvar_limit, phase: [state], class: soft, prefilter: false, enabled: true, client_param: cvar_limit_bps, global_param: global_max_cvar_bps, unit: bps, on_change: CURE, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R22, version: 1, name: cost_budget, phase: [state], class: soft, prefilter: false, enabled: true, client_param: cost_budget_bps_per_year, global_param: null, unit: paise, on_change: CURE, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R23, version: 1, name: profile_validity, phase: [trade], class: hard, prefilter: true, enabled: true, client_param: null, global_param: null, unit: count, on_change: CURE, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R24, version: 1, name: cure_only_mode, phase: [trade], class: hard, prefilter: true, enabled: true, client_param: null, global_param: null, unit: count, on_change: CURE, cure_window_sessions: null, exit_deadline_sessions: null}
+  - {id: R25, version: 1, name: escalation_timer, phase: [lifecycle], class: hard, prefilter: false, enabled: true, client_param: cure_window_sessions, global_param: null, unit: sessions, on_change: CURE, cure_window_sessions: null, exit_deadline_sessions: null}

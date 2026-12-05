@@ -68,6 +68,8 @@ pythonpath = ["."]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
 markers = [
+    "slow: Long-running tests excluded from default fast runs",
+    "docker_golden: Golden hash checks valid only inside the pinned Docker image",
     "unit: Unit tests for individual modules",
     "integration: Session lifecycle and integration tests",
     "invariants: System invariant tests (G1-G8)",

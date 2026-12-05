@@ -1,5 +1,6 @@
 """Shared pytest fixtures and Hypothesis configuration for ATLAS."""
 
+import os
 from datetime import date
 from decimal import Decimal
 
@@ -17,7 +18,8 @@ from atlas.contracts import (
 from atlas.core import BusinessCalendar, StreamFactory
 
 settings.register_profile("ci", max_examples=200, derandomize=True)
-settings.load_profile("ci")
+settings.register_profile("deep", max_examples=5000, derandomize=True)
+settings.load_profile(os.environ.get("ATLAS_HYPOTHESIS_PROFILE", "ci"))
 
 
 @pytest.fixture
@@ -210,7 +212,9 @@ def sample_client_profile() -> ClientProfile:
         min_liquid_bps=1500,
         max_duration_milli=5000,
         liquidity_coverage_sessions=5,
-        scheduled_withdrawals=(ScheduledWithdrawal(session=20, amount_paise=250_000_00),),
+        scheduled_withdrawals=(
+            ScheduledWithdrawal(session=20, amount_paise=250_000_00, available_session=0),
+        ),
         monthly_income_target_paise=0,
         cvar_limit_bps=400,
         cost_budget_bps_per_year=50,

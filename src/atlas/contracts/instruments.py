@@ -1,4 +1,4 @@
-"""Instrument and InstrumentBook contracts (Section 5.2, FROZEN)."""
+"""Instrument and InstrumentBook contracts (Sections 5.2, 6.9, and 19.2, FROZEN)."""
 
 from collections.abc import Iterable, Iterator
 from typing import Literal, Self
@@ -71,15 +71,33 @@ class Instrument(Frozen):
             raise ValueError(
                 f"{self.asset_class} uses PER_100_FACE and must have face_value_paise > 0"
             )
-        # Note: Do not reject maturity_date < issue_date here so data_quality can
-        # detect and quarantine inconsistent instrument records per Section 6.9.
+        # Inconsistent dates (maturity_date < issue_date) are quarantined at InstrumentBook load.
         return self
 
 
+def _quarantine_reason(inst: Instrument) -> str | None:
+    if (
+        inst.issue_date is not None
+        and inst.maturity_date is not None
+        and inst.maturity_date < inst.issue_date
+    ):
+        return "MATURITY_BEFORE_ISSUE"
+    if (
+        inst.asset_class
+        in {AssetClass.GSEC, AssetClass.TBILL, AssetClass.CORP_BOND, AssetClass.NCD}
+        and inst.maturity_date is None
+    ):
+        return "MISSING_MATURITY_DATE"
+    if inst.coupon_frequency > 0 and inst.day_count is None:
+        return "MISSING_DAY_COUNT"
+    return None
+
+
 class InstrumentBook(Frozen):
-    """Sorted mapping of instrument_id -> Instrument (Section 5.2)."""
+    """Sorted mapping of instrument_id -> Instrument with data-quality quarantine (5.2, 19.2)."""
 
     instruments: dict[NonEmptyStr, Instrument]
+    quarantined: dict[NonEmptyStr, NonEmptyStr] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _validate_and_sort(self) -> Self:
@@ -91,17 +109,44 @@ class InstrumentBook(Frozen):
                 )
         sorted_items = {k: self.instruments[k] for k in sorted(self.instruments)}
         object.__setattr__(self, "instruments", sorted_items)
+
+        detected: dict[str, str] = dict(self.quarantined)
+        for key in sorted_items:
+            if key not in detected:
+                reason = _quarantine_reason(sorted_items[key])
+                if reason is not None:
+                    detected[key] = reason
+            elif key not in sorted_items:
+                raise ValueError(f"Quarantined id {key!r} not in instruments")
+
+        for q_id in list(detected):
+            if q_id not in sorted_items:
+                raise ValueError(f"Quarantined id {q_id!r} not in instruments")
+
+        sorted_quarantined = {k: detected[k] for k in sorted(detected)}
+        object.__setattr__(self, "quarantined", sorted_quarantined)
         return self
 
     @classmethod
     def from_instruments(cls, instruments: Iterable[Instrument]) -> Self:
-        """Build a sorted InstrumentBook, rejecting duplicate instrument IDs."""
+        """Build a sorted InstrumentBook, detecting duplicates and quarantining anomalies."""
         by_id: dict[str, Instrument] = {}
+        quarantined: dict[str, str] = {}
         for inst in instruments:
             if inst.instrument_id in by_id:
                 raise ValueError(f"Duplicate instrument_id in InstrumentBook: {inst.instrument_id}")
             by_id[inst.instrument_id] = inst
-        return cls(instruments={k: by_id[k] for k in sorted(by_id)})
+            reason = _quarantine_reason(inst)
+            if reason is not None:
+                quarantined[inst.instrument_id] = reason
+        return cls(
+            instruments={k: by_id[k] for k in sorted(by_id)},
+            quarantined={k: quarantined[k] for k in sorted(quarantined)},
+        )
+
+    def is_quarantined(self, instrument_id: str) -> bool:
+        """Return True iff instrument_id failed structural/date consistency checks."""
+        return instrument_id in self.quarantined
 
     def __getitem__(self, instrument_id: str) -> Instrument:
         return self.instruments[instrument_id]

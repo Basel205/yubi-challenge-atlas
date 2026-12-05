@@ -1,5 +1,6 @@
-"""Shared frozen contract base model and strict scalar types (Sections 3.2, 5, P1)."""
+"""Shared frozen contract base model and strict scalar types (Sections 3.2, 5.0, P1)."""
 
+import re
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated
@@ -19,6 +20,28 @@ from pydantic import (
 from atlas.core.canonical import SAFE_INT_LIMIT
 from atlas.core.decimal_ctx import q6, q8, to_decimal
 from atlas.core.errors import ContractViolation
+
+_BIGINT_PATTERN = re.compile(r"^-?\d+$")
+
+
+def _parse_bigint(value: object) -> int:
+    if isinstance(value, bool):
+        raise ValueError(f"bool is forbidden for BigInt: {value!r}")
+    if isinstance(value, float):
+        raise ValueError(f"float is forbidden for BigInt (P1): {value!r}")
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        if not _BIGINT_PATTERN.match(value):
+            raise ValueError(f"Invalid BigInt decimal string: {value!r}")
+        return int(value)
+    raise ValueError(f"Unsupported BigInt input type {type(value).__name__}")
+
+
+def _require_non_negative_int(value: int) -> int:
+    if value < 0:
+        raise ValueError(f"Integer value must be >= 0, got {value}")
+    return value
 
 
 def _reject_float_and_parse_decimal(value: object) -> Decimal:
@@ -87,7 +110,7 @@ def validate_no_floats_or_unsafe_types(value: object, *, path: str = "payload") 
         return
     if isinstance(value, int):
         if abs(value) >= SAFE_INT_LIMIT:
-            raise ValueError(f"{path}: integer {value} has abs >= 2^53; encode as string")
+            raise ValueError(f"{path}: integer {value} has abs >= 2^53; use BigInt or string")
         return
     if isinstance(value, float):
         raise ValueError(f"{path}: floats are forbidden in contract payloads (P1)")
@@ -110,10 +133,12 @@ def validate_no_floats_or_unsafe_types(value: object, *, path: str = "payload") 
             validate_no_floats_or_unsafe_types(v, path=f"{path}.{k}")
         return
     if isinstance(value, BaseModel):
-        for field_name in type(value).model_fields:
-            validate_no_floats_or_unsafe_types(
-                getattr(value, field_name), path=f"{path}.{field_name}"
-            )
+        # Validate raw Python fields before JSON-mode serialization, skipping BigInt check
+        # by dumping in JSON mode when checking nested payloads.
+        validate_no_floats_or_unsafe_types(
+            value.model_dump(mode="json", by_alias=True),
+            path=path,
+        )
         return
     raise ValueError(f"{path}: unsupported payload type {type(value).__name__}")
 
@@ -122,6 +147,19 @@ AtlasInt = StrictInt
 AtlasBool = StrictBool
 AtlasStr = StrictStr
 NonEmptyStr = Annotated[StrictStr, BeforeValidator(_validate_non_empty_str)]
+BigInt = Annotated[
+    int,
+    BeforeValidator(_parse_bigint),
+    PlainSerializer(str, return_type=str, when_used="json"),
+    WithJsonSchema({"type": "string", "pattern": r"^-?\d+$"}),
+]
+NonNegativeBigInt = Annotated[
+    int,
+    BeforeValidator(_parse_bigint),
+    AfterValidator(_require_non_negative_int),
+    PlainSerializer(str, return_type=str, when_used="json"),
+    WithJsonSchema({"type": "string", "pattern": r"^\d+$"}),
+]
 AtlasDate = Annotated[
     date,
     BeforeValidator(_parse_strict_date),
@@ -165,4 +203,9 @@ NonNegativeRateDecimal = Annotated[
 class Frozen(BaseModel):
     """Base class for all frozen ATLAS contract models (Section 5)."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(
+        frozen=True,
+        extra="forbid",
+        populate_by_name=True,
+        serialize_by_alias=True,
+    )

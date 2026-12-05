@@ -18,11 +18,15 @@
     },
     "ScheduledWithdrawal": {
       "additionalProperties": false,
-      "description": "Scheduled client cash outflow (Section 5.3).",
+      "description": "Scheduled client cash outflow (Section 5.3, updated in v1.1).",
       "properties": {
         "amount_paise": {
           "exclusiveMinimum": 0,
           "title": "Amount Paise",
+          "type": "integer"
+        },
+        "available_session": {
+          "title": "Available Session",
           "type": "integer"
         },
         "session": {
@@ -33,7 +37,8 @@
       },
       "required": [
         "session",
-        "amount_paise"
+        "amount_paise",
+        "available_session"
       ],
       "title": "ScheduledWithdrawal",
       "type": "object"

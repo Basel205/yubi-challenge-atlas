@@ -1,0 +1,116 @@
+{
+  "$defs": {
+    "CaseEvidence": {
+      "additionalProperties": false,
+      "description": "Structured evidence snapshot attached to an escalation Case (Section 8.10).",
+      "properties": {
+        "attempted_basket_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Attempted Basket Ids",
+          "type": "array"
+        },
+        "nav_paise": {
+          "title": "Nav Paise",
+          "type": "integer"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "state_hash": {
+          "title": "State Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state_hash",
+        "nav_paise",
+        "attempted_basket_ids",
+        "notes"
+      ],
+      "title": "CaseEvidence",
+      "type": "object"
+    },
+    "CaseStatus": {
+      "description": "Escalation case lifecycle statuses (Section 8.10).",
+      "enum": [
+        "OPEN",
+        "UPDATED",
+        "RESOLVED"
+      ],
+      "title": "CaseStatus",
+      "type": "string"
+    },
+    "CaseType": {
+      "description": "Escalation case classifications (Section 8.10).",
+      "enum": [
+        "INFEASIBLE_CURE",
+        "UNRESOLVED_BREACH",
+        "DATA_QUALITY",
+        "OBJECTIVE_UNATTAINABLE",
+        "EXIT_OVERDUE",
+        "INCIDENT"
+      ],
+      "title": "CaseType",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Escalation case contract (Section 8.10).",
+  "properties": {
+    "account_id": {
+      "title": "Account Id",
+      "type": "string"
+    },
+    "case_id": {
+      "title": "Case Id",
+      "type": "string"
+    },
+    "components": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Components",
+      "type": "array"
+    },
+    "evidence": {
+      "$ref": "#/$defs/CaseEvidence"
+    },
+    "opened_session": {
+      "minimum": 0,
+      "title": "Opened Session",
+      "type": "integer"
+    },
+    "status": {
+      "$ref": "#/$defs/CaseStatus"
+    },
+    "type": {
+      "$ref": "#/$defs/CaseType"
+    },
+    "updates": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Updates",
+      "type": "array"
+    }
+  },
+  "required": [
+    "case_id",
+    "account_id",
+    "type",
+    "opened_session",
+    "status",
+    "components",
+    "evidence",
+    "updates"
+  ],
+  "title": "Case",
+  "type": "object"
+}

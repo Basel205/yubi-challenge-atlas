@@ -1,4 +1,4 @@
-"""Client profile and scheduled withdrawal contracts (Section 5.3, FROZEN)."""
+"""Client profile and scheduled withdrawal contracts (Sections 5.3 and 19.2, FROZEN)."""
 
 from typing import Self
 
@@ -9,10 +9,19 @@ from atlas.contracts.enums import AssetClass
 
 
 class ScheduledWithdrawal(Frozen):
-    """Scheduled client cash outflow (Section 5.3)."""
+    """Scheduled client cash outflow (Section 5.3, updated in v1.1)."""
 
     session: AtlasInt = Field(ge=0)
     amount_paise: AtlasInt = Field(gt=0)
+    available_session: AtlasInt
+
+    @model_validator(mode="after")
+    def _validate_availability(self) -> Self:
+        if self.available_session > self.session:
+            raise ValueError(
+                f"available_session ({self.available_session}) must be <= session ({self.session})"
+            )
+        return self
 
 
 class ClientProfile(Frozen):

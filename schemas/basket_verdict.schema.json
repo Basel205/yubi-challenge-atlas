@@ -2,7 +2,7 @@
   "$defs": {
     "RuleResult": {
       "additionalProperties": false,
-      "description": "Tri-state evaluation result for a single (rule_id, key) component (Section 5.8).",
+      "description": "Tri-state evaluation result for a single (rule_id, key) component (Section 5.8, 19.2).",
       "properties": {
         "applicable": {
           "title": "Applicable",
@@ -15,7 +15,8 @@
         "limit": {
           "anyOf": [
             {
-              "type": "integer"
+              "pattern": "^-?\\d+$",
+              "type": "string"
             },
             {
               "type": "null"
@@ -26,7 +27,8 @@
         "measure": {
           "anyOf": [
             {
-              "type": "integer"
+              "pattern": "^-?\\d+$",
+              "type": "string"
             },
             {
               "type": "null"
@@ -51,13 +53,21 @@
           "$ref": "#/$defs/RuleStatus"
         },
         "unit": {
+          "enum": [
+            "paise",
+            "paise_bps",
+            "paise_milli_years",
+            "count",
+            "bps",
+            "sessions"
+          ],
           "title": "Unit",
           "type": "string"
         },
         "violation": {
-          "minimum": 0,
+          "pattern": "^\\d+$",
           "title": "Violation",
-          "type": "integer"
+          "type": "string"
         }
       },
       "required": [

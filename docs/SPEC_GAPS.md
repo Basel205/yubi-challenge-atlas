@@ -1,8 +1,8 @@
 # ATLAS Specification Gap Register (`SPEC_GAPS.md`)
 
-**Baseline audited:** `docs/ATLAS_IMPLEMENTATION_SPEC.md` (Version 1.0, Sections 0–6 plus Temporary Execution Authorization).  
-**Scope:** Gaps, ambiguities, contradictions, and missing definitions discovered during WS-0 execution.  
-**Policy:** Per Section 0.1 and the Temporary Execution Authorization, WS-0 does **not** invent missing specifications or silently alter **FROZEN** contracts. Items affecting frozen compliance or ledger semantics require candidate confirmation and an ADR under `docs/decisions/` before WS-B1, WS-B2, WS-C, or WS-E proceed.
+**Baseline audited:** `docs/ATLAS_IMPLEMENTATION_SPEC.md` (Version 1.0 -> resolved in **Version 1.1**, Section 19).  
+**Status:** **RESOLVED (2026-12-05)** — All 20 gaps (GAP-001 through GAP-020) are resolved by Section 19 (`Amendments in version 1.1`) and recorded in [`decisions/ADR-0009-ws0-gap-resolutions.md`](decisions/ADR-0009-ws0-gap-resolutions.md).  
+**Scope:** Historical WS-0 audit record retained for traceability (to be evaluated for cleanup per Section 16 before final submission).
 
 ---
 

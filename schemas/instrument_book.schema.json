@@ -253,13 +253,20 @@
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "Sorted mapping of instrument_id -> Instrument (Section 5.2).",
+  "description": "Sorted mapping of instrument_id -> Instrument with data-quality quarantine (5.2, 19.2).",
   "properties": {
     "instruments": {
       "additionalProperties": {
         "$ref": "#/$defs/Instrument"
       },
       "title": "Instruments",
+      "type": "object"
+    },
+    "quarantined": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Quarantined",
       "type": "object"
     }
   },

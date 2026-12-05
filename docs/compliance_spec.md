@@ -1,9 +1,8 @@
-# ATLAS Compliance Specification (Section 6 — FROZEN)
+> Extracted from docs/ATLAS_IMPLEMENTATION_SPEC.md (Version 1.1; see Section 19 & ADR-0009 for v1.1 amendments).
 
-> Extracted verbatim from `docs/ATLAS_IMPLEMENTATION_SPEC.md` (Version 1.0, Section 6).
-> Status: **FROZEN** — changes require an approved ADR (Section 0.2).
+## 6. Compliance specification (FROZEN)
 
-## 6.1 Evaluation model
+### 6.1 Evaluation model
 
 - Every rule returns `RuleResult`s with a tri-state status. `UNKNOWN` is returned whenever the data needed is missing, invalid or too stale. `UNKNOWN` is **never** treated as `PASS`.
 - A rule has a **phase**: `trade` (evaluated on the candidate post-basket state during gating), `state` (evaluated by the daily sweep on the current state), `execution` (evaluated by the executor), `clearing` (liquidity), or `lifecycle`. Several rules have both `trade` and `state` phases: they use the same formula on different states.
@@ -11,7 +10,7 @@
 - A rule is **applicable** to an account if its effective threshold is not `None` (effective threshold = the stricter of the client value and the global ruleset value, see the catalogue). If not applicable it returns `PASS` with `applicable=False` and needs no data.
 - Component: a `(rule_id, key)` pair. Per-key rules (issuer, sector, instrument, position eligibility) produce one result per key present in the before or after state.
 
-## 6.2 Measures (exact integer definitions)
+### 6.2 Measures (exact integer definitions)
 
 For an account at a valuation snapshot:
 
@@ -32,7 +31,7 @@ For an account at a valuation snapshot:
 - Lower-bound rule (R16): breach iff `10_000 * liquid < min_bps * NAV`; violation = `max(0, min_bps * NAV - 10_000 * liquid)`. If `NAV <= 0`: pass.
 - Eligibility rules (R06 to R10): one component per held instrument; violation = `V_i` if ineligible else 0.
 
-## 6.3 Candidate state for a basket (deterministic)
+### 6.3 Candidate state for a basket (deterministic)
 
 1. Validate structure (5.7). Failure returns `REJECT` with reason `STRUCT.INVALID`.
 2. Order legs: SELL legs by `instrument_id`, then BUY legs by `instrument_id`.
@@ -41,7 +40,7 @@ For an account at a valuation snapshot:
 5. Value positions at the **valuation marks** (not execution prices) to produce the candidate `NAV'`. Spread and fees therefore reduce NAV.
 6. Evaluate trade rules per leg and state rules on the candidate state.
 
-## 6.4 The cure criterion
+### 6.4 The cure criterion
 
 Let `v_c(S)` be the *effective* violation of component `c` on state `S` (6.7: violation net of any grandfather baseline). Let `C` be the union of hard state-rule components present in `S` or `S'`; a missing component has violation 0.
 
@@ -55,7 +54,7 @@ Let `v_c(S)` be the *effective* violation of component `c` on state `S` (6.7: vi
 - No weighted distance, no normalization across units, no netting between components. This is deliberate: a large improvement in one component can never mask the worsening of another. A basket that makes `S'` fully compliant satisfies conditions 2 and 3 automatically when `S` had a violation.
 - An account with `UNKNOWN` on any hard component is frozen: criterion 3 cannot hold (violation 0), so no approvals are issued until the data is available.
 
-## 6.5 Rule catalogue
+### 6.5 Rule catalogue
 
 Notation: `E` exposure, `L` limit in bps, `N` NAV. "Stricter of" for a threshold means: for caps the minimum, for floors the maximum, for rating ordinals the minimum. `global_*` values come from `policies/ruleset_vN.yaml`. Component key in brackets. Prefilter = included in the non-authoritative prefilter (6.8).
 
@@ -89,7 +88,7 @@ Notation: `E` exposure, `L` limit in bps, `N` NAV. "Stricter of" for a threshold
 
 Soft rules (R21, R22) are never evaluated by the gate and are not re-evaluated by the verifier; their recorded values are advisory outputs of the Risk agent.
 
-## 6.6 Compliance state machine
+### 6.6 Compliance state machine
 
 States: `COMPLIANT`, `AT_RISK`, `BREACH_DETECTED`, `CURING`, `INFEASIBLE`, `ESCALATED`. Evaluated by the sweep (step 4 of the session) and by execution results.
 
@@ -106,7 +105,7 @@ States: `COMPLIANT`, `AT_RISK`, `BREACH_DETECTED`, `CURING`, `INFEASIBLE`, `ESCA
 
 Breach origin is assigned by precedence when a breach first appears: `RULE_INDUCED` (a ruleset activated this session) > `PROFILE_INDUCED` (profile update applied) > `FLOW_INDUCED` (deposit or withdrawal applied) > `MARKET_INDUCED` (price, rating, default or liquidity event) > `OPERATIONAL` (data UNKNOWN). A breach appearing after a gate-approved execution with no other cause would be `TRADE_INDUCED`; this must never occur, and if it does the run records an `INCIDENT` and `InvariantViolation`.
 
-## 6.7 Rule changes and grandfathering
+### 6.7 Rule changes and grandfathering
 
 A ruleset change has an announcement session `a`, an effective session `e >= a`, and per rule an `on_change` policy (`GRANDFATHER`, `CURE`, `EXIT`) plus `cure_window_sessions` and `exit_deadline_sessions`.
 
@@ -118,12 +117,12 @@ A ruleset change has an announcement session `a`, an effective session `e >= a`,
 - Approvals issued under an earlier ruleset fail R05 (ruleset hash mismatch). Agents re-propose.
 - Both the announcement and effective events are external events with explicit `available_session`.
 
-## 6.8 Prefilter and headroom (advisory, never authoritative)
+### 6.8 Prefilter and headroom (advisory, never authoritative)
 
 - **Prefilter** runs only the rules flagged `prefilter` on BUY legs, before liquidity clearing, so that an obviously ineligible basket does not consume shared capacity. It returns PASS, BREACH or UNKNOWN; BREACH or UNKNOWN drops the basket (`PREFILTER_DROP` record). It never issues an approval and never mutates state. The authoritative gate re-runs everything on the exact allocated quantities.
 - **Headroom** (`compliance/headroom.py`): `max_buy_quantity(account, instrument_id, snapshot) -> int` returns the largest lot-multiple quantity whose single-leg BUY basket would pass the authoritative evaluation in dry-run. Because a pure BUY with sufficient cash is monotone for every upper-bound exposure rule, cash and liquid-buffer rule, the search is a binary search over lot multiples, with the lower bound `min_ticket` check done afterwards (the feasible set is `{0}` or `[q_min, q_max]`). In cure mode, headroom for BUYs is 0. `max_sell_quantity` is `min(position, capacity)`. Results are bound to `(account_version, snapshot_id)`, carry no authority, and are re-validated by the gate. Where monotonicity cannot be assumed (baskets, multi-leg), agents must not use headroom as a guarantee.
 
-## 6.9 Data-quality policy (G7)
+### 6.9 Data-quality policy (G7)
 
 | Condition | Valuation | Trading | Compliance |
 |---|---|---|---|
@@ -135,6 +134,8 @@ A ruleset change has an announcement session `a`, an effective session `e >= a`,
 | Missing optional metadata not used by any applicable rule | n/a | n/a | no effect |
 | Inconsistent instrument data (for example maturity before issue) | n/a | affected instrument not tradable | instrument quarantined, case opened |
 
-## 6.10 Explanations
+### 6.10 Explanations
 
 `compliance/explain.py` renders any `RuleResult` as a one-line human-readable string including rule id, key, measure, limit and unit, used in verdicts, case files and the HTML report. Reason codes follow `{rule_id}.{CODE}`; the full code list lives in `contracts/results.py` and `docs/data_dictionary.md`.
+
+---

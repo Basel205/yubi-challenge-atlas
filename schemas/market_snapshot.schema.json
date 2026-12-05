@@ -92,7 +92,7 @@
         "status": {
           "$ref": "#/$defs/InstrumentStatus"
         },
-        "yield_": {
+        "yield": {
           "anyOf": [
             {
               "pattern": "^-?\\d+\\.\\d{8}$",
@@ -113,7 +113,7 @@
         "dirty_price",
         "clean_price",
         "accrued_per_100",
-        "yield_",
+        "yield",
         "mod_duration_milli",
         "rating_ord",
         "rating_available_session",

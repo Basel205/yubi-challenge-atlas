@@ -1,7 +1,7 @@
 {
   "$defs": {
     "LedgerRecordType": {
-      "description": "Ledger record types defined in Section 5.11.\n\nNote: Section 5.11 uses 'RECOVERY' for both default recovery postings and\nWAL torn-tail truncation records; see docs/SPEC_GAPS.md.",
+      "description": "Ledger record types defined in Sections 5.11, 8.2, and 19.2.",
       "enum": [
         "RUN_HEADER",
         "SESSION_OPEN",
@@ -17,15 +17,17 @@
         "APPROVAL",
         "TXN",
         "EXEC_REJECTED",
+        "SOFT_ALERT",
         "CASE_OPENED",
         "CASE_UPDATED",
         "SETTLEMENT",
         "COUPON",
         "MATURITY",
-        "RECOVERY",
+        "RECOVERY_PAYMENT",
         "SESSION_CLOSE",
         "CHECKPOINT",
-        "INCIDENT"
+        "INCIDENT",
+        "WAL_RECOVERY"
       ],
       "title": "LedgerRecordType",
       "type": "string"
@@ -33,7 +35,7 @@
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "Hash-chained ledger record envelope (Section 5.11).",
+  "description": "Hash-chained ledger record envelope with typed payload validation (Sections 5.11, 8.2).",
   "properties": {
     "hash": {
       "title": "Hash",

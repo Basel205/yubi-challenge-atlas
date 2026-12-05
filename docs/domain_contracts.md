@@ -1,11 +1,14 @@
-# ATLAS Domain Contracts (Section 5 — FROZEN)
+> Extracted from docs/ATLAS_IMPLEMENTATION_SPEC.md (Version 1.1; see Section 19 & ADR-0009 for v1.1 amendments).
 
-> Extracted verbatim from `docs/ATLAS_IMPLEMENTATION_SPEC.md` (Version 1.0, Section 5).
-> Status: **FROZEN** — changes require an approved ADR (Section 0.2).
+## 5. Domain contracts (FROZEN)
 
 All models in `src/atlas/contracts/` are immutable pydantic v2 models (`model_config = ConfigDict(frozen=True, extra="forbid")`). Field names below are exact. `Frozen` means that base class. `Decimal` values serialize as strings.
 
-## 5.1 Enumerations
+### 5.0 `BigInt`
+
+`BigInt` is a Python `int` in memory and a **decimal string** in every JSON or canonical serialization, regardless of magnitude (so products such as `10_000 * exposure` never trip the 2^53 limit and the in-browser verifier stays exact). Fields typed `BigInt` in this document: `RuleResult.measure`, `RuleResult.limit`, `RuleResult.violation`, `AccountState.grandfather_baseline` values, and the `BigInt` fields in the ledger payloads (8.2). All other integers in contracts must stay below 2^53.
+
+### 5.1 Enumerations
 
 ```python
 class AssetClass(StrEnum):
@@ -38,7 +41,7 @@ class InstrumentStatus(StrEnum):
     SUSPENDED
     GATED
     DEFAULTED
-    MATURED  # GATED = sells suspended (fund redemption gate)
+    MATURED  # GATED = fund gate: no trades on either side
 
 
 class PriceState(StrEnum):
@@ -85,7 +88,7 @@ class PriceBasis(StrEnum):
 
 `PriceBasis` is derived from class: `GSEC, TBILL, CORP_BOND, NCD, FD` use `PER_100_FACE`; `DEBT_FUND, LIQUID_FUND, EQUITY, GOLD` use `PER_UNIT_PAISE` (their `face_value_paise` is `0`).
 
-## 5.2 Instrument
+### 5.2 Instrument
 
 ```python
 class Instrument(Frozen):
@@ -122,12 +125,13 @@ An `InstrumentBook` is a mapping `instrument_id -> Instrument`, loaded and valid
 
 Valuation by class: bonds and T-bills from yield (section 7.4); FD by the accreted-value formula above (a deterministic receipt model, not a retail FD simulation); funds, equity and gold from simulated NAV or price per unit.
 
-## 5.3 Client profile
+### 5.3 Client profile
 
 ```python
 class ScheduledWithdrawal(Frozen):
     session: int
     amount_paise: int
+    available_session: int  # known to the system from available_session (<= session)
 
 
 class ClientProfile(Frozen):
@@ -165,7 +169,7 @@ class ClientProfile(Frozen):
 
 `None` for a limit means "no client-specific limit"; the effective limit is then the global limit from the ruleset (or the rule is not applicable if both are `None`).
 
-## 5.4 Events
+### 5.4 Events
 
 ```python
 class EventType(StrEnum):
@@ -198,7 +202,7 @@ class Event(Frozen):
 
 Payload highlights: `CLIENT_DEPOSIT/WITHDRAWAL {amount_paise}`, `PROFILE_UPDATED {profile_version}` (the new profile is carried in the input data keyed by version), `RULESET_ANNOUNCED {version, effective_session}`, `RATING_CHANGED {new_rating_ord}`, `SETTLEMENT_DELAYED {receivable_filter, extra_sessions}`.
 
-## 5.5 Account state (runtime, `domain/account.py`)
+### 5.5 Account state (runtime, `domain/account.py`)
 
 ```python
 @dataclass(slots=True)
@@ -240,7 +244,7 @@ class AccountState:
 
 `state_hash = sha256(PREFIX_STATE || canonical_bytes(state_for_hash))` where `state_for_hash` contains every field above in canonical form (profile referenced by `(client_id, profile_version)`).
 
-## 5.6 Market snapshot and agent view (`domain/market.py`)
+### 5.6 Market snapshot and agent view (`domain/market.py`)
 
 ```python
 class InstrumentQuote(Frozen):
@@ -272,7 +276,7 @@ The **hidden** part (true regime label, scheduled-but-unannounced shocks) is wri
 
 `AgentView(snapshot, session)` filters every quote and event by `available_session <= session` and exposes pending announced rule changes.
 
-## 5.7 Trades
+### 5.7 Trades
 
 ```python
 class TradeLeg(Frozen):
@@ -296,7 +300,7 @@ class TradeBasket(Frozen):
 
 A basket is the unit of approval and execution: all legs execute atomically or none do. Structural rules: legs unique per `(instrument_id, side)`, no instrument on both sides, quantities positive integers.
 
-## 5.8 Rule results and verdicts
+### 5.8 Rule results and verdicts
 
 ```python
 class RuleResult(Frozen):
@@ -324,7 +328,7 @@ class BasketVerdict(Frozen):
     )
 ```
 
-## 5.9 Approval payload (signed)
+### 5.9 Approval payload (signed)
 
 ```python
 class ApprovalPayload(Frozen):
@@ -355,7 +359,7 @@ class SignatureEnvelope(Frozen):
 
 `ApprovedBasket` (runtime) wraps `ApprovalPayload` and the envelope. Only `compliance/approvals.py` can construct it (8.3). The signature file is separate from the ledger (D6).
 
-## 5.10 Messages and permissions
+### 5.10 Messages and permissions
 
 ```python
 class AgentMessage(Frozen):
@@ -384,7 +388,7 @@ class AgentMessage(Frozen):
 
 Any other sender/type pair raises `UnauthorizedMessage`, writes an `INCIDENT` ledger record and is dropped.
 
-## 5.11 Ledger records
+### 5.11 Ledger records
 
 Every record has the envelope `{seq, session, type, payload, prev_hash, hash}`. `type` values and payloads:
 
@@ -411,6 +415,8 @@ Every record has the envelope `{seq, session, type, payload, prev_hash, hash}`. 
 | `INCIDENT` | kind, details |
 | `RECOVERY` | torn-tail truncation details |
 
-## 5.12 Evidence package (files written to `results/`)
+### 5.12 Evidence package (files written to `results/`)
 
 `run_manifest.json`, `initial_state.json` (clients, instruments, legacy holdings), `rules.json` (all ruleset versions with hashes), `config.json` (effective run config), `market_snapshots.jsonl` (public quotes per session), `market_hidden.jsonl`, `external_events.jsonl`, `ledger.jsonl`, `signatures.jsonl`, `checkpoints.jsonl`, `public_key.pem`, `summary.json`, `client_results.json`, `trade_history.jsonl`, `compliance_events.jsonl`, `cases.jsonl`, `benchmark_results.csv` (when run), `report.html`. `atlas verify` needs only: manifest, initial state, rules, config, snapshots, external events, ledger, signatures, checkpoints, public key.
+
+---

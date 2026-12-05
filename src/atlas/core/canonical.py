@@ -23,7 +23,7 @@ def _normalize(obj: object) -> CanonicalValue:
     if isinstance(obj, int):
         if abs(obj) >= SAFE_INT_LIMIT:
             raise ContractViolation(
-                f"Integer {obj} has absolute value >= 2^53; pre-encode as decimal string"
+                f"Integer {obj} has absolute value >= 2^53; pre-encode as decimal string or BigInt"
             )
         return int(obj)
     if isinstance(obj, float):
@@ -43,8 +43,8 @@ def _normalize(obj: object) -> CanonicalValue:
     if isinstance(obj, str):
         return str(obj)
     if isinstance(obj, BaseModel):
-        fields_dict = {name: getattr(obj, name) for name in type(obj).model_fields}
-        return _normalize(fields_dict)
+        # JSON mode applies BigInt/Decimal string serializers and field serialization aliases.
+        return _normalize(obj.model_dump(mode="json", by_alias=True))
     if isinstance(obj, (list, tuple)):
         return [_normalize(item) for item in obj]
     if isinstance(obj, dict):

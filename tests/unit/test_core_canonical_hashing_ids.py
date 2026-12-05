@@ -23,6 +23,8 @@ from atlas.core import (
     edge_account_id,
     event_id,
     genesis_hash,
+    message_id,
+    receivable_id,
     reservation_id,
     sha256_hex,
     snapshot_id,
@@ -99,6 +101,8 @@ def test_ledger_genesis_and_chain_hash_determinism() -> None:
 def test_deterministic_id_builders() -> None:
     assert account_id(1) == "C001"
     assert account_id(50) == "C050"
+    assert account_id(1, total_accounts=5000) == "C0001"
+    assert account_id(5000, total_accounts=5000) == "C5000"
     assert edge_account_id(8) == "EDGE08"
     assert basket_id(5, "C001", "REBAL", 2) == "B-0005-C001-REBAL-002"
     aid = approval_id(5, "C001", 1)
@@ -112,6 +116,8 @@ def test_deterministic_id_builders() -> None:
     assert snapshot_id(12) == "M-0012"
     assert case_id(12, "C001", 1) == "CASE-0012-C001-01"
     assert event_id(3, "RATING_CHANGED", 4) == "E-0003-RATING_CHANGED-004"
+    assert receivable_id(3, "C001", 2) == "RCV-0003-C001-002"
+    assert message_id(3, "GATE", 7) == "MSG-0003-GATE-00007"
 
     with pytest.raises(ContractViolation):
         account_id(0)

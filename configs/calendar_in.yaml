@@ -1,0 +1,28 @@
+# Synthetic business calendar for ATLAS (Section 3.3).
+# NOTE: Synthetic schedule of fixed holidays for reproducible simulation only;
+# not an official exchange calendar.
+start_date: 2025-04-01
+end_date: 2027-03-31
+holidays:
+  - 2025-04-10
+  - 2025-04-14
+  - 2025-04-18
+  - 2025-05-01
+  - 2025-08-15
+  - 2025-08-27
+  - 2025-10-02
+  - 2025-10-21
+  - 2025-10-22
+  - 2025-11-05
+  - 2025-12-25
+  - 2026-01-26
+  - 2026-03-04
+  - 2026-03-26
+  - 2026-04-03
+  - 2026-04-14
+  - 2026-05-01
+  - 2026-10-02
+  - 2026-11-09
+  - 2026-11-24
+  - 2026-12-25
+  - 2027-01-26

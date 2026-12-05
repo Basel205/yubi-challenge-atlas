@@ -1,4 +1,4 @@
-"""Deterministic identifier builders (Sections 3.6 and 5.4)."""
+"""Deterministic identifier builders (Sections 3.6, 5.4, 8.10, and 19.1)."""
 
 from atlas.core.canonical import canonical_bytes
 from atlas.core.errors import ContractViolation
@@ -23,10 +23,12 @@ def _require_non_empty_str(value: str, name: str) -> str:
     return value
 
 
-def account_id(index: int) -> str:
-    """Format generated client account ID: C001..C050 (Section 3.6)."""
+def account_id(index: int, total_accounts: int = 50) -> str:
+    """Format generated client account ID with width max(3, digits(total_accounts))."""
     idx = _require_pos_int(index, "index")
-    return f"C{idx:03d}"
+    total = _require_pos_int(total_accounts, "total_accounts")
+    width = max(3, len(str(total)))
+    return f"C{idx:0{width}d}"
 
 
 def edge_account_id(index: int) -> str:
@@ -53,11 +55,11 @@ def approval_id(session: int, acct_id: str, n: int) -> str:
 
 
 def approval_nonce(master_seed: int, app_id: str) -> str:
-    """Derive deterministic 32-hex-char approval nonce (Section 3.6)."""
+    """Derive deterministic 32-hex-char approval nonce (Sections 3.6 and 19.2.6)."""
     if isinstance(master_seed, bool) or not isinstance(master_seed, int):
         raise ContractViolation(f"master_seed must be an int, got {type(master_seed).__name__}")
     aid = _require_non_empty_str(app_id, "app_id")
-    return sha256_hex(canonical_bytes((master_seed, aid)))[:32]
+    return sha256_hex(canonical_bytes([master_seed, aid]))[:32]
 
 
 def reservation_id(session: int, instrument_id: str, side: str, acct_id: str) -> str:
@@ -89,3 +91,19 @@ def event_id(event_session: int, event_type: str, n: int) -> str:
     etype = _require_non_empty_str(event_type, "event_type")
     seq = _require_pos_int(n, "n")
     return f"E-{sess:04d}-{etype}-{seq:03d}"
+
+
+def receivable_id(session: int, acct_id: str, n: int) -> str:
+    """Format receivable ID: RCV-{session:04d}-{account}-{n:03d} (Section 19.1 GAP-019)."""
+    sess = _require_non_neg_int(session, "session")
+    acct = _require_non_empty_str(acct_id, "acct_id")
+    seq = _require_pos_int(n, "n")
+    return f"RCV-{sess:04d}-{acct}-{seq:03d}"
+
+
+def message_id(session: int, role: str, n: int) -> str:
+    """Format message ID: MSG-{session:04d}-{role}-{n:05d} (Sections 8.10 and 19.1 GAP-019)."""
+    sess = _require_non_neg_int(session, "session")
+    sender = _require_non_empty_str(role, "role")
+    seq = _require_pos_int(n, "n")
+    return f"MSG-{sess:04d}-{sender}-{seq:05d}"

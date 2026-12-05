@@ -586,6 +586,10 @@ tests/
 
 All models in `src/atlas/contracts/` are immutable pydantic v2 models (`model_config = ConfigDict(frozen=True, extra="forbid")`). Field names below are exact. `Frozen` means that base class. `Decimal` values serialize as strings.
 
+### 5.0 `BigInt`
+
+`BigInt` is a Python `int` in memory and a **decimal string** in every JSON or canonical serialization, regardless of magnitude (so products such as `10_000 * exposure` never trip the 2^53 limit and the in-browser verifier stays exact). Fields typed `BigInt` in this document: `RuleResult.measure`, `RuleResult.limit`, `RuleResult.violation`, `AccountState.grandfather_baseline` values, and the `BigInt` fields in the ledger payloads (8.2). All other integers in contracts must stay below 2^53.
+
 ### 5.1 Enumerations
 
 ```python
@@ -619,7 +623,7 @@ class InstrumentStatus(StrEnum):
     SUSPENDED
     GATED
     DEFAULTED
-    MATURED  # GATED = sells suspended (fund redemption gate)
+    MATURED  # GATED = fund gate: no trades on either side
 
 
 class PriceState(StrEnum):
@@ -709,6 +713,7 @@ Valuation by class: bonds and T-bills from yield (section 7.4); FD by the accret
 class ScheduledWithdrawal(Frozen):
     session: int
     amount_paise: int
+    available_session: int  # known to the system from available_session (<= session)
 
 
 class ClientProfile(Frozen):
@@ -1136,44 +1141,1017 @@ A ruleset change has an announcement session `a`, an effective session `e >= a`,
 
 `compliance/explain.py` renders any `RuleResult` as a one-line human-readable string including rule id, key, measure, limit and unit, used in verdicts, case files and the HTML report. Reason codes follow `{rule_id}.{CODE}`; the full code list lives in `contracts/results.py` and `docs/data_dictionary.md`.
 
-<!--NEXT-->
+---
 
+## 7. Simulation specification
+
+Owner: WS-A (code), WS-0 (config files). Numeric defaults are in Appendix A and live in `configs/`.
+
+### 7.1 Principles
+
+- The simulator is a function of `(config, master_seed, session)`. It never reads agent or account state.
+- It produces, per session: a public `MarketSnapshot`, a hidden record (true regime, true ratings), and a list of `Event`s (market-wide events, client events, rule events).
+- No instrument, issuer or client identifier appears in code. Fixtures and scenarios select instruments by **attribute selectors** (for example `{asset_class: CORP_BOND, rating_ord: 6, rank: 0}` meaning "the first such instrument in sorted id order"), so they work on any universe, including the out-of-sample one.
+
+### 7.2 Sessions and horizon
+
+- Sessions are 0-based integers `0..N-1`; session 0 is the opening market and the first valuation.
+- Legacy positions get `acquired_session = 0`. Their `carrying_value_paise` is established by the first `VALUATION` (cost basis equals the session-0 market value).
+- At the final session close, unsettled receivables stay on the books at face value and count in NAV. No post-horizon sessions are simulated. A receivable's `due_session` may exceed `N-1`.
+
+### 7.3 Random streams (D1)
+
+| Component | Stream parts |
+|---|---|
+| Universe generator | `("universe",)` |
+| Client generator | `("clients", "gen", index)` |
+| Client events | `("clients", "events", client_id)` |
+| Market factors | `("market", "factors", session)` |
+| Regime chain | `("market", "regime", session)` |
+| Ratings and defaults | `("market", "credit", session)` |
+| Idiosyncratic spreads | `("market", "idio", session)` |
+| Equity and gold | `("market", "equity", session)` |
+| Optimizer scenarios | `("opt", "scenarios", session)` |
+| Scenario tie-breaks | `("scenario", name, session)` |
+
+Each stream is consumed by exactly one component.
+
+### 7.4 Pricing (`pricing/`)
+
+All pricing is in `Decimal` with the context from `core/decimal_ctx.py`.
+
+- **Year fractions.** `30/360` (US/NASD style, day counts capped at 30) and `ACT/365F` (actual days divided by 365).
+- **Coupon schedule.** Coupon dates are generated backward from `maturity_date` every `12 / coupon_frequency` months; payment dates adjust to the next business day (following convention) using the calendar; accrual periods use unadjusted dates.
+- **Accrued interest per 100 face.** `100 * coupon_rate * yearfrac(last_coupon, settlement_date)` with the instrument's day count. Settlement date equals the session date.
+- **Coupon bond dirty price from yield `y`** (annual, compounded at the coupon frequency `f`): `dirty = sum_k CF_k / (1 + y/f)^(f * t_k)`, where `t_k = yearfrac(settlement, coupon_date_k)` under the day count, `CF_k = 100 * coupon_rate / f` and `+100` at maturity. `clean = dirty - accrued`.
+- **Zero-coupon and T-bills** (`coupon_frequency = 0`): `dirty = 100 / (1 + y * t)` with `t` in ACT/365F years; accrued is 0.
+- **Modified duration.** `D_mac = sum_k(t_k * PV_k) / dirty`; `D_mod = D_mac / (1 + y/f)` (zero coupon: `t / (1 + y*t)`). Stored as `mod_duration_milli`, half-even rounded.
+- **FD receipt model.** `dirty = 100 * (1 + fd_rate * days_since_issue / 365)`, duration 0.
+- **Funds, equity, gold.** Price per unit in paise from the simulated NAV path (7.5); `PER_UNIT_PAISE` prices are quantized to 6 dp like all prices. Debt-fund duration is `fund_model.modeled_duration_milli`; liquid funds use 100.
+- **Position value.** `core.money.position_value`: `PER_100_FACE`: `half_even(quantity * face_value_paise * dirty / 100)`; `PER_UNIT_PAISE`: `half_even(quantity * price)`.
+- **Yield solver** (`yield_solver.py`): bisection on `[0, 1]` to `1e-10`, used by tests and by independent fixtures only.
+- **Required fixtures** (hand-verifiable identities, written as tests): a 30/360 semiannual bond priced at its coupon rate on a coupon date has dirty price exactly 100; zero-coupon price times `(1 + y*t)` equals 100; yield-to-price-to-yield round trip within `1e-9`; accrued interest is 0 on a coupon date and approaches a full coupon the day before the next; a leap-year ACT/365F case; maturity-day price equals 100 plus final coupon; irregular first period. Fixtures are independent of the pricing code (written from the formulas above).
+
+### 7.5 Market model (`simulation/`)
+
+- **Regimes.** `CALM`, `RATE_SHOCK`, `CREDIT_CRUNCH`; daily Markov chain from `market_model.yaml`; starts in `CALM`; a scenario's regime schedule overrides the chain on its sessions. The regime is **hidden**.
+- **Yield curve.** Nelson–Siegel zero rate `z(m) = b0 + b1 * (1 - e^{-m/tau}) / (m/tau) + b2 * ((1 - e^{-m/tau}) / (m/tau) - e^{-m/tau})`, `tau = 2.0` years. Factors `b0, b1, b2` follow `b_{t+1} = b_t + kappa * (mu_regime - b_t) + sigma_regime * eps`, with `eps` drawn jointly (Cholesky of the correlation matrix in the config) with the spread, equity and gold shocks. Scenario shocks add to the factor level.
+- **Credit spreads.** `spread_{r,i,t} = s0(r) * exp(g_t) + u_{i,t}` in bps, where `s0(r)` is the base spread of the issuer's **true** rating, `g_t` is a common log multiplier following an OU process with regime-dependent mean, and `u_{i,t}` is an issuer-specific OU term. Corporate yield `= z(maturity) + spread`, clipped to `[0.01%, 60%]`.
+- **Ratings.** Each issuer has a true rating that migrates by daily Bernoulli draws (annual probabilities scaled to daily, regime multipliers in the config). The **published** rating lags by `rating_lag_sessions` (default 5): the market (spreads) leads, the agencies follow. A published change is a `RATING_CHANGED` event with `event_session = available_session = publication session`.
+- **Defaults.** Daily hazard `1 - (1 - PD_annual(rating, regime))^(1/252)`. On default: `DEFAULT_DECLARED {recovery_bps, recovery_session}`; every instrument of that issuer becomes `DEFAULTED`, its mark is `recovery_bps / 100` per 100 face (clean, no accrued), coupons stop, and at `recovery_session` (default declaration + 60 sessions) a `RECOVERY_PAID` event pays `recovery_bps / 10000` of face per unit and the position is removed.
+- **Equity and gold.** Log-normal daily returns with regime-dependent drift and volatility, plus a small jump probability in `CREDIT_CRUNCH`. Equity instruments have a beta to the index shock.
+- **Debt funds and liquid funds.** Daily NAV return `= yield_fund/252 - D * d(z at duration) - SD * d(spread_common)`; liquid funds accrue the short rate `z(0.01)`.
+- **Liquidity (`liquidity_model.py`).** Per instrument and session: `half_spread_bps = base_by_tier * regime_multiplier` and capacity (units) `= floor(depth_paise(tier, regime) / unit_value)` rounded down to lot multiples, for BUY and SELL separately. Depth, spreads and multipliers are in `configs/costs_liquidity.yaml`.
+- **Staleness and faults.** `PRICE_MISSING` and `PRICE_INVALID` events (from scenarios) switch an instrument's `price_state` for `duration_sessions`; quotes otherwise age by `price_as_of_session`.
+- **Corporate actions** (`corporate_actions.py`): coupons (paid on the adjusted payment date), maturities (position removed, principal plus final coupon paid), recoveries, FD maturity.
+- **Scenario overlays** (`scenario_overlay.py`) load `datasets/synthetic/scenarios/*.yaml`:
+
+```yaml
+name: rate_shock
+regime_schedule: [{from_session: 150, to_session: 189, regime: RATE_SHOCK}]
+shocks:
+  - {at_session: 150, type: yield_level_bps, magnitude: 250, ramp_sessions: 15}
+  - {at_session: 170, type: rating_downgrade, target: {asset_class: CORP_BOND, rating_ord: 6, rank: 0}, notches: 2}
+  - {at_session: 300, type: liquidity_mult, tiers: [3, 4], magnitude: 0.1, duration: 40}
+events: []        # client and rule events may also be listed here, with explicit available_session
+```
+
+Shock types: `yield_level_bps`, `yield_slope_bps`, `spread_mult`, `rating_downgrade`, `default`, `suspend`, `resume`, `gate`, `ungate`, `price_missing`, `price_invalid`, `liquidity_mult`.
+
+### 7.6 Instrument universe (`simulation/universe.py`, `atlas generate-data universe`)
+
+About 30 instruments generated from the universe stream with generic ids (`INS001`...), 10 corporate issuers across 6 sectors, and these counts: 3 G-secs (about 5, 10 and 14 years), 2 T-bills, 8 corporate bonds and 4 NCDs (ratings from AAA to BBB, one or two below), 3 FDs, 3 debt funds, 2 liquid funds, 2 equity, 1 gold. Lot sizes, minimum tickets and face values follow Appendix A. The universe file is committed and regenerated by a test for equality.
+
+### 7.7 Client generator (`clients/`)
+
+`atlas generate-data clients` produces 50 clients: 8 archetypes x 5 = 40, the 8 edge fixtures (7.8), and 2 additional clients drawn from archetypes by weight. Draws use `("clients", "gen", index)`. Sizes are uniform in the range then rounded to a lot of 1 lakh. Ranges (limits in bps, `None` = no client limit):
+
+| Archetype | Tier | Size (lakh) | Horizon (mo) | Permitted classes | Min rating | Max tenor (mo) | Issuer / Sector / Instr | Growth | Low-rated | Illiquid | Min liquid | Max dur (milli) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| CAPITAL_PRESERVATION | 1-2 | 5-50 | 12-36 | GSEC, TBILL, LIQUID_FUND, FD, DEBT_FUND | 1 | 60 | 1000 / 3000 / 3000 | 0 | 0 | 500 | 1500 | 3000 |
+| INCOME_GENERATION | 2-3 | 20-150 | 36-60 | + CORP_BOND, NCD | 4 | 84 | 1500 / 3000 / 2500 | 0 | 500 | 1000 | 1000 | 4500 |
+| CONSERVATIVE_GROWTH | 3 | 20-200 | 48-72 | + EQUITY, GOLD | 6 | 96 | 1500 / 3500 / 2500 | 1000 | 1000 | 1000 | 800 | 5000 |
+| BALANCED | 4 | 50-300 | 60-96 | all | 9 | 120 | 2000 / 4000 / 3000 | 2500 | 2000 | 1500 | 600 | 6000 |
+| GROWTH_ORIENTED | 5 | 100-500 | 84-120 | all | 9 | 120 | 2500 / 4000 / 3000 | 4500 | 3000 | 2000 | 500 | 7000 |
+| LIQUIDITY_FOCUSED | 2 | 10-100 | 6-24 | GSEC, TBILL, LIQUID_FUND, FD, DEBT_FUND | 1 | 24 | 1500 / 3000 / 3000 | 0 | 0 | 0 | 4000 | 1500 |
+| LIABILITY_DRIVEN | 3 | 50-300 | 36-84 | bonds, funds, FD | 4 | 84 | 1500 / 3000 / 2500 | 0 | 500 | 1000 | 1000 | 3500 |
+| OPPORTUNISTIC | 5-6 | 100-500 | 60-120 | all | 11 | 120 | 2500 / 4000 / 3000 | 4000 | 3500 | 2500 | 500 | 7000 |
+
+Other fields: `liquidity_coverage_sessions` 21 (63 for LIQUIDITY_FOCUSED, 126 for LIABILITY_DRIVEN); `cure_window_sessions` 10; `exit_deadline_sessions` 20; `cvar_limit_bps` by tier (tier 1: 150, tier 2: 250, tier 3: 400, tier 4: 600, tier 5: 900, tier 6: 1300); income and liability archetypes get monthly or semiannual scheduled withdrawals (0.3% to 0.5% of initial capital per month, or 5% to 10% every six months), announced from session 0. About 20% of clients start with legacy holdings equal to an eligible policy portfolio; the rest start all cash.
+
+**Client events** (`event_generator.py`): deposits as a Poisson process (0.5 to 2 per year per client) of 5% to 20% of initial capital; about 10% of clients get one `PROFILE_UPDATED` (risk tier change of one step) at a random session between 100 and 400; every event carries explicit event and available sessions.
+
+### 7.8 Edge-case fixtures (`datasets/synthetic/edge_clients.yaml`, selectors only)
+
+| ID | Situation | Specification |
+|---|---|---|
+| EDGE01 | Contradictory constraints | `min_liquid_bps = 10000` with a positive income target and only GSEC permitted: only all-cash is compliant. Expected: holds cash, `profile_validation` raises `OBJECTIVE_UNATTAINABLE`, a case is opened, no unsuitable trade |
+| EDGE02 | Tiny portfolio | 1 lakh; minimum tickets exclude every bond; only funds are investable |
+| EDGE03 | Heavy withdrawals | scheduled withdrawals of 3% of capital per month; R17 is binding |
+| EDGE04 | Sudden profile change | at session 250 risk tier falls from 5 to 2 with tighter limits; mass breaches follow |
+| EDGE05 | Downgraded holding | legacy holding in an A-rated bond; the `credit_deterioration` scenario downgrades its issuer below the client's floor at about session 180 |
+| EDGE06 | Illiquid in a crisis | holds tier 3 and 4 positions when `liquidity_freeze` begins (about session 300) and has a withdrawal due; expected INFEASIBLE then ESCALATED |
+| EDGE07 | Concentrated legacy holding | starts with 60% of NAV in one corporate issuer: breach at session 0 with origin `PROFILE_INDUCED` (onboarding), staged cure under capacity limits |
+| EDGE08 | Infeasible cure | legacy holding in an instrument suspended at about session 100 while violating an issuer cap: no basket can satisfy the cure criterion; expected INFEASIBLE then ESCALATED |
+
+Each fixture is a permanent regression test with an asserted trajectory (states reached, cases opened).
+
+### 7.9 Named scenarios (`datasets/synthetic/scenarios/`)
+
+| File | Content |
+|---|---|
+| `baseline.yaml` | Regime chain only; no shocks |
+| `rate_shock.yaml` | +250 bps level over 15 sessions from session 150; `RATE_SHOCK` for 40 sessions |
+| `credit_deterioration.yaml` | Spread multiplier ramps to 2.5x over sessions 170 to 220; two issuers downgraded two notches; one default near session 260 |
+| `liquidity_freeze.yaml` | Sessions 300 to 340: tier 3 and 4 liquidity multiplier 0.1, half-spreads x5, one debt fund gated |
+| `redemption_pressure.yaml` | Sessions 120 to 160: extra withdrawal events at 3x normal; one debt fund gated for 20 sessions |
+| `systemic_combined.yaml` | Rate shock, credit deterioration and liquidity freeze overlapping in sessions 200 to 260 |
+| `rule_change.yaml` | `RULESET_ANNOUNCED` at session 250, effective 300: `ruleset_v2_example.yaml` (global rating floor BBB to AA) with per-rule `on_change` policies |
+
+All scenarios are synthetic and stylized; they are not historical reconstructions. Every scenario is reproducible from `(seed, scenario file)`.
+
+### 7.10 Out-of-sample variant
+
+`atlas generate-data --variant oos --seed 7777` writes `datasets/evaluation/out_of_sample/`: a different universe (new ids, issuers, sectors, a 15-instrument and 45-instrument option), different archetype parameters (including a `BARBELL` archetype not in 7.7), 20 to 200 clients, different regime parameters and scenario timings. All tests of generalization (9.9) run on it.
+
+### 7.11 Look-ahead and hidden-state isolation
+
+- Facts reach agents only through `AgentView`, filtered by `available_session`.
+- The hidden record (true regime, true ratings, scheduled-but-unannounced shocks) is excluded from every contract an agent sees. A test builds `AgentView` and asserts no hidden field is reachable.
+- Test `tests/determinism/test_no_lookahead.py` perturbs events with `event_session > T` and asserts the ledger prefix up to the close of session `T` is byte-identical.
 
 ---
 
-# TEMPORARY EXECUTION AUTHORIZATION — VERSION 1.0
+## 8. System architecture
 
-**IMPORTANT: This document is intentionally incomplete and will be continued.**
+### 8.1 Session lifecycle (the contract; FROZEN order)
 
-The current implementation specification contains Sections 0–6. Sections 7–18, including the complete simulation, architecture, verification, benchmarking, packaging and submission specifications, will be added in subsequent revisions.
+All steps run in the main process unless noted. Within a step every collection is processed in sorted order (D3).
 
-Until the complete specification is provided and approved, coding agents are authorized to execute **WS-0 (Foundation and Contracts) only**.
+| Step | Name | What happens | Ledger records |
+|---|---|---|---|
+| 0 | Open | Orchestrator opens the session with snapshot id and hash | `SESSION_OPEN` |
+| 1 | Opening events | In order: ruleset activation, settlements due, coupons, maturities, recoveries, then external events (deposits, withdrawals, profile updates, instrument and rating events) sorted by `(event_session, type order, event_id)` | `RULESET_ACTIVATED`, `SETTLEMENT`, `COUPON`, `MATURITY`, `RECOVERY_PAYMENT`, `EVENT_APPLIED` |
+| 2 | Availability update | Build the `AgentView` (facts with `available_session <= session`); apply data-fault events | `EVENT_APPLIED` |
+| 3 | Mark to market | Value every account under the valuation policy (6.9); post `MARK` | `VALUATION` |
+| 4 | Passive sweep | Evaluate hard state rules; update baselines; state machine transitions; timers (R25); open or update cases | `SWEEP`, `STATE_TRANSITION`, `CASE_OPENED`, `CASE_UPDATED` |
+| 5 | Decisions (parallel per account) | Profiling, allocation (if triggered), risk, rebalancing or cure planning produce baskets; the main process collects results, sorts them and selects at most one basket per account (8.10) | `PROPOSAL` (with `selected` flag), `SOFT_ALERT` |
+| 6 | Prefilter | Non-authoritative eligibility filter on selected baskets | `PREFILTER_DROP` |
+| 7 | Liquidity clearing | Pro-rata clearing per `(instrument, side)` on the surviving baskets (8.4) | `LIQUIDITY_CLEARED` |
+| 8 | Final gate | Authoritative evaluation of the exact allocated baskets, reservation, signed approval | `VERDICT`, `APPROVAL` |
+| 9 | Prepare execution | Executor validates each approval (R05), computes candidate transactions on a copy-on-write overlay in `approval_id` order, checks accounting invariants | none |
+| 10 | Durable commit | Append all `TXN` and `EXEC_REJECTED` records, fsync per policy, then apply them to live state through `projection.apply_record` and verify each `state_hash_after` | `TXN`, `EXEC_REJECTED` |
+| 11 | Close | Reconcile (accounting identities, trial balance), write `SESSION_CLOSE`; every `checkpoint_every_sessions` (default 25) write a signed checkpoint | `SESSION_CLOSE`, `CHECKPOINT` |
 
-### Authorized work
+### 8.2 Commit protocol and ledger (FROZEN)
 
-1. Repository scaffolding and directory creation according to Section 4.
-2. Python project setup, dependency management and reproducible locking.
-3. Implementation of deterministic core utilities defined in Section 3.
-4. Implementation of fully specified and unambiguous domain contracts from Section 5.
-5. Pydantic validation and JSON Schema generation where specifications are complete.
-6. Unit tests for domain models, serialization, deterministic IDs, hashing, numeric utilities and validation.
-7. Strict typing, linting, test configuration and basic CI setup.
-8. Workstream ownership and Git branch setup.
-9. A specification-gap register documenting ambiguities, contradictions and missing definitions.
+**Single mutation path.** Live account state changes only through `ledger/projection.apply_record(state, record)`, the same function replay uses. The live run computes the records of a step on an overlay copy of the state by calling `apply_record`, then commits. Therefore live state always equals the replay of the ledger.
 
-### Restrictions
+**Protocol for any state-mutating step (1, 3, 4, 10):**
 
-- Do not implement WS-A, WS-B1, WS-B2, WS-C, WS-D, WS-E or WS-F yet.
-- Do not independently invent missing financial, compliance, simulation or architectural behaviour.
-- Do not modify any FROZEN contract or rule semantics.
-- Do not resolve specification contradictions without an approved ADR.
-- Do not start compliance implementation or formal proofs until the candidate has confirmed the complete rule catalogue.
-- Do not claim that the project is fully functional, complete or submission-ready.
+1. Validate inputs (approval and current account state for step 10).
+2. Build the complete records, including balanced accounting postings, on the overlay, **without** modifying committed state.
+3. Validate compliance, cash and accounting invariants against the overlay result.
+4. Serialize records canonically with their resulting `state_hash_after`.
+5. Append to `ledger.jsonl`; flush; fsync according to `fsync_policy`.
+6. Only after the durable append, apply the records to the live state via `apply_record`.
+7. Assert each live `state_hash` equals the recorded `state_hash_after`; mismatch is an `InvariantViolation`.
 
-### Continuation protocol
+`fsync_policy`: `every_record` (fsync after each record; used by crash tests), `per_batch` (one fsync per lifecycle step; used by `make run`), `none` (benchmarks only; reported as such).
 
-When subsequent sections are supplied, coding agents must read the complete updated specification before beginning their assigned workstreams.
+**Prefix closure.** Because each record in a step was validated against the overlay containing the previous ones, any prefix of a step's records is itself a consistent state. A torn tail therefore never leaves an inconsistent state.
 
-The latest approved specification supersedes incomplete implementation assumptions, and all work must remain consistent with its frozen contracts.
+**Record envelope:** `{seq, session, type, payload, prev_hash, hash}`. `seq` is gap-free from 1. `hash = sha256(PREFIX_LEDGER || raw_prev_hash_32_bytes || canonical_bytes(record without "hash"))`; `prev_hash` and `hash` are lowercase hex in the file.
 
-**The objective of this initial execution is to establish a clean, tested and reliable engineering foundation, not to prematurely implement an incompletely specified system.**
+**Recovery.**
+
+- On open: stream records, validate sequence and chain. A trailing partial line (no newline, invalid JSON, or hash mismatch **only** on the last record) is truncated and a `WAL_RECOVERY` record is appended. A defect anywhere else raises `LedgerCorrupt`.
+- Crash recovery rule: truncate to the last `SESSION_CLOSE` and re-run the interrupted session. Determinism guarantees identical records. `atlas run --resume` implements this.
+- Test: kill the process at every step of a session, resume, and assert the final logical ledger hash equals the uninterrupted run.
+
+**Typed payloads (field names exact; `BigInt` serialized as decimal strings).**
+
+| Type | Payload |
+|---|---|
+| `RUN_HEADER` | `schema_version:int, master_seed:int, config_hash:str, ruleset_hashes:{version:str}, instrument_book_hash:str, client_set_hash:str, calendar_hash:str, key_id:str, public_key_hex:str, fsync_policy:str, num_sessions:int` |
+| `SESSION_OPEN` | `date:str, snapshot_id:str, snapshot_hash:str` |
+| `EVENT_APPLIED` | `event:Event, account_id:str\|null, version_after:int\|null, state_hash_after:str\|null` |
+| `RULESET_ACTIVATED` | `ruleset_id:str, version:int, ruleset_hash:str, baseline_changes:[{account_id, key, baseline:BigInt}], state_hash_after:{account_id:str}` |
+| `SETTLEMENT` | `account_id, receivable_id, amount_paise:int, postings:[Posting], version_after:int, state_hash_after:str` |
+| `COUPON`, `MATURITY`, `RECOVERY_PAYMENT` | `account_id, instrument_id, quantity:int, amount_paise:int, postings, version_after, state_hash_after` |
+| `VALUATION` | `account_id, nav_paise:int, cash_paise:int, holdings_value_paise:int, receivables_paise:int, valuation_uncertain:bool, markdown_total_paise:int, positions:[{instrument_id, value_paise, carrying_value_paise_after}], mark_posting:Posting\|null, state_hash_after` |
+| `SWEEP` | `account_id, state:str, origin:str\|null, failing:[str], unknown:[str], results:[RuleResult], state_hash_after` |
+| `STATE_TRANSITION` | `account_id, from:str, to:str, origin:str\|null, reason:str` |
+| `PROPOSAL` | `basket:TradeBasket, agent_trace:[str], selected:bool, drop_reason:str\|null` |
+| `PREFILTER_DROP` | `basket_id, failing:[str]` |
+| `LIQUIDITY_CLEARED` | `instrument_id, side, session_capacity_units:int, demands:[{account_id, basket_id, requested:int}], allocations:[{account_id, basket_id, allocated:int}], cursor_before:str, cursor_after:str` |
+| `VERDICT` | `verdict:BasketVerdict, allocated_basket:TradeBasket` |
+| `APPROVAL` | `payload:ApprovalPayload, payload_hash:str` |
+| `TXN` | `approval_id, basket_id, account_id, legs:[{instrument_id, side, quantity, exec_price:str, gross_paise, penalty_paise, fee_paise, net_paise}], postings:[Posting], version_after:int, state_hash_after:str` |
+| `EXEC_REJECTED` | `approval_id, basket_id, account_id, failed_check:str` |
+| `SOFT_ALERT` | `account_id, rule_id, measure:BigInt, limit:BigInt, unit:str` |
+| `CASE_OPENED`, `CASE_UPDATED` | `case:Case` |
+| `SESSION_CLOSE` | `account_hashes:{account_id:str}, trial_balance:{debits:BigInt, credits:BigInt}, records_in_session:int` |
+| `CHECKPOINT` | `through_seq:int, through_hash:str, key_id:str` |
+| `INCIDENT` | `kind:str, account_id:str\|null, details:str` |
+| `WAL_RECOVERY` | `truncated_bytes:int, truncated_records:int` |
+
+`Posting = {account_id, entries:[{name:str, side:"DR"\|"CR", amount_paise:int}]}`; debits equal credits within every posting.
+
+### 8.3 Approvals and keys (FROZEN)
+
+- **Minting capability.** `ApprovedBasket` can only be constructed by `compliance/approvals.mint(...)`; its constructor requires a module-private sentinel held only in that module. An AST test asserts that no other module constructs `ApprovedBasket`, and an import-graph test asserts that `agents/` cannot import `compliance.approvals`, `execution/`, `crypto/` or `ledger/writer.py`.
+- **Keys.** The run key is an ephemeral Ed25519 key from OS entropy (`crypto/keys.py`); tests inject a fixed test key. It is **never** derived from the public seed, never written to disk or logged, and has no `repr`. `key_id = sha256(public_key_raw)[:16]` (hex). The gate holds the signer; the executor and verifier hold only the public key. The public key is written to `public_key.pem` and `RUN_HEADER`.
+- **Signing.** Approval signature over `PREFIX_APPROVAL || canonical_bytes(payload)`; stored in `signatures.jsonl` as a `SignatureEnvelope`. Checkpoints are signed over `PREFIX_CHECKPOINT || canonical_bytes({"through_seq", "through_hash"})` and stored in `checkpoints.jsonl`.
+- **Two hashes.** `logical_ledger_hash` = hash of the final ledger record (excludes signatures); `evidence_hash = sha256(logical_ledger_hash_bytes || sha256(signatures.jsonl bytes) || sha256(checkpoints.jsonl bytes))`. Determinism tests compare the logical hash across runs and workers; the evidence hash may differ between runs with different keys.
+- **Executor validation order (R05)**, each failure maps to `EXEC_REJECTED.failed_check`: (1) signature verifies; (2) `payload_hash` matches; (3) payload legs equal the allocated basket; (4) nonce unused; (5) `account_version` equals the live version; (6) `ruleset_hash` equals the active ruleset; (7) `market_snapshot_id` equals the current snapshot; (8) `issued_session <= session <= expires_session`; (9) reservations exist, are unconsumed and cover each leg quantity; (10) execution price within each leg's `limit_price`.
+- **Idempotency.** `idempotency_key` and nonce registries (`execution/idempotency.py`) are rebuilt from the ledger. A duplicate key writes an `INCIDENT` and is dropped.
+
+### 8.4 Shared-liquidity clearing (`liquidity/`)
+
+Inputs: surviving selected baskets after the prefilter. For each `(instrument, side)` with capacity `C` units from the snapshot:
+
+1. Collect demands `q_i` from the legs, in account-id order. If `sum q_i <= C`, allocate every demand in full.
+2. Otherwise, with `Q = sum q_i` and lot size `L`: `a_i = ((q_i * C // Q) // L) * L` (integer arithmetic).
+3. Leftover `R = C - sum a_i`. Distribute whole lots to legs with `a_i + L <= q_i`, one lot per leg per pass, in **cursor order** (accounts sorted by id, rotated to start after the persisted cursor), repeating while `R >= L` and some leg can take a lot.
+4. Zero any allocation whose value is below the instrument's minimum ticket (capacity freed this way is unused today).
+5. Persist the cursor as the last account that received a leftover lot (unchanged if none). The cursor is per `(instrument, side)` and part of the clearing record and run state.
+6. Build the allocated basket (legs with the new quantities; legs at zero dropped; a basket with no legs is void with reason `NO_ALLOCATION`). The gate evaluates the **allocated** basket.
+
+Reservations (`R-{session}-{instrument}-{side}-{account}`) are created at approval and consumed at execution; unused capacity expires at session close. Tests: capacity is never exceeded, no double allocation, determinism, and fairness over repeated shortages (the leftover lots rotate across accounts within one lot of equal over a long run).
+
+### 8.5 Executor, costs and settlement (`execution/`)
+
+- Single writer. Approvals are processed in `approval_id` order.
+- Execution price: `quantize6(dirty * (1 + half_spread_bps/10000))` for buys, `(1 - ...)` for sells, from the snapshot quote.
+- Per leg: `gross = position_value(instrument, quantity, exec_price)`. FD sells: `penalty = gross - half_even(gross * (10000 - fd_premature_penalty_bps) / 10000)`; `after_penalty = gross - penalty`. `fee = half_even(after_penalty * fee_bps / 10000)` (for buys the fee is on `gross`). Buys: `cash -= gross + fee`. Sells: receivable `net = after_penalty - fee` due at `session + settlement_lag(class)` (plus any `SETTLEMENT_DELAYED`).
+- `fee_bps` and settlement lags come from `configs/costs_liquidity.yaml`; the spread comes only from the quote.
+- A basket executes atomically or not at all. Any validation failure produces `EXEC_REJECTED`, no state change, and an `ExecutionReported` message.
+
+### 8.6 Agents (`agents/`)
+
+Every agent is a pure function of its inputs (immutable account snapshot, `AgentView`, constraint set, config, seed streams) and returns messages with a rationale trace. Agents never see the signing key, the ledger writer or hidden state.
+
+| Agent | Inputs | Output | Logic |
+|---|---|---|---|
+| Profiling | active profile, pending notes | `ConstraintSetPublished` | Resolve effective limits (stricter of client and global), derive objective weights from risk tier and horizon, run the optional parser; extracted constraints can only tighten (`merge_tighten`) |
+| Allocation | constraint set, account, view, scenarios | `TargetPortfolioProposed` | CVaR LP (8.7) when triggered; heuristic fallback on solver failure; never runs in cure mode |
+| Risk | account, view, scenarios | `RiskAssessmentPublished`, soft results | Utilization per ratio component, DV01, scenario CVaR in integer bps (`ceil`), liquidity coverage; emits trigger codes |
+| Rebalancing | target, account, view, headroom | `TradeBasketProposed` | Convert targets to lot quantities with a no-trade band (default 200 bps per instrument), size buys with `max_buy_quantity`, limit buys to cash available now, sells first, one basket |
+| Cure planner | account in cure mode, view | `TradeBasketProposed` (CURE or EXIT) | Deterministic greedy: choose SELL legs from components with `v_c > 0` (largest contribution first, ties by instrument id), size to available sell capacity, verify with the gate's dry-run against criterion 6.4, return the best basket; no basket satisfying the criterion for `infeasible_after_sessions` consecutive sessions means INFEASIBLE |
+| Escalation (service) | cases | `CaseOpened` / `CaseUpdated` | 8.10 |
+
+### 8.7 Optimizer (`optimization/`)
+
+**Scenario matrix.** `S = 300` scenarios over horizon `H = 21` sessions, generated once per decision session from stream `("opt", "scenarios", session)` and shared by all accounts that day. The agent does not observe the true regime; it uses an assumed mixture of regimes (`assumed_regime_mix` in `optimizer.yaml`) for yield, spread, equity and gold shocks and for default probabilities. Per-instrument scenario return `r_{s,j} = carry_j * H/252 - D_j * dy_s - SD_j * dspread_s(rating_j) - 1[default_s,j] * LGD + equity_or_gold_shock_s,j` (rates and spreads in return units). Defaults and recoveries are inside the scenarios, so expected return is the scenario mean and **no separate expected-credit-loss deduction is made** (avoiding double counting with CVaR).
+
+**LP** (HiGHS). Variables: `w_j >= 0` (share of NAV per eligible instrument), `w_cash`, `z` (free), `u_s >= 0`, `d_j^+, d_j^- >= 0`. Constraints (all linear; limits tightened by `safety_margin_bps`, default 1% of the limit, caps scaled down and floors scaled up):
+
+- `sum_j w_j + w_cash = 1`; `w_j - w0_j = d_j^+ - d_j^-`.
+- Eligibility: `w_j` exists only for instruments passing R04, R06 to R10, R23 for this account.
+- Exposure caps: per instrument, per issuer, per sector, growth, low-rated, illiquid (R11 to R15, R18).
+- Liquid buffer and coverage: `w_cash + sum_{tier<=2} w_j (1 - h_tier) >= max(min_liquid, OBL/NAV)` (R16, R17).
+- Duration: `sum_j w_j * dur_j <= max_dur` (R20).
+- CVaR epigraph: `u_s >= -sum_j w_j r_{s,j} - z` for all `s`.
+
+Objective (maximize): `sum_j mu_j w_j - lambda * (z + 1/((1-alpha) S) * sum_s u_s) - sum_j c_j (d_j^+ + d_j^-) - eta * sum_j illiquidity_j w_j`, with `mu_j` the scenario mean, `alpha = 0.95`, `lambda` by risk tier (tier 1: 8.0, 2: 6.0, 3: 4.0, 4: 3.0, 5: 2.0, 6: 1.5), `c_j` the round-trip cost fraction (fee plus half-spread), `eta` from the config. **Hard rules are constraints, never penalties.** The LP output is advisory: it is rounded and re-verified by the gate.
+
+**Solver settings (D7).** `highspy` with `solver=simplex`, `simplex_strategy=1` (serial dual), `threads=1`, `random_seed=0`, `presolve=on`, primal and dual feasibility tolerances `1e-9`, no output. If the status is not optimal, use the heuristic baseline and record `solver_status` in the proposal trace. Fallback: `scipy.optimize.linprog(method="highs-ds")`.
+
+**Rounding (`rounding.py`).** `target_value_j = floor(w_j * NAV)` paise; target quantity `= floor(target_value_j / unit_value_j / lot) * lot`; deltas per instrument; deterministic and integer after the float stage.
+
+**Triggers (`triggers.py`).** Scheduled every `rebalance_every_sessions = 21`, staggered by `account_index % 21`; plus `PROFILE_UPDATED`, ruleset announcement or activation, `RATING_CHANGED` or default on a held issuer, inflow of at least 5% of NAV, drift of at least 200 bps from target, utilization at or above `at_risk_bps`, an R21 breach, and settlement of cash needed for a pending purpose.
+
+**Baselines (`baselines.py`).** (a) Heuristic: archetype policy mix over asset classes (config) spread equally within class over eligible instruments, water-filled to respect caps. (b) Mean-variance: maximize `mu'w - (gamma/2) w'Sigma w` with Ledoit–Wolf shrinkage (identity target, implemented in numpy and cross-checked against a reference in tests) under the same linear constraints, solved with `scipy.optimize.minimize(method="SLSQP")`; falls back to (a) on failure. (c) Static: initial policy portfolio held, never rebalanced. All variants submit through the same gate.
+
+### 8.8 Accounting (`accounting/`)
+
+Chart of accounts per client: assets `CASH`, `HOLDINGS_MV`, `RECEIVABLES` (debit-normal); `FEES_EXPENSE` (debit-normal); `CLIENT_CAPITAL`, `PNL` (credit-normal). Balances are stored in the normal direction. `NAV = CASH + HOLDINGS_MV + RECEIVABLES = CLIENT_CAPITAL + PNL - FEES_EXPENSE`.
+
+| Event | Postings |
+|---|---|
+| Deposit | DR CASH, CR CLIENT_CAPITAL |
+| Withdrawal | DR CLIENT_CAPITAL, CR CASH |
+| Buy | DR HOLDINGS_MV (`gross`), DR FEES_EXPENSE (`fee`), CR CASH (`gross + fee`) |
+| Sell | DR RECEIVABLES (`net`), DR FEES_EXPENSE (`fee + penalty`), CR HOLDINGS_MV (carrying value of units sold), CR or DR PNL (`gross - carrying`) |
+| Settlement | DR CASH, CR RECEIVABLES |
+| Coupon | DR CASH, CR HOLDINGS_MV (coupon amount; dirty values drop by the coupon) |
+| Maturity | DR CASH (principal plus final coupon), CR HOLDINGS_MV (carrying), CR or DR PNL (difference) |
+| Default | DR PNL (loss), CR HOLDINGS_MV (to the recovery mark) |
+| Recovery payment | DR CASH, CR HOLDINGS_MV |
+| Mark | DR HOLDINGS_MV, CR PNL for a gain; the reverse for a loss. Amount is `sum(V_i now) - HOLDINGS_MV` |
+
+Sell postings balance: debits `net + fee + penalty` equal credits `carrying + (gross - carrying)`; in terms of the formulas in 8.5, `gross = net + fee + penalty`. Position-level `carrying_value_paise` is updated per position by marks; `sum(carrying) = HOLDINGS_MV`.
+
+**Identities checked at every session close and every TXN (`reconciliation.py`):** I1 trial balance (debit-normal sum equals credit-normal sum); I2 `CASH + HOLDINGS_MV + RECEIVABLES` from the journal equals `cash + sum(V_i) + RECV` from positions; I3 `NAV = CLIENT_CAPITAL + PNL - FEES_EXPENSE`; I4 cash `>= 0`; I5 every holding `>= 0`; I6 `sum(position carrying) = HOLDINGS_MV`; I7 every receivable `>= 0`. A failure is an `InvariantViolation`.
+
+`domain/valuation.py` applies the valuation policy of 6.9 and returns a `ValuationSnapshot` (position values, markdown total, `valuation_uncertain`, NAV, `NAV_upper`); `domain/apply.py` holds the pure state-application functions used by `ledger/projection.py`.
+
+### 8.9 Concurrency (D8)
+
+- Step 5 only is parallel: `orchestration/parallel.py` uses a `spawn` process pool; each task receives an immutable snapshot of one account, the `AgentView`, scenario matrix and config, and returns baskets and messages. Accounts are split into contiguous sorted chunks; results are merged and sorted by account id before use.
+- Steps 0 to 4 and 6 to 11 run in the main process. The ledger writer, executor and gate are single-threaded.
+- `--workers 1` uses the same code path serially. `--workers N` must produce the same logical ledger hash.
+- Per-account processing is isolated: a task sees only its own account, so cross-account leakage is structurally impossible; tests also attempt to cross-reference accounts.
+
+### 8.10 Message bus, basket selection, escalation, LLM adapter
+
+- **Bus** (`messaging/bus.py`): in-process, synchronous, deterministic publication order. `publish(msg)` checks `ALLOWED_SENDERS[(role, type)]` and for `TradeBasketProposed` also the purpose in `payload["basket"]["purpose"]`. Violations raise `UnauthorizedMessage` and write an `INCIDENT`. The `ORCHESTRATOR` role exists for traces and `INCIDENT` records and sends no domain messages. `message_id = MSG-{session:04d}-{role}-{n:05d}` with `n` assigned per `(session, role)` in publication order.
+- **Payloads:** `ConstraintSetPublished {constraint_set}`; `TargetPortfolioProposed {weights_bps:{instrument_id|"CASH":int}, objective:str, solver_status:str, trigger_codes:[str]}`; `RiskAssessmentPublished {nav_paise, utilization_bps:{"rule|key":int}, dv01_paise, cvar_bps, triggers:[str], soft_results:[RuleResult]}`; `TradeBasketProposed {basket}`; `HeadroomResponse {instrument_id, side, max_quantity, account_version, snapshot_id}`; `ApprovalDecisionMade {basket_id, decision, evidence_hash, approval_id|null}`; `ExecutionReported {basket_id, approval_id, status, reason|null, state_hash_after|null}`; `CaseOpened`/`CaseUpdated {case}`.
+- **One basket per account per session.** The orchestrator selects, per account, by purpose priority `CURE > EXIT > RAISE_CASH > REBALANCE > DEPLOY_CASH`, ties by `basket_id`. Others are recorded as `PROPOSAL` with `selected=false`. This prevents self-induced stale approvals.
+- **Cases** (`escalation/`): `Case {case_id, account_id, type, opened_session, status, components:[str], evidence:{state_hash, nav_paise, attempted_basket_ids:[str], notes:[str]}, updates:[int]}` with `type` in `INFEASIBLE_CURE, UNRESOLVED_BREACH, DATA_QUALITY, OBJECTIVE_UNATTAINABLE, EXIT_OVERDUE, INCIDENT`. The service opens, updates and resolves cases and writes the ledger records and `cases.jsonl`.
+- **LLM adapter** (`agents/llm_adapter.py`): `ProfileParser` protocol; `NullParser` (default, returns nothing), `RecordedParser` (looks up `sha256(notes)` in `datasets/synthetic/llm_fixtures/`), `LiveParser` (only with `--live-llm` and an API key; never used by `make run`). Parsed output is validated against a pydantic schema; `merge_tighten(profile, parsed)` applies it only if every changed field is stricter or equal (smaller rating ordinal, smaller cap, larger floor, union of exclusions); otherwise the whole result is rejected and an `INCIDENT` is written. An accepted result creates profile `version + 1` through a `PROFILE_UPDATED` event whose payload carries `source`, `parser_id`, `input_hash` and `result_hash`.
+
+### 8.11 Performance budgets (targets, measured and reported)
+
+Sample run (50 clients, about 500 sessions): `atlas run` at most 90 s and `atlas verify` at most 20 s on a 4-vCPU container; gate p99 at most 5 ms per basket; sweep average at most 0.5 ms per account-session; median LP solve at most 50 ms and at most 3,000 solves per run; ledger at most 150 MB; report at most 15 MB.
+
+---
+
+## 9. Verification plan
+
+The purpose is to produce evidence, not just passing tests. Every item below produces an artifact that is committed or printed by a command in `Makefile`.
+
+### 9.1 Formal verification with Z3 (`formal/`, `tests/formal/`)
+
+**Scope (stated honestly).** Z3 proves properties of the *encoded rule model*. It does not prove the Python code. Three linked layers carry the guarantee: Z3 proofs of the model, the independent reference implementation (9.2), and differential and adversarial tests that tie the model to the code (9.4).
+
+**Encoding.** Quantities are Z3 bit-vectors of 128 bits with explicit bounds (paise values at most `2^62`, bps at most `10_000`, durations at most `2^20`) so that products such as `10_000 * E` and `limit_bps * N` cannot overflow; each proof asserts the bounds as preconditions. This keeps the problem decidable (no unbounded nonlinear integer arithmetic).
+
+**Properties proved** (each must return `unsat` for the negation; solver time is recorded):
+
+| ID | Property |
+|---|---|
+| F1 | For every ratio rule among R11 to R15 and R18, if the gate's normal-mode accept predicate holds on the candidate state then `10000*E <= L*N` holds |
+| F2 | R16: normal-mode acceptance implies `10000*liquid >= L*N` |
+| F3 | R02 and R01: acceptance implies `cash' >= 0` and holdings `>= 0` |
+| F4 | R20: acceptance implies `DURNUM <= max_dur * N` |
+| F5 | Cure criterion safety: if the criterion (6.4) holds then no component's effective violation increases and at least one violated component strictly decreases |
+| F6 | Cure criterion cannot be satisfied by netting: for any two components, a decrease in one never permits an increase in the other |
+| F7 | Grandfather baseline: effective violation never exceeds the previous baseline plus zero (baseline ratchets down only) |
+| F8 | Sell-only restriction: if any component of `S` is UNKNOWN, the cure criterion implies the basket contains no BUY leg |
+| F9 | Exact comparison: the integer cross-multiplication form is equivalent to the mathematical ratio comparison for all bounded inputs |
+
+**Negative controls** (`negative_controls.py`): for each property, a deliberately mutated model (flip `<=` to `<`, drop a clause, change a constant) must produce `sat` with a counterexample. A proof suite whose negative controls do not fail is itself failing.
+
+**Infeasibility cores** (`infeasibility.py`): for onboarding (rule-level) infeasibility, encode the client's hard constraints and ask for any compliant non-cash portfolio over the instrument attributes; on `unsat`, report an unsat core as *a sufficient conflicting subset of constraints, not necessarily the unique or smallest explanation*. Market-capacity infeasibility is out of scope for Z3.
+
+**Conformance** (`conformance.py`): for sampled states, the Z3 model evaluated at concrete values must equal the production engine and the reference verdict.
+
+Run with `make prove`; results in `benchmarks/results/formal_report.json`.
+
+### 9.2 Independent reference and differential testing
+
+- `compliance/reference.py` (WS-B2) implements R01 to R20, R23 and R24 in the simplest scalar style, directly from sections 5 and 6, without reading the production engine.
+- `verifier/independent_compliance.py` (WS-E) is a third implementation derived from the ledger formats.
+- `tests/differential/` generates random valid states (clients, instruments, positions, baskets) with Hypothesis and asserts identical results for the engine, the reference and the verifier on: status per component, violation values, mode selection and the final verdict. Comparisons are exact.
+- Profiles: `ci` (200 examples, derandomized) in `make test`; `deep` (5,000) in `make test-full`. Generators must hit boundaries: values exactly at, one paisa below and one paisa above each limit; zero and tiny NAV; unrated and stale data.
+
+### 9.3 Independent verifier (`atlas verify results/`)
+
+Inputs: the evidence package of 5.12. It imports nothing from `compliance/`, `accounting/`, `execution/`, `liquidity/`, `simulation/` or `agents/`; an AST import test enforces this. Shared data models are allowed from `contracts/` only. It has its own canonical encoder and hasher (`independent_canonical.py`).
+
+| Check | What is verified |
+|---|---|
+| V1 | Ledger chain: sequence gap-free, `prev_hash` linkage, every record hash recomputed |
+| V2 | Checkpoints: signatures valid under the public key, `through_hash` equals the recomputed chain hash at `through_seq` |
+| V3 | Approvals: each `APPROVAL` has a valid signature envelope; `payload_hash` recomputed; every `TXN` references an approval; nonce unique; approval issued and executed in the allowed sessions |
+| V4 | Binding: approval legs equal the allocated basket; `account_version`, ruleset hash and snapshot id match the state and run at execution |
+| V5 | State reconstruction: rebuild every account from `initial_state.json` by applying `EVENT_APPLIED`, `SETTLEMENT`, `COUPON`, `MATURITY`, `RECOVERY_PAYMENT`, `VALUATION` and `TXN` with the verifier's own valuation and execution arithmetic; compare each recorded `state_hash_after` and each `SESSION_CLOSE` hash |
+| V6 | Accounting: re-derive postings for every `TXN`; identities I1 to I7 at each close |
+| V7 | Compliance: for every executed basket re-evaluate hard rules (verifier implementation) on the candidate state: executed baskets must satisfy normal mode or the cure criterion; counters `executed_unsuitable_trades` and `unauthorized_executions` are recomputed |
+| V8 | Passive breaches: re-run the sweep per session; every breach must have been detected in the same session and be cured or escalated within the window (`unmanaged_passive_breaches`) |
+| V9 | Liquidity: `sum(allocated) <= capacity` per `(instrument, side, session)`; allocations equal a recomputation of the clearing algorithm; the cursor sequence is consistent |
+| V10 | Market consistency: quotes referenced by each session match `snapshot_hash`; `rules.json` hashes match |
+| V11 | Look-ahead: no decision record references a fact with `available_session` later than its session |
+| V12 | Summary consistency: counters and key totals in `summary.json` equal recomputed values |
+
+Output: a `VerificationReport` (JSON and printed text) with PASS/FAIL per check, counts, and the first failing record with its sequence number. Exit code 0 only if all checks pass. Tamper tests alter a record, drop a record, swap two records, alter a signature, alter a snapshot and delete the last checkpoint; each must fail the correct check.
+
+The verifier trusts the market snapshot as an *input* (it recomputes valuation from quoted prices, not pricing from yields); pricing correctness is covered by pricing fixtures.
+
+### 9.4 Adaptive adversary, rogue agents, boundary and malformed inputs
+
+- **Rogue agents** (`adversarial/rogue_agents.py`): replace the allocator and rebalancer with agents that deliberately propose: excess issuer exposure, short sales, prohibited classes and issuers, ratings below floor, excess tenor and duration, sub-minimum tickets, oversized cash use, duplicate and replayed baskets, baskets for another account, stale versions. Run the full simulation with the gate **enabled and disabled** (the unconstrained sandbox in `evaluation/unconstrained_sandbox.py`, never connected to the production executor). Report actual counts: rogue proposals, rejections by rule, and executed violations in each mode. If the gate-on count is not zero the run fails; if the gate-off count is zero the experiment is invalid and must be investigated.
+- **Adaptive attack search** (`attack_generator.py`): Hypothesis strategies generate `(account state, instrument table, basket)`; the objective passed to `hypothesis.target()` is the utilization of the most-binding hard component among baskets the gate **accepts**, steering the search toward the boundary; the oracle is the reference implementation, and any accepted basket the oracle rejects is a counterexample. Record number of attacks, examples run, runtime and findings.
+- **Planted bugs** (`mutants.py`): a catalogue of defects (flipped comparison in R12, dropped R08 check, ignored version in R05, allowed negative quantity, skipped NAV reconciliation, off-by-one in lot size, cure criterion using sums). The attack search and the test suite are run against each; the report lists time-to-find and which test killed each, so "zero findings on the real gate" is meaningful.
+- **Boundary and malformed inputs** (`fuzz_inputs.py`): exactly at limit, one paisa either side, zero NAV, tiny NAV, negative and zero quantities, NaN-like strings, missing prices, invalid instrument ids, invalid ratings, invalid dates, over-long baskets.
+
+### 9.5 Mutation testing (`adversarial/mutation_runner.py`)
+
+An AST-based runner (no external mutation tool) copies a target module, applies one mutation per run, runs the targeted test subset in `tests/mutation/`, and records killed or survived. Operators: `<=`/`<`/`>=`/`>` swaps, `+`/`-` swaps, `and`/`or` swaps, removal of a conjunct, constant plus or minus one, return of `PASS`. Targets: `compliance/rules/*`, `compliance/cure_validation.py`, `execution/validation.py`, `accounting/*`, `liquidity/pro_rata.py`, `ledger/*`. Survivors are reviewed and either killed with a new test or recorded as equivalent mutants with a one-line justification. Report: `mutation_report.json` with score `killed / (total - equivalent)`.
+
+### 9.6 Approval and TOCTOU tests (`tests/invariants/`, `tests/adversarial/`)
+
+Executor rejects each of: account version changed after approval, snapshot changed, execution price outside limit, reservation expired or consumed, ruleset changed, approval expired, approval replayed, quantity or instrument modified after signing, signature altered, two approvals competing for the same capacity, forged `ApprovedBasket` constructed outside the minting module.
+
+### 9.7 Accounting property tests (`tests/property/`)
+
+Random event sequences (deposits, withdrawals, buys, sells, settlements, coupons, maturities, defaults, recoveries, marks) preserve I1 to I7; no duplicate settlement; coupon amounts equal `half_even(quantity * face * rate / f)`; maturity and default handling match the posting table; failed baskets roll back everything; money arithmetic round-trips.
+
+### 9.8 Determinism, replay and crash tests (`tests/determinism/`)
+
+- **State replay:** applying the ledger to the initial state reproduces every `state_hash` and the final accounts without calling agents, the optimizer or an LLM.
+- **Decision replay:** with recorded inputs (snapshots, events, scenario matrices, seeds) agents reproduce the recorded proposals and verdicts.
+- **Repeatability:** three runs with the same seed give the same logical ledger hash.
+- **Workers:** `--workers 1` and `--workers N` give the same logical ledger hash.
+- **Crash and resume:** kill at each lifecycle step, resume, and compare the final logical hash to an uninterrupted run (9.3 of the protocol).
+- **Golden hash:** the sample run's logical hash is committed in `benchmarks/golden/` and checked inside the pinned image (`docker_golden` marker; skipped outside it).
+- **No look-ahead:** 7.11.
+
+### 9.9 Out-of-sample and generalization (`tests/out_of_sample/`)
+
+Run the full pipeline on `datasets/evaluation/out_of_sample/` (new ids, new archetype, different sizes, parameters and scenarios) and assert G1 to G8 and `atlas verify` PASS. `test_no_hardcoded_ids.py` greps `src/` for every id in all dataset files and fails on any hit. Inputs load only through validated schemas.
+
+### 9.10 Multi-account isolation and fairness (`tests/multi_account/`)
+
+One account's cash cannot fund another's purchase; one account's holdings cannot satisfy another's sale; profiles and constraint sets do not leak (mutating account A's inputs never changes account B's baskets in a controlled test); shared capacity is never double allocated; fairness over repeated shortages (each contending account's cumulative leftover lots stay within one lot of each other over a long run, including mixed lot sizes and minimum tickets).
+
+### 9.11 Rule-change tests (`tests/rule_changes/`)
+
+Announcement then effective date: pre-effective purchase block; activation changes the ruleset hash; stale approvals rejected; `GRANDFATHER` baseline ratchets and never rises; `CURE` opens the window; `EXIT` produces exits and escalates at the deadline; an approval issued under the old ruleset cannot execute under the new one.
+
+### 9.12 Data-quality tests (`tests/data_quality/`)
+
+Stale, missing, invalid, suspended, gated, defaulted and unrated cases follow the table in 6.9; UNKNOWN never approves; sell-only rule when UNKNOWN exists; selling an unrated holding with a fresh price is permitted as a resolution; NAV uncertainty uses the conservative NAV for each rule direction.
+
+### 9.13 Acceptance criteria
+
+| Requirement | Evidence | Threshold |
+|---|---|---|
+| Unsuitable executed trades | `atlas verify` V7 on every benchmark run | exactly 0 |
+| Unauthorized executions | V3, V4 | exactly 0 |
+| Unmanaged passive breaches | V8 | exactly 0 |
+| Ledger and signatures | V1, V2 | PASS; all tamper tests detected |
+| Accounting | V6, I1 to I7 | 0 paise discrepancy |
+| Determinism | logical hash across runs, workers, resume | identical |
+| Formal | `formal_report.json` | all properties unsat; all negative controls sat |
+| Differential | engine vs reference vs verifier | 0 disagreements |
+| Mutation | `mutation_report.json` | score at least 90% on `compliance/rules/*` and `execution/validation.py`; reported honestly overall |
+| Rogue ablation | ablation report | gate-on 0 executed violations; gate-off greater than 0 |
+| Generalization | out-of-sample suite | PASS |
+| Execution budget | `scripts/run_clean_container.sh` | whole `make run` within 180 s, container run within 90 s |
+| Coverage | `pytest --cov` | at least 90% for `compliance`, `accounting`, `ledger`, `execution`, `liquidity`; at least 80% overall; reported |
+| Static quality | `make check` | ruff, `mypy --strict` clean |
+
+---
+
+## 10. Benchmark specification
+
+### 10.1 Strategies (same scenario, same clients, same seed)
+
+| Strategy | Description |
+|---|---|
+| `reject_all` | Never submits a basket (control) |
+| `static_policy` | Archetype policy portfolio bought at start, never rebalanced; cure planner active for breaches |
+| `calendar_rebalancer` | Heuristic baseline allocation, rebalanced every 21 sessions |
+| `unconstrained_sandbox` | CVaR allocator with **no gate**, executed in an isolated sandbox for analysis only; counts the breaches the gate prevents |
+| `atlas_mv` | ATLAS pipeline with mean-variance allocation |
+| `atlas_cvar` | The full ATLAS pipeline (CVaR allocation) |
+
+### 10.2 Design
+
+- **Seeds:** profile `quick` = 5 seeds, `full` = 30 seeds (`configs/benchmark.yaml`). Each seed produces one market path and client event set shared by all strategies.
+- **Scenario sets:** `baseline` plus each named scenario of 7.9 (stress results reported separately from baseline).
+- **Pairing:** differences computed per seed (`delta_s = metric_atlas_s - metric_baseline_s`).
+- **Statistics:** mean, median, standard deviation, and 95% paired bootstrap confidence interval (10,000 resamples, fixed seed). Also report every individual seed and the worst case.
+
+### 10.3 Metrics (per client, then aggregated; `evaluation/metrics.py`)
+
+- Daily time-weighted return `r_t = (NAV_t - NAV_{t-1} - net_flow_t) / (NAV_{t-1} + net_flow_t)` with flows applied at session open.
+- Net annualized return (geometric, 252-day), volatility `std(r) * sqrt(252)`, Sharpe with `rf` equal to the average simulated short rate, maximum drawdown on the cumulative index, 95% CVaR of rolling 21-session returns (historical, bps), tracking error against the static policy benchmark.
+- Turnover (traded value divided by average NAV, annualized), total costs, cost drag in bps.
+- Liquidity: withdrawal shortfall count and amount (`amount - applied_paise`), income coverage (applied divided by scheduled).
+- Compliance: the three counters of 2.3, `passive_breach_sessions`, time to cure, escalations, infeasible accounts, rejected proposals by rule, rejection rate.
+- Fixed-income analytics: modified duration, DV01, convexity (analytic), credit exposure, rating and maturity distributions at the end of each month.
+- Cross-sectional: median client return, bottom-decile return, worst-client drawdown, distribution by archetype.
+
+### 10.4 Ablations
+
+Optimizer (`calendar_rebalancer` vs `atlas_mv` vs `atlas_cvar`); gate on and off (rogue run, 9.4); look-ahead isolation on and off (shows what leakage would hide, for the report only).
+
+### 10.5 Infrastructure benchmarks (`evaluation/infra_bench.py`)
+
+Runs at 50, 500 and 5,000 accounts (separate `make benchmark-scale`, never in `make run`; the 5,000 case may use a shorter horizon, stated in the output). Reports: account-sessions per second, runtime, gate and executor latency (p50, p95, p99), LP solve time, peak memory (`psutil`), CPU utilization, ledger write throughput, failed events, retry volume, audit verification time, and the logical ledger hash equality between 1 worker and N workers. Environment parameters (CPU model, cores, RAM, OS, Python and library versions, image digest) go in `environment.json`.
+
+### 10.6 Reporting rules
+
+No number in prose or in `SUBMISSION.md` without a source file under `benchmarks/results/`. Results are labelled as synthetic simulation. Count of rejected proposals is never conflated with count of prevented executions; the ablation reports both.
+
+---
+
+## 11. Outputs, CLI and reporting
+
+### 11.1 Output files (`results/`)
+
+| File | Format and content |
+|---|---|
+| `run_manifest.json` | `{atlas_version, git_commit, uv_lock_hash, config_hash, ruleset_hashes, instrument_book_hash, client_set_hash, master_seed, workers, fsync_policy, num_sessions, num_accounts, start_wall_clock, end_wall_clock, python_version, platform, key_id, logical_ledger_hash, evidence_hash, status}` (wall-clock fields are excluded from every hash) |
+| `summary.json` | `{counters:{executed_unsuitable_trades, unauthorized_executions, unmanaged_passive_breaches, passive_breach_sessions, escalated_accounts, infeasible_accounts, rejected_proposals:{rule_id:int}}, portfolio:{...aggregate metrics}, system:{...timings}, audit:{ledger_verification, replay, nav_reconciliation}}` |
+| `client_results.json` | list of `{client_id, archetype, initial_nav_paise, final_nav_paise, metrics:{...}, states_visited, breach_sessions, cases:[case_id]}` |
+| `trade_history.jsonl` | one line per executed leg: `{session, account_id, basket_id, approval_id, instrument_id, side, quantity, exec_price, gross_paise, fee_paise, net_paise}` |
+| `compliance_events.jsonl` | state transitions, rejected proposals with reasons, prefilter drops |
+| `cases.jsonl` | the `Case` records |
+| `ledger.jsonl`, `signatures.jsonl`, `checkpoints.jsonl`, `public_key.pem` | the evidence of 5.12 |
+| `market_snapshots.jsonl`, `market_hidden.jsonl`, `external_events.jsonl`, `initial_state.json`, `rules.json`, `config.json` | inputs of the evidence package |
+| `report.html` | self-contained report (11.4) |
+| `benchmark_results.csv` and friends | only after `atlas benchmark` |
+
+### 11.2 CLI (`atlas ...`, Typer)
+
+| Command | Purpose | Key options | Exit codes |
+|---|---|---|---|
+| `atlas run` | Run the simulation, write the evidence package | `--config`, `--clients`, `--instruments`, `--scenario`, `--rules`, `--seed`, `--workers`, `--out`, `--resume`, `--fsync-policy`, `--live-llm` | 0 ok, 2 invariant failure, 3 input validation error |
+| `atlas verify RESULTS_DIR` | Independent verification | `--expect-hash`, `--json` | 0 all PASS, 1 any FAIL |
+| `atlas run-all` | `run`, then `verify`, `report`, summary (this is the container default) | as `run` | non-zero if any step fails |
+| `atlas report RESULTS_DIR` | Build `report.html` | | |
+| `atlas replay RESULTS_DIR` | State replay (and decision replay with `--decisions`) | | 0 if hashes match |
+| `atlas generate-data` | `universe`, `clients`, `all`, `--variant oos`, `--seed` | | |
+| `atlas benchmark` | Strategy benchmark | `--profile quick\|full`, `--scale` | |
+| `atlas prove` | Z3 proofs and negative controls | | 0 if all pass |
+| `atlas mutate` | Mutation testing | `--target`, `--sample` | |
+| `atlas demo NAME` | Live demos (15) | `rogue`, `stale-approval`, `contention`, `breach`, `tamper`, `rule-change` | |
+
+### 11.3 CLI summary text (printed by `run-all`)
+
+```
+ATLAS - SIMULATION SUMMARY
+Simulation:   <sessions> sessions | <clients> clients | seed <seed> | workers <n>
+COMPLIANCE:   executed_unsuitable_trades=<n> unauthorized_executions=<n> unmanaged_passive_breaches=<n>
+              passive_breach_sessions=<n> escalated=<n> infeasible=<n> rejected_proposals=<n>
+PORTFOLIO:    net_return=<x%> sharpe=<x> max_drawdown=<x%> cvar95=<x bps> turnover=<x>
+SYSTEM:       account_sessions_per_sec=<x> gate_p99_ms=<x> run_seconds=<x>
+AUDIT:        ledger_verification=<PASS|FAIL> replay=<PASS|FAIL> nav_reconciliation=<PASS|FAIL>
+              logical_ledger_hash=<hex> evidence_hash=<hex>
+```
+
+Every value is measured; nothing is hardcoded.
+
+### 11.4 HTML report (`reporting/`)
+
+Single self-contained file; no network or CDN. Sections: Summary (counters and headline metrics), Compliance (state timeline heatmap, rejection reasons, cases), Performance (strategy comparison with confidence intervals when benchmark output is present), Clients (sortable table), Client drilldown (select client and session slider), Audit (verification result, hash chain verification widget).
+
+- **Drilldown data:** per client, per session with activity: account state before, market conditions summary, agent traces and proposals, prefilter and clearing outcome, verdict with each `RuleResult` rendered by `explain`, approval, execution, NAV after, compliance state. Data is embedded as gzip plus base64 per client and decompressed with the browser's `DecompressionStream`. Report size budget 15 MB.
+- **In-browser verification (`static/verify.js`):** the reviewer selects `ledger.jsonl` with a file input; the script recomputes the hash chain with the Web Crypto API (`crypto.subtle.digest("SHA-256", ...)`), using the same canonical encoding (keys sorted, no whitespace, integers below 2^53) and domain-separation prefix, and compares to the final hash printed in the report. It works from a `file://` URL; the Python `atlas verify` remains authoritative. No custom SHA-256 implementation.
+
+---
+
+## 12. Packaging, reproducibility, execution budget
+
+### 12.1 Project files
+
+- `pyproject.toml`: metadata, exact `==` pins for runtime and dev dependencies, ruff and mypy configuration, pytest markers (`slow`, `formal`, `docker_golden`), Hypothesis profiles `ci` (`max_examples=200`, `derandomize=True`) and `deep` (`max_examples=5000`).
+- `uv.lock` committed; `uv sync --frozen` everywhere.
+- `.gitattributes` (required): `* text=auto eol=lf`; `*.sh`, `Makefile`, `Dockerfile`, `*.yaml`, `*.json`, `*.jsonl`, `*.md` forced to `eol=lf`. The code is developed on Windows but runs in a Linux container; CRLF endings in a Makefile, shell script or Dockerfile would break the build.
+- Portability: no Windows paths; `pathlib` everywhere; the Makefile uses POSIX shell only; every command must work in `python:3.12-slim-bookworm` and on the CI runner (`ubuntu-latest`).
+
+### 12.2 Dockerfile (requirements)
+
+Multi-stage; both stages use the same base image **pinned by digest**. The agent must resolve the real digest (for example `docker buildx imagetools inspect python:3.12-slim-bookworm`) and write `FROM python:3.12-slim-bookworm@sha256:<real digest>`; a tag without a digest is a violation of P9.
+
+```dockerfile
+# syntax=docker/dockerfile:1
+FROM python:3.12-slim-bookworm@sha256:<real digest> AS build
+RUN pip install --no-cache-dir uv==<version recorded in uv.lock tooling notes>
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+COPY src ./src
+COPY configs ./configs
+COPY policies ./policies
+COPY schemas ./schemas
+COPY datasets ./datasets
+COPY benchmarks/golden ./benchmarks/golden
+RUN uv sync --frozen --no-dev
+
+FROM python:3.12-slim-bookworm@sha256:<real digest> AS runtime
+RUN useradd --create-home --uid 10001 atlas
+WORKDIR /app
+COPY --from=build /app /app
+ENV PATH="/app/.venv/bin:$PATH" PYTHONHASHSEED=0 PYTHONUNBUFFERED=1 \
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+RUN mkdir -p /app/results && chown atlas /app/results
+USER atlas
+ENTRYPOINT ["atlas"]
+CMD ["run-all", "--config", "configs/sample.yaml", "--out", "/app/results"]
+```
+
+### 12.3 Makefile targets
+
+| Target | Command (summary) |
+|---|---|
+| `make run` | `docker build -t atlas:local .` then `docker run --rm -v "$(CURDIR)/results:/app/results" atlas:local` (this is the one-command execution in the README) |
+| `make run-local` | `uv run atlas run-all --config configs/sample.yaml --out results` |
+| `make check` | ruff, ruff format check, `mypy --strict`, schema check, fast unit tests |
+| `make test` | all suites except `slow` and `formal`, Hypothesis profile `ci`; target under 8 minutes |
+| `make test-full` | everything including `deep` profile, formal and a sampled mutation run |
+| `make prove` | `atlas prove` |
+| `make mutate` | `atlas mutate` |
+| `make benchmark` | `atlas benchmark --profile quick` |
+| `make benchmark-full` | `atlas benchmark --profile full` and `--scale` |
+| `make verify` | `atlas verify results` |
+| `make report` | `atlas report results` |
+| `make clean` | remove caches and `results/` |
+
+### 12.4 Execution budget
+
+`make run` includes the image build. Budget: whole command at most 180 s from a clean machine with warm Docker layer cache for the base image, container run at most 90 s, verify at most 20 s. `scripts/run_clean_container.sh` clones into a temporary directory, runs `make run`, prints timing, checks the golden hash and the exit code. Dependencies are fetched during the build only; the run itself has no network access.
+
+### 12.5 Reproducibility checklist
+
+`uv.lock` committed and used with `--frozen`; base image digest pinned; `PYTHONHASHSEED=0` and single-threaded numeric libraries set in the image; `run_manifest.json` records commit, lockfile hash, config hash and ruleset hashes; the golden logical ledger hash is generated **inside the pinned image**, not on the development machine.
+
+---
+
+## 13. Documentation deliverables
+
+### 13.1 `README.md` (required; WS-F)
+
+Sections: one-paragraph summary; the principle (agents propose, gate decides, one writer executes, ledger is truth, verifier trusts none); architecture diagram (ASCII or Mermaid) with the 11-step session lifecycle; **one-command execution** (`make run`) and what it prints; how to verify (`atlas verify results`, in-browser verification); how to run tests, proofs, mutation and benchmarks; repository map; how to feed your own data (`atlas run --clients ... --instruments ... --scenario ... --rules ...` with links to `schemas/`); results summary copied from `benchmarks/results/` with the file names cited; limitations (section 2.5); license-free, no secrets.
+
+### 13.2 Other documents
+
+`docs/architecture.md`, `docs/domain_contracts.md`, `docs/compliance_spec.md`, `docs/simulation_spec.md`, `docs/verification_plan.md`, `docs/benchmarking.md` are copies of sections 8, 5, 6, 7, 9 and 10 (WS-0 splits them from this document; they are regenerated when this document changes). `docs/data_dictionary.md` lists every output file, field and reason code. `docs/threat_model.md`, `docs/defense_qa.md`, `docs/change_drills.md`, `docs/demo_script.md` as described in 13.5 and section 15.
+
+### 13.3 `SUBMISSION.md` (required; at most 800 words, checked by `scripts/check_submission_words.py` counting whitespace-separated tokens in the whole file)
+
+Template with word budgets (total target 760):
+
+```markdown
+# Problem 5 - Autonomous Portfolio Management System (ATLAS)
+Candidate Name: <full name>
+Institution & Roll Identifier: <college | roll number>
+GitHub Repository Link: <url>
+Target Commit Hash: <7 to 40 hex characters>                         (header: about 40 words)
+
+## 1. Problem Definition                                             (about 60 words)
+## 2. Solution Approach with usecase                                 (about 110 words)
+ - step-by-step from the user's point of view (a client's day in ATLAS, a downgrade, a cure)
+ - decision trade-offs and rationale
+## 3. User Interface Design                                          (about 40 words)
+ - CLI summary, HTML report with client drilldown and in-browser ledger verification
+## 4. System Architecture & Technical Approach                       (about 150 words)
+ - domain formulation (suitability constraints, cure criterion, scenario CVaR LP), data structures and algorithms with why they fit
+## 5. Invariants, Concurrency & Edge Conditions                      (about 130 words)
+ - the invariants G1 to G8, tests and proofs, adversarial and edge scenarios
+## 6. Empirical Benchmarks & Performance Metrics                     (about 110 words)
+ - numbers copied from benchmarks/results with environment parameters and baseline assumptions
+## 7. Trade-Off Analysis & Scalability Limits                        (about 80 words)
+ - trade-offs; bottlenecks at 10x (single-writer executor, liquidity coordinator, ledger writer) and the sharding remedy
+## 8. AI Assistance Audit Log                                        (about 80 words)
+ - tools used; at least one real flawed AI output with diagnosis and fix (from docs/AI_AUDIT_LOG.md)
+```
+
+The header uses exactly the fields in the company's template. All figures come from files in `benchmarks/results/` (P7). The candidate writes or approves this file.
+
+### 13.4 AI assistance audit log (`docs/AI_AUDIT_LOG.md`)
+
+A running log; every entry has: date, tool or model, task, the prompt in one line, the flawed output (quoted or summarized), how it was detected (the test, proof, review comment or runtime failure), the diagnosis, and the fix with the commit hash. **Entries must be real.** A planning-stage design review (section 19) is recorded separately under "Design-review corrections (pre-implementation)", never mixed with code-generation failures. At least one real code-generation failure caught by a test must exist before submission.
+
+Seed entries under "Design-review corrections (pre-implementation)", all real: weighted L2 cure distance replaced by the component-wise criterion (it could hide a worsening component); hash-only approval token replaced by capability plus signature plus version and nonce checks; liquidity approval before clearing replaced by clear-then-approve; shared random generator replaced by derived streams; floating-point money replaced by integer paise; ledger and execution ordering contradiction replaced by the commit protocol of 8.2; the UNKNOWN cure contradiction (GAP-003) replaced by the sell-only rule.
+
+### 13.5 Threat model (`docs/threat_model.md`)
+
+Assets: client holdings and cash records, ledger integrity, approvals. Actors: a faulty or malicious agent, a malicious LLM output, a stale or replayed approval, an operator who edits the ledger, corrupt or missing market data, a crashed process. For each: attack, control, test, residual risk. Explicit residual risks: a process holding the signing key can sign anything; an operator who rewrites the entire ledger and recomputes all hashes is only detectable against an external trusted checkpoint or published logical hash; synthetic data is not market data.
+
+### 13.6 Architecture decision records
+
+Planned ADRs (WS-0 writes them from this document; each has context, decision, alternatives, consequences, approver line): ADR-0001 single-writer executor with ledger-first commit; ADR-0002 component-wise cure criterion; ADR-0003 capability approvals with Ed25519 and signatures excluded from the logical hash; ADR-0004 derived random streams; ADR-0005 integer money and exact limit comparison; ADR-0006 scenario CVaR LP with credit loss counted once; ADR-0007 three independent compliance implementations; ADR-0008 shared-liquidity clearing with a fairness cursor; ADR-0009 resolution of specification gaps GAP-001 to GAP-020 (section 19).
+
+---
+
+## 14. Build sequence, milestones and gates
+
+Merge into `main` only when the milestone gate passes; tag `milestone-N`. After M1, workstreams proceed in parallel against the frozen contracts. All gates are evaluated inside the Linux container.
+
+| Milestone | Scope | Gate (exit criteria) |
+|---|---|---|
+| **M0 Contracts and scaffolding (WS-0)** | Apply v1.1 amendments (section 19); implement deferred contracts (`rules`, `files`, typed event, message and ledger payloads, `Case`, `StateEvaluation`), `BigInt`, `state_hash`, `AgentView`, `domain/valuation.py`, `domain/apply.py`; `policies/` and `configs/` from Appendix A; `.gitattributes`; regenerate schemas; re-split `docs/` copies; ADR-0001 to ADR-0009 | `make check` green in the Linux container; schemas regenerate with no diff; coverage at least 90% for `core/`, `contracts/`, `domain/`; a reviewer can read every contract against sections 5 and 6 |
+| **M1 Thin vertical slice (all)** | 3 clients, 5 instruments, 30 sessions; gate subset R01 to R04, R06, R12, R16; executor; ledger with commit protocol; accounting; heuristic allocator; CLI summary; Dockerfile; `make run` | `make run` succeeds from a clean clone; `atlas verify` passes V1, V3, V5, V6; the pipeline stays green from here on |
+| **M2 Finance core (WS-A, WS-C)** | Pricing and fixtures; universe generator; valuation policy; full accounting; data-quality module | pricing fixtures and accounting property tests pass; I1 to I7 hold on random sequences |
+| **M3 Compliance complete (WS-B1, WS-B2)** | All 25 rules; state machine; cure criterion; rule changes; prefilter; headroom; approvals and crypto; reference implementation | differential tests show 0 disagreements; boundary tests pass; the candidate has reviewed the gate and cure logic |
+| **M4 Execution, ledger, liquidity complete (WS-C)** | Commit protocol and recovery; R05 validation; clearing and fairness; settlement | TOCTOU suite passes; crash and resume tests pass at every step; fairness and capacity tests pass |
+| **M5 Simulator and clients (WS-A)** | Full market model; scenarios; 50 clients; events; edge fixtures | all 8 edge fixtures follow their asserted trajectories; no-look-ahead test passes; determinism across runs |
+| **M6 Agents and orchestration (WS-D)** | All agents; optimizer; bus; escalation; LLM adapter; parallel step; baselines | full sample run completes within budget; one-basket rule and message permissions tested; `--workers 1` equals `--workers N` |
+| **M7 Verification (WS-E)** | Verifier V1 to V12; Z3 proofs and negative controls; adaptive attack and planted bugs; mutation; replay; out-of-sample | all acceptance criteria in 9.13 except benchmarks; tamper tests detected |
+| **M8 Benchmarks and reporting (WS-F)** | Strategy benchmark; ablations; infra and scale benchmarks; HTML report with in-browser verification | `benchmarks/results/` populated by committed commands; report within size budget |
+| **M9 Packaging and submission (WS-F, candidate)** | README; `SUBMISSION.md`; audit log; clean-container timing; golden hash; cleanup of `docs/` per section 16 | all items of section 17; submission procedure of section 16 |
+
+Overlapping work is expected. If a milestone slips, the thin slice from M1 remains the submittable fallback; an unfinished module is never merged into `main`.
+
+---
+
+## 15. Defense kit
+
+### 15.1 Live demos (`atlas demo NAME`, scripted in `docs/demo_script.md`)
+
+| Demo | What is shown | Expected visible outcome |
+|---|---|---|
+| `rogue` | Replace the allocator with a rogue agent | Every illegal basket rejected with the rule id and measured value; executed violations 0; the same run with the gate off shows the violations the gate prevented |
+| `stale-approval` | Approve a basket, change the account version, attempt execution | `EXEC_REJECTED` with `failed_check = account_version` |
+| `contention` | 20 clients request the same illiquid bond with limited capacity | Deterministic pro-rata allocation, remainder rotation, cursor update, no oversubscription |
+| `breach` | A downgrade without any trade | Detection in the same session, state transition, cure baskets under capacity, escalation if unresolved |
+| `tamper` | Edit one historical ledger record | `atlas verify` fails at V1 and prints the sequence number; the browser verifier fails too |
+| `rule-change` | Edit the ruleset (rating floor) and rerun | Mass `RULE_INDUCED` breaches, grandfather or cure behavior per rule, stale approvals rejected |
+
+### 15.2 Change drills (`docs/change_drills.md`)
+
+| Request | Expected change |
+|---|---|
+| Add a sector cap of 20% | one line in the ruleset (`global_max_sector_bps`), no code change |
+| Change the rating floor from AA to AAA | ruleset value; behavior per `on_change` |
+| Add a new hard rule (for example a per-issuer minimum count) | one rule class in `compliance/rules/`, one registry entry, one reference implementation, tests and one Z3 property |
+| Increase to 500 clients | `--clients` file change; run the scale benchmark |
+| Change the settlement lag for corporate bonds | one value in `costs_liquidity.yaml` |
+| Tighten the cure window | per-rule parameter in the ruleset |
+| Swap the optimizer for the heuristic | one config flag |
+| Add a new instrument class | enum, pricing function, class defaults; the rest is attribute driven |
+
+### 15.3 Likely questions and the evidence for each
+
+| Question | Evidence |
+|---|---|
+| What if an agent proposes an unsuitable trade? | Rogue-agent ablation, F1 to F4 proofs, differential tests |
+| What if the account changes after approval? | Version-bound approval, executor validation, TOCTOU tests |
+| What if the market changes after approval? | Snapshot binding and price limits, R05 check 7 and 10 |
+| What if two clients want the same bond? | Clearing, fairness cursor, capacity tests |
+| What if a portfolio breaches without trading? | Sweep, state machine, cure criterion, `breach` demo |
+| What if the portfolio cannot be cured? | INFEASIBLE, ESCALATED, case file, EDGE06 and EDGE08 |
+| What if the process crashes mid-execution? | Commit protocol, torn-tail recovery, crash and resume tests |
+| What if someone edits the ledger? | Hash chain, signed checkpoints, `tamper` demo, residual risk stated |
+| Why not just reject everything? | `reject_all` control in the benchmark |
+| How do you know your tests can catch bugs? | Planted bugs and mutation score |
+| How do you know the model is right, not just the code? | Z3 proofs with negative controls and conformance |
+| What does it do at 10x? | Scale benchmarks and bottleneck analysis in SUBMISSION section 7 |
+
+---
+
+## 16. Submission procedure
+
+1. Candidate confirms the rule catalogue and has reviewed the gate, approvals, accounting and cure logic.
+2. Clean-clone test: `scripts/run_clean_container.sh` passes, within budget, with the golden hash matching.
+3. `make test`, `make prove`, and a recent `make benchmark-full` have been run; `benchmarks/results/` is committed.
+4. `SUBMISSION.md` filled with real numbers and at most 800 words (`scripts/check_submission_words.py`).
+5. Repository cleanup: keep the five required root entries (`README.md`, `SUBMISSION.md`, `Dockerfile`, `src/`, `tests/`) prominent. `docs/` may stay as supporting material, but remove from it the assignment PDF, `ATLAS_IMPLEMENTATION_SPEC.md` and `SPEC_GAPS.md` unless the candidate decides to keep them; confirm the company's guidelines do not forbid extra top-level directories. The candidate decides.
+6. `scripts/freeze_commit.sh` checks that the tree is clean, prints `git rev-parse HEAD` and refuses after the deadline.
+7. Send to the campus coordinator, before Sunday 5:00 PM IST: full name and roll number; "Problem 5 - Autonomous Portfolio Management System"; the repository URL (public, or access granted to the reviewer handles); the frozen commit SHA.
+8. Do not push anything afterwards.
+
+---
+
+## 17. Definition of done
+
+- [ ] All milestone gates M0 to M9 passed in the Linux container.
+- [ ] `make run` from a clean clone: at most 180 s total, exit 0, `atlas verify` PASS, golden hash matches.
+- [ ] Acceptance criteria 9.13 all met, with committed evidence.
+- [ ] Dependencies pinned; base image pinned by digest; no network at run time.
+- [ ] `ruff`, `mypy --strict` clean; coverage thresholds met and reported.
+- [ ] No floats in money or compliance paths; no hardcoded ids (`test_no_hardcoded_ids`); no wall-clock or random sources in decision paths.
+- [ ] README, `SUBMISSION.md` (at most 800 words), `docs/AI_AUDIT_LOG.md` with at least one real code-generation failure.
+- [ ] Every number in the documents traces to `benchmarks/results/`.
+- [ ] Candidate has reviewed the gate, approvals, accounting and cure logic and can explain each decision.
+- [ ] Commit SHA frozen before the deadline and sent.
+
+---
+
+## 18. Appendices
+
+### Appendix A: default parameters (WS-0 writes these into `configs/` and `policies/`; values are defaults and may be changed only through an ADR, never per client or per instrument)
+
+**`configs/sample.yaml`**
+
+```yaml
+master_seed: 42
+calendar: configs/calendar_in.yaml
+start_date: 2025-04-01
+end_date: 2027-03-31
+instruments: datasets/evaluation/sample/instruments.json
+clients: datasets/evaluation/sample/clients.json
+edge_clients: datasets/synthetic/edge_clients.yaml
+scenario: datasets/synthetic/scenarios/systemic_combined.yaml
+extra_scenarios: [datasets/synthetic/scenarios/rule_change.yaml]
+rulesets: [policies/ruleset_v1.yaml, policies/ruleset_v2_example.yaml]
+market_model: configs/market_model.yaml
+costs_liquidity: configs/costs_liquidity.yaml
+optimizer: configs/optimizer.yaml
+policy_portfolios: configs/policy_portfolios.yaml
+workers: 4
+fsync_policy: per_batch
+checkpoint_every_sessions: 25
+allocation: cvar            # cvar | mean_variance | heuristic | static | reject_all
+parser: null                # null | recorded
+```
+
+**`configs/market_model.yaml`**
+
+```yaml
+regimes: [CALM, RATE_SHOCK, CREDIT_CRUNCH]
+initial_regime: CALM
+transition:        # rows sum to 1
+  CALM:          [0.985, 0.010, 0.005]
+  RATE_SHOCK:    [0.050, 0.930, 0.020]
+  CREDIT_CRUNCH: [0.040, 0.020, 0.940]
+nelson_siegel:
+  tau: 2.0
+  initial: {b0: 0.070, b1: -0.015, b2: 0.005}
+  kappa: 0.01
+  mu:    {CALM: [0.070, -0.015, 0.005], RATE_SHOCK: [0.088, -0.010, 0.005], CREDIT_CRUNCH: [0.064, -0.010, 0.004]}
+  sigma: {CALM: [0.0003, 0.00015, 0.00008], RATE_SHOCK: [0.0008, 0.0004, 0.0002], CREDIT_CRUNCH: [0.0006, 0.0003, 0.00015]}
+correlation:       # order: level, slope, curvature, spread, equity, gold; must be positive definite (checked at load by Cholesky)
+  - [ 1.0, -0.4, 0.0,  0.1, -0.1, 0.0]
+  - [-0.4,  1.0, 0.1,  0.0,  0.0, 0.0]
+  - [ 0.0,  0.1, 1.0,  0.0,  0.0, 0.0]
+  - [ 0.1,  0.0, 0.0,  1.0, -0.6, 0.1]
+  - [-0.1,  0.0, 0.0, -0.6,  1.0, 0.1]
+  - [ 0.0,  0.0, 0.0,  0.1,  0.1, 1.0]
+spread:
+  base_bps: {SOV: 0, AAA: 60, AA+: 80, AA: 100, AA-: 130, A+: 180, A: 240, A-: 310, BBB+: 400, BBB: 500, BBB-: 650, BB: 900, B: 1400, C: 2500, D: 4000}
+  log_multiplier: {kappa: 0.05, sigma: 0.03, mu: {CALM: 0.0, RATE_SHOCK: 0.15, CREDIT_CRUNCH: 0.9}}
+  idiosyncratic: {kappa: 0.05, sigma_bps: 3.0}
+credit:
+  rating_lag_sessions: 5
+  annual_transition: {CALM: {down1: 0.08, down2: 0.01, up1: 0.06}, RATE_SHOCK: {down1: 0.12, down2: 0.02, up1: 0.03}, CREDIT_CRUNCH: {down1: 0.30, down2: 0.10, up1: 0.01}}
+  annual_pd_bps: {SOV: 0, AAA: 2, AA+: 4, AA: 6, AA-: 10, A+: 20, A: 35, A-: 60, BBB+: 100, BBB: 160, BBB-: 250, BB: 600, B: 1200, C: 2500}
+  pd_regime_multiplier: {CALM: 1.0, RATE_SHOCK: 1.3, CREDIT_CRUNCH: 4.0}
+  recovery_bps: {CALM: 4000, RATE_SHOCK: 4000, CREDIT_CRUNCH: 3000}
+  recovery_delay_sessions: 60
+equity: {CALM: {mu: 0.11, sigma: 0.15}, RATE_SHOCK: {mu: 0.02, sigma: 0.22}, CREDIT_CRUNCH: {mu: -0.20, sigma: 0.35, jump_prob: 0.01, jump_size: -0.05}}
+gold:   {CALM: {mu: 0.06, sigma: 0.13}, RATE_SHOCK: {mu: 0.06, sigma: 0.14}, CREDIT_CRUNCH: {mu: 0.15, sigma: 0.20}}
+funds:
+  debt_fund_models: [{duration_milli: 2000, spread_duration_milli: 1500, credit_quality_ord: 3}, {duration_milli: 3000, spread_duration_milli: 2500, credit_quality_ord: 4}, {duration_milli: 4500, spread_duration_milli: 3500, credit_quality_ord: 5}]
+  liquid_fund_duration_milli: 100
+```
+
+**`configs/costs_liquidity.yaml`**
+
+```yaml
+fee_bps: {GSEC: 3, TBILL: 2, CORP_BOND: 15, NCD: 20, FD: 0, DEBT_FUND: 10, LIQUID_FUND: 0, EQUITY: 12, GOLD: 12}
+settlement_lag_sessions: {GSEC: 1, TBILL: 1, CORP_BOND: 2, NCD: 2, FD: 1, DEBT_FUND: 2, LIQUID_FUND: 1, EQUITY: 1, GOLD: 1}
+half_spread_bps_base: {1: 1, 2: 4, 3: 20, 4: 60}
+half_spread_regime_multiplier: {CALM: 1.0, RATE_SHOCK: 2.0, CREDIT_CRUNCH: 5.0}
+depth_crore:       # market depth per instrument per side per session
+  1: {CALM: 100.0, RATE_SHOCK: 80.0, CREDIT_CRUNCH: 60.0}
+  2: {CALM: 20.0,  RATE_SHOCK: 12.0, CREDIT_CRUNCH: 6.0}
+  3: {CALM: 3.0,   RATE_SHOCK: 1.8,  CREDIT_CRUNCH: 0.45}
+  4: {CALM: 0.5,   RATE_SHOCK: 0.25, CREDIT_CRUNCH: 0.05}
+liquid_haircut_bps: {1: 0, 2: 200}
+stale_after_sessions: {GSEC: 1, TBILL: 1, CORP_BOND: 5, NCD: 5, DEBT_FUND: 1, LIQUID_FUND: 1, EQUITY: 1, GOLD: 1}
+max_valuation_age_sessions: 20
+stale_markdown_bps_per_session: 10
+stale_markdown_cap_bps: 300
+```
+
+**`configs/optimizer.yaml`**
+
+```yaml
+scenarios: 300
+horizon_sessions: 21
+cvar_alpha: 0.95
+risk_aversion_by_tier: {1: 8.0, 2: 6.0, 3: 4.0, 4: 3.0, 5: 2.0, 6: 1.5}
+eta_illiquidity: 0.0005
+safety_margin_bps_of_limit: 100
+rebalance_every_sessions: 21
+band_bps: 200
+min_trade_bps: 50
+drift_trigger_bps: 200
+inflow_trigger_bps_of_nav: 500
+assumed_regime_mix: {CALM: 0.7, RATE_SHOCK: 0.2, CREDIT_CRUNCH: 0.1}
+mean_variance_gamma: 5.0
+highs: {solver: simplex, simplex_strategy: 1, threads: 1, random_seed: 0, presolve: "on", primal_feasibility_tolerance: 1.0e-9, dual_feasibility_tolerance: 1.0e-9}
+```
+
+**`configs/policy_portfolios.yaml`** (heuristic and static baselines; class weights in percent, projected onto eligible instruments and caps, ineligible classes redistributed pro rata)
+
+```yaml
+CAPITAL_PRESERVATION: {LIQUID_FUND: 30, TBILL: 10, GSEC: 30, FD: 20, DEBT_FUND: 10}
+INCOME_GENERATION:    {GSEC: 15, CORP_BOND: 25, NCD: 15, FD: 20, DEBT_FUND: 15, LIQUID_FUND: 10}
+CONSERVATIVE_GROWTH:  {GSEC: 20, CORP_BOND: 20, NCD: 5, FD: 10, DEBT_FUND: 25, LIQUID_FUND: 10, EQUITY: 7, GOLD: 3}
+BALANCED:             {GSEC: 15, CORP_BOND: 20, NCD: 10, FD: 8, DEBT_FUND: 15, LIQUID_FUND: 7, EQUITY: 17, GOLD: 8}
+GROWTH_ORIENTED:      {GSEC: 10, CORP_BOND: 15, NCD: 10, FD: 5, DEBT_FUND: 10, LIQUID_FUND: 5, EQUITY: 35, GOLD: 10}
+LIQUIDITY_FOCUSED:    {LIQUID_FUND: 50, TBILL: 20, GSEC: 15, FD: 5, DEBT_FUND: 10}
+LIABILITY_DRIVEN:     {GSEC: 30, CORP_BOND: 25, FD: 10, DEBT_FUND: 20, LIQUID_FUND: 15}
+OPPORTUNISTIC:        {GSEC: 5, CORP_BOND: 15, NCD: 15, FD: 10, DEBT_FUND: 10, LIQUID_FUND: 5, EQUITY: 30, GOLD: 10}
+```
+
+**`configs/benchmark.yaml`**
+
+```yaml
+profiles: {quick: {seeds: 5}, full: {seeds: 30}}
+seed_base: 1000
+scenario_sets: [baseline, rate_shock, credit_deterioration, liquidity_freeze, redemption_pressure, systemic_combined, rule_change]
+strategies: [reject_all, static_policy, calendar_rebalancer, unconstrained_sandbox, atlas_mv, atlas_cvar]
+scale_accounts: [50, 500, 5000]
+bootstrap: {resamples: 10000, seed: 12345, confidence: 0.95}
+```
+
+**Ruleset schema and `policies/ruleset_v1.yaml`**
+
+```yaml
+ruleset_id: RS
+version: 1
+announced_session: 0
+effective_session: 0
+pre_effective_purchase_block: true
+globals:
+  global_min_rating_ord: 9          # BBB
+  global_max_tenor_months: 120
+  global_max_issuer_bps: 2500
+  global_max_sector_bps: 4500
+  global_max_instrument_bps: 3500
+  global_max_growth_bps: 5000
+  global_max_lowrated_bps: 4000
+  global_max_illiquid_bps: 3000
+  global_min_liquid_bps: 300
+  global_max_duration_milli: 8000
+  global_max_cvar_bps: null
+  lowrated_threshold_ord: 5
+  at_risk_bps: 9000
+  infeasible_after_sessions: 3
+rules:                               # one entry per rule R01..R25
+  - {id: R12, version: 1, name: issuer_exposure, phase: [trade, state], class: hard, prefilter: false,
+     enabled: true, client_param: max_issuer_bps, global_param: global_max_issuer_bps, unit: paise_bps,
+     on_change: GRANDFATHER, cure_window_sessions: null, exit_deadline_sessions: null}
+  # ... R01 to R25 follow the same shape; fields: id, version, name, phase, class, prefilter, enabled,
+  #     client_param (nullable), global_param (nullable), unit, on_change, cure_window_sessions, exit_deadline_sessions
+```
+
+`contracts/rules.py` defines `RuleDef` (fields above) and `RuleSetDef` (`ruleset_id`, `version`, `announced_session`, `effective_session`, `pre_effective_purchase_block`, `globals`, `rules`); `rule_schema.json` is generated from them. `policies/ruleset_v2_example.yaml` is v1 with `version: 2`, `announced_session: 250`, `effective_session: 300`, `global_min_rating_ord: 3` (AA) and R08 `on_change: CURE` with `cure_window_sessions: 20`. The ruleset hash is `sha256(canonical_bytes(parsed ruleset))`.
+
+### Appendix B: glossary
+
+| Term | Meaning |
+|---|---|
+| Account | One client's portfolio and ledger of record |
+| Basket | The unit of proposal, approval and execution: 1 to 20 legs for one account |
+| Component | A `(rule_id, key)` pair whose violation is tracked separately |
+| Cure criterion | The rule (6.4) deciding which baskets are allowed while an account is in breach |
+| Gate | The compliance engine acting as the only issuer of approvals |
+| Headroom | Advisory maximum compliant quantity, never authoritative |
+| Logical ledger hash | Hash of the final ledger record; independent of signatures and keys |
+| Passive breach | A breach caused by markets, profile, flows, rules or data rather than a trade |
+| Session | One business day of the simulation, a 0-based integer |
+| UNKNOWN | Tri-state result when data is missing or unusable; never permission |
+| Verifier | The independently implemented checker run by `atlas verify` |
+
+---
+
+## 19. Amendments in version 1.1 (resolution of the WS-0 gap review)
+
+WS-0 audited sections 0 to 6 of version 1.0 and recorded 20 gaps (`docs/SPEC_GAPS.md`). Most were valid. They are resolved here and **already integrated in place** in sections 3, 5, 6 and 8 of this document (version 1.1 supersedes version 1.0). The resolutions were decided by the specification author under the candidate's delegation on 2026-12-05; they are recorded as ADR-0009. The candidate reads GAP-003 and GAP-004 before milestone M3, because they touch the gate and the state fingerprint.
+
+### 19.1 Resolutions
+
+| Gap | Decision | Integrated at |
+|---|---|---|
+| GAP-001 R04 | `status` must be `ACTIVE` for **both** sides; any other status (`SUSPENDED`, `GATED`, `DEFAULTED`, `MATURED`) is `BREACH` with `R04.INSTRUMENT_NOT_TRADABLE`. `price_state != FRESH`, or `dirty_price` missing or not positive, is `UNKNOWN` with `R04.PRICE_UNUSABLE`; `clean_price` is not required. Component key is `instrument_id`. The prefilter runs R04 entirely (status and price checks). `GATED` now means "fund gate: no trades either side" | 5.1, 6.5 |
+| GAP-002 R21 | Unit `bps` added. CVaR is a positive loss in bps of NAV, confidence 0.95, horizon 21 sessions, converted with `ceil` (never understate). Optional `global_max_cvar_bps` (default null). Soft results travel in `RiskAssessmentPublished.soft_results` and are written as `SOFT_ALERT` ledger records; `SWEEP` carries hard rules only. The verifier ignores soft rules | 5.8, 6.5, 8.2, 8.6 |
+| GAP-003 UNKNOWN and cure | Replaced the contradictory text. UNKNOWN freezes only what it must: in cure mode with UNKNOWN components present, the basket must be **sell-only**, may not add UNKNOWN components, and may make progress either by strictly reducing a violated component **or** by turning an UNKNOWN component into PASS (for example selling an unrated holding that has a fresh price). Missing-price holdings cannot be sold (R04), so those accounts stay frozen until data returns. NAV uncertainty is directional: upper-bound ratio rules use the marked-down NAV, lower-bound rules (R16, R17) use `NAV + markdown_total`. Only components that use the unknown datum become UNKNOWN | 6.2, 6.4, 6.9 |
+| GAP-004 `state_hash` | Exact `state_for_hash` schema defined (5.5). `state_hash` intentionally covers every field including compliance fields and journal, so it changes at `VALUATION` and `SWEEP` while `version` does not; approvals bind `account_version` plus the snapshot id and are valid for one session | 5.5 |
+| GAP-005 duplicate `RECOVERY` | Renamed: default recovery payments are `RECOVERY_PAYMENT`; torn-tail handling is `WAL_RECOVERY`. Added `SOFT_ALERT` | 5.11, 8.2 |
+| GAP-006 hashing | Chain hashing uses the raw 32-byte previous digest; the nonce is the first 32 hex characters of `sha256(canonical_bytes([master_seed, approval_id]))` | 3.5, 3.6 |
+| GAP-007 ruleset contracts | `RuleDef`, `RuleSetDef`, all global defaults and the v2 example are specified | Appendix A, 6.7 |
+| GAP-008 and GAP-004.2 big integers | Fields typed `BigInt` (all `RuleResult.measure`, `limit`, `violation`; `grandfather_baseline` values; ledger `BigInt` fields) are **always** serialized as decimal strings, independent of magnitude; other integers must remain below 2^53 | 5.0, 5.5, 5.8 |
+| GAP-009 event payloads | Typed payload table for all 15 event types | 5.4 |
+| GAP-010 messages | `ORCHESTRATOR` sends no domain messages; payload schemas per message type; `purpose` read from `payload["basket"]["purpose"]` | 5.10, 8.10 |
+| GAP-011 ledger payloads | Field-level typed payloads for every record type | 8.2 |
+| GAP-012 files and results | `StateEvaluation` and `Case` defined; file formats in 11.1; reason codes listed | 6.10, 8.10, 11.1, 19.3 |
+| GAP-013 archetype | `ClientProfile.archetype` stays a free string (the out-of-sample set has unseen archetypes); the eight archetypes are generator constants in `clients/archetypes.py`, not a contract enum | 4.3, 7.7 |
+| GAP-014 fund model and dates | `credit_quality_ord: int \| None`; inconsistent instrument data (maturity before issue) is quarantined at `InstrumentBook` validation (`InstrumentBook.quarantined`), not rejected by the `Instrument` model | 5.2, 6.9 |
+| GAP-015 market details | JSON key for `yield_` is `"yield"` (alias); `snapshot_hash` covers `{snapshot_id, session, date, quotes}`; `quote.rating_ord` is the last **published** rating and `rating_available_session` its publication session; `PER_UNIT_PAISE` prices are also quantized to 6 dp | 5.6, 7.5 |
+| GAP-016 valuation and apply | Specified (policy 6.9 and 6.2, application in 8.2 and 8.8) | 6.2, 8.8 |
+| GAP-017 calendar edges | Sessions are 0-based; legacy `acquired_session = 0`; receivables due after the last session stay on the books at face value | 7.2 |
+| GAP-018 rule details | R17 unit `paise`, violation `max(0, OBL - liquid)`, and `ScheduledWithdrawal` gains `available_session`; R22 exact form `cum_cost_paise * 10000 * 252 <= cost_budget_bps_per_year * nav_sum_paise` with `AccountState.nav_sum_paise`; R23 drops the unconfirmed-update clause (the LLM path is tighten-only and automatic); R09 uses calendar days `(maturity_date - session_date).days` and ignores non-positive values; R06 to R10 use `measure = V_i`, `limit = 0`, `violation = V_i`, `unit = paise`; spread comes only from the quote and fees and lags from config; FD penalty and fee order in 8.5; `EVENT_APPLIED` gains `applied_paise` and a withdrawal applies `min(amount, cash)` with the shortfall reported | 5.3, 5.5, 6.3, 6.5, 8.2, 8.5, 8.8 |
+| GAP-019 identifiers | Account id width `max(3, digits of the account count)` (`C0001` to `C5000` at 5,000); `RCV-{session:04d}-{account}-{n:03d}` for receivables; `MSG-{session:04d}-{role}-{n:05d}` for messages | 3.6 |
+| GAP-020 deferred sections | Sections 7 to 18 supplied | 7 to 18 |
+
+Additional decisions made while resolving: at most one basket per account per session passes the gate (8.10); the onboarding breach origin at session 0 is `PROFILE_INDUCED` (6.6); crash recovery truncates to the last `SESSION_CLOSE` and re-runs the session (8.2); the 6.4 text now says explicitly that criterion 3 can also be met by UNKNOWN resolution.
+
+### 19.2 Contract and code changes required in WS-0 (milestone M0)
+
+1. Add `BigInt` (Python `int`, serialized as a decimal string) to `contracts/base.py`; use it for `RuleResult.measure`, `limit`, `violation` and `grandfather_baseline` values; add `"bps"` to the allowed `unit` values; regenerate schemas.
+2. Add `ScheduledWithdrawal.available_session`; add `AccountState.nav_sum_paise`; implement `AccountState.state_hash` per 5.5.
+3. In `contracts/ledger_records.py` remove the duplicate `RECOVERY`, add `RECOVERY_PAYMENT`, `WAL_RECOVERY`, `SOFT_ALERT`; implement the typed payload models of 8.2 (`Posting` included).
+4. Implement typed event payloads (5.4), typed message payloads and the `ORCHESTRATOR` rule (5.10, 8.10), `StateEvaluation`, `Case`, `contracts/rules.py` (`RuleDef`, `RuleSetDef`) and `contracts/files.py` (formats of 11.1).
+5. `InstrumentQuote.yield_` with the JSON alias `"yield"`; `FundModel.credit_quality_ord: int | None`; `InstrumentBook.quarantined`.
+6. `core/ids.py`: account id width rule; `receivable_id`; `message_id`; nonce preimage `canonical_bytes([master_seed, approval_id])`.
+7. `domain/market.AgentView`; `domain/valuation.py` (6.2 and 6.9); `domain/apply.py` (pure application of records).
+8. `policies/ruleset_v1.yaml`, `policies/ruleset_v2_example.yaml`, `policies/rule_schema.json`; all `configs/*.yaml` from Appendix A; `.gitattributes`.
+9. Re-split `docs/domain_contracts.md` and `docs/compliance_spec.md` from this version; write ADR-0001 to ADR-0009.
+10. Run `make check` inside a Linux container (for example `python:3.12-slim-bookworm`) as well as locally.
+
+### 19.3 `StateEvaluation` and reason codes
+
+```python
+class StateEvaluation(Frozen):
+    account_id: str
+    session: int
+    state: ComplianceState
+    origin: BreachOrigin | None
+    results: tuple[RuleResult, ...]  # hard state rules, sorted by (rule_id, key)
+    failing: tuple[str, ...]  # "rule_id|key" with BREACH
+    unknown: tuple[str, ...]  # "rule_id|key" with UNKNOWN
+    valuation_uncertain: bool
+```
+
+Reason codes are listed in 6.10. Generic data failures use `{rule_id}.DATA_UNKNOWN`.
+
