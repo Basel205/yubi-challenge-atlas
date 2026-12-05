@@ -78,7 +78,9 @@ under `not_implemented`. Scope limits are in `docs/verification_plan.md`.
 ```sh
 make check        # ruff, ruff format, mypy --strict, schema check, pytest
 make benchmark    # atlas benchmark: 3 strategies x 3 seeds, writes benchmarks/results/
+make prove        # atlas prove: Z3 proofs and negative controls, writes formal_report.json
 make words        # SUBMISSION.md word limit
+uv run atlas ablation   # rogue-agent ablation, writes benchmarks/results/ablation.{md,json}
 ```
 
 `atlas run --config configs/out_of_sample.yaml` runs the out-of-sample universe, clients and
@@ -109,6 +111,39 @@ Desktop on Windows, results on a named volume, warm base-image cache): build 19.
 120.6 s (run, verify, report, golden MATCH), total 140.2 s. The 180 s total budget of spec 12.4
 is met; the 90 s container budget is **not**.
 
+### Rogue-agent ablation
+
+`atlas ablation` (`configs/ablation_rogue.yaml`, 500 sessions, 50 clients) replaces the
+allocator and rebalancer with rogue agents (`src/atlas/adversarial/rogue_agents.py`) that
+propose illegal baskets of 8 kinds: concentration, rating below floor, excess tenor,
+prohibited asset class, short sale, oversized cash, sub-minimum ticket, stale account version.
+The baskets go through the normal pipeline. "Gate off" is a sandbox that is never connected
+to the executor: it applies each basket to a copy of that session's account state with the
+clean-room reference evaluator. Effects are not compounded across sessions.
+
+| Mode | Rogue baskets | Executed without authorization | Executed with a new rule breach |
+|---|---|---|---|
+| Gate on (verified run) | 3,711 | 0 | 0 |
+| Gate off (sandbox) | 3,711 | 3,711 | 3,283 |
+
+With the gate on, 1,288 were dropped by the (non-authoritative) prefilter and 2,423 rejected
+by the gate; none was approved. The excluded-issuer attack was never constructible on this
+data. Cross-account and replayed baskets are not injected; the R05 execution-time tests
+cover them. Details by attack and by rule: `benchmarks/results/ablation.md`.
+
+### Z3 proofs
+
+`atlas prove` (`src/atlas/formal/`) proves properties of the *encoded rule model*, not the
+Python code. For the ratio rules R11 to R15 and R18: acceptance implies `10000*E <= L*N`
+when there is no grandfather baseline (F1), and `10000*E <= L*N + b` in general; the 128-bit
+cross-multiplication cannot overflow and equals the rational comparison (F9). Five
+deliberately broken models (off-by-one, wrong constant, UNKNOWN accepted, 64-bit width,
+`<` for `<=`) are all caught. F1 as worded in the spec is false under grandfathering; Z3's
+counterexample is in `benchmarks/results/formal_report.json` and `docs/SPEC_GAPS.md`
+(GAP-021). `tests/formal/` checks that all six rules use the modelled predicate and that the
+model agrees with production and reference code on 303 boundary samples. F2 to F8 are not
+done.
+
 ## Your own data
 
 `atlas run --config FILE` takes a YAML config like `configs/sample.yaml`. Its paths point to
@@ -123,7 +158,8 @@ in `schemas/`. Invalid input exits with code 3.
 - `src/atlas/orchestration`: session lifecycle, parallel decisions, safety counters
 - `src/atlas/ledger`: single writer, checkpoints, replay, recovery
 - `src/atlas/verifier`: independent evidence checks
-- `src/atlas/evaluation`: strategy benchmark and metrics read from evidence
+- `src/atlas/evaluation`: strategy benchmark, ablation and metrics read from evidence
+- `src/atlas/adversarial`, `src/atlas/formal`: rogue agents; Z3 model and proofs
 - `configs`, `policies`, `datasets`, `schemas`: reproducible inputs
 - `tests`: unit, property, differential, invariant, integration, out-of-sample
 - `docs`: specification, architecture, ADRs (`docs/decisions`), AI audit log

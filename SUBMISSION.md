@@ -45,8 +45,11 @@ arithmetic, accounting identities, gate versus reference implementation, the ten
 approval checks (R05, including reuse and staleness), crash recovery, replay and liquidity
 fairness. Tamper
 tests alter, drop and swap records, forge signatures and re-sign an unsuitable approval as an
-insider; each fails the intended verifier check. Not done: Z3 proofs, mutation testing,
-verifier checks V4 to V6 and V9 to V11.
+insider; each fails the intended verifier check. Z3 (`atlas prove`) proves on the encoded
+ratio-rule model that acceptance implies `10000*E <= L*N + b` (b: grandfather baseline) and
+that the 128-bit cross-multiplication is exact; five deliberately broken models are caught.
+The spec's F1 without `b` is false under grandfathering (Z3 counterexample, logged as a spec
+gap). Not done: Z3 F2 to F8, mutation testing, verifier checks V4 to V6 and V9 to V11.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
@@ -55,7 +58,9 @@ same market path per seed). All 9 runs verify PASS with 0 unauthorized, 0 unsuit
 unmanaged. Annualised time-weighted return: `atlas_cvar` 2.47 to 3.03%, `static_policy` 0.91
 to 3.99%, `reject_all` 0.03 to 0.04%. Max drawdown: 0.08 to 0.19% versus 6.83 to 8.84%
 static. CVaR95 (21 sessions): 3 to 11 bps versus 469 to 547 bps. `reject_all` leaves 4,078
-to 4,782 breach account-sessions and 10 to 13 escalations. Out-of-sample run: 2,171 trades,
+to 4,782 breach account-sessions and 10 to 13 escalations. Rogue-agent ablation (500
+sessions): 3,711 illegal baskets; with the gate, 0 executed; a gate-off sandbox
+counterfactual shows 3,283 would have breached a rule. Out-of-sample run: 2,171 trades,
 verify PASS, counters 0. Clean-clone Docker run (Windows host): build 20 s, container 121 s
 (over the 90 s target), total 140 s within 180 s; verify 9.9 s.
 
