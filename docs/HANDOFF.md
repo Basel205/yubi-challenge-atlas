@@ -119,7 +119,7 @@ Yubi Engineering Campus Challenge Problem 5 (`docs/VIT X Yubi Assignment  (1).pd
 - Regression tests: `tests/unit/test_decision_layer_regressions.py`.
 - `.dockerignore` added.
 - Spec section 20 written and approved.
-- ADR-0010 written and approved, but **not implemented**.
+- ADR-0010 written and approved; implemented on 2026-12-06 (M1, see `WORKSTREAM_STATUS.md`).
 - `SUBMISSION.md` now has the roll number and repository link.
 
 ### Measured on 2026-12-05 (Windows host, 4 workers, sample config)
@@ -140,12 +140,12 @@ The ledger is about 74% `SWEEP` records, at about 4.4 KB each, because every PAS
 
 ### Known gaps (must not be claimed until fixed)
 
-1. `summary.json` counters (`orchestration/runner.py` `_build_summary`, about lines 640–750):
+1. ~~`summary.json` counters~~ Done 2026-12-06 (M2, `orchestration/counters.py`). Previously:
    - `unauthorized_executions` is hardcoded to `0`;
    - `unmanaged` is never incremented;
    - `executed_unsuitable_trades` is only a proxy (SWEEP records with origin TRADE_INDUCED).
-2. `src/atlas/verifier/engine.py` has only V1, V3 and V12. Spec 9.3 lists V1 to V12.
-3. ADR-0010 is not applied. `RUN_HEADER` still holds `key_id`/`public_key_hex` and `CHECKPOINT` holds `key_id`, so the logical hash changes on every CLI run.
+2. `src/atlas/verifier/` now has V1, V2, V3, V7, V8 and V12 (M3, 2026-12-06; scope in `docs/verification_plan.md`). V4 to V6 and V9 to V11 are not implemented.
+3. ~~ADR-0010 is not applied.~~ Done 2026-12-06 (M1).
 4. These packages are empty: `src/atlas/formal/`, `adversarial/`, `evaluation/`. So are `tests/formal`, `tests/adversarial`, `tests/mutation`, `tests/out_of_sample` and `tests/performance`.
 5. `scripts/` has only `gen_schemas.py` and `generate_datasets.py`. These are missing: `run_clean_container.sh`, `freeze_commit.sh`, `check_submission_words.py`.
 6. `benchmarks/golden/` has no golden hash yet, and the Dockerfile does not copy it.

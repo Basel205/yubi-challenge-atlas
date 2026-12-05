@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Literal, cast
 
 from atlas.compliance.engine import ComplianceEngine
-from atlas.contracts.enums import BreachOrigin, ComplianceState
+from atlas.contracts.enums import ComplianceState
 from atlas.contracts.events import Event
 from atlas.contracts.files import (
     ClientResultFile,
@@ -54,6 +54,7 @@ from atlas.liquidity.coordinator import LiquidityCoordinator
 from atlas.liquidity.fairness import FairnessCursorMap
 from atlas.liquidity.reservations import ReservationStore
 from atlas.orchestration.config import RunConfig
+from atlas.orchestration.counters import SafetyCounters, compute_safety_counters
 from atlas.orchestration.parallel import DecisionPool
 from atlas.orchestration.session import SessionRuntimeState, run_single_session
 from atlas.simulation.engine import MarketSimulator
@@ -449,8 +450,19 @@ def run_simulation(
     end_iso = datetime.now(UTC).isoformat()
     wall_s = time.perf_counter() - t0
 
+    safety = compute_safety_counters(
+        records=all_records,
+        signatures_path=signatures_path,
+        verifier=verifier,
+        versioned_profiles=cfg.versioned_profiles,
+        initial_profile_versions={
+            cid: st.profile.profile_version for cid, st in initial_accounts.items()
+        },
+        rulesets=cfg.rulesets,
+    )
     summary, client_results = _build_summary_and_clients(
         records=all_records,
+        safety=safety,
         initial_accounts=initial_accounts,
         final_accounts=rt.accounts,
         replay_ok=replay_ok,
@@ -636,6 +648,7 @@ def _extract_compliance_rows_from_ledger(
 def _build_summary_and_clients(
     *,
     records: Sequence[LedgerRecord],
+    safety: SafetyCounters,
     initial_accounts: Mapping[str, AccountState],
     final_accounts: Mapping[str, AccountState],
     replay_ok: Literal["PASS", "FAIL"],
@@ -648,8 +661,6 @@ def _build_summary_and_clients(
     breach_sessions: dict[str, int] = {cid: 0 for cid in final_accounts}
     cases_by_acct: dict[str, set[str]] = {cid: set() for cid in final_accounts}
     rejected_proposals: dict[str, int] = {}
-    trade_induced = 0
-    unmanaged = 0
     passive_breach_total = 0
 
     for rec in records:
@@ -674,8 +685,6 @@ def _build_summary_and_clients(
             ):
                 breach_sessions[cid] = breach_sessions.get(cid, 0) + 1
                 passive_breach_total += 1
-                if sp.origin == BreachOrigin.TRADE_INDUCED:
-                    trade_induced += 1
         elif rec.type == LedgerRecordType.VERDICT:
             ver = rec.typed_payload()
             assert isinstance(ver, VerdictPayload)
@@ -729,9 +738,9 @@ def _build_summary_and_clients(
 
     summary = SummaryFile(
         counters=SummaryCounters(
-            executed_unsuitable_trades=trade_induced,
-            unauthorized_executions=0,
-            unmanaged_passive_breaches=unmanaged,
+            executed_unsuitable_trades=safety.executed_unsuitable_trades,
+            unauthorized_executions=safety.unauthorized_executions,
+            unmanaged_passive_breaches=safety.unmanaged_passive_breaches,
             passive_breach_sessions=passive_breach_total,
             escalated_accounts=escalated_cnt,
             infeasible_accounts=infeasible_cnt,

@@ -1,5 +1,29 @@
 > Extracted from docs/ATLAS_IMPLEMENTATION_SPEC.md (Version 1.1).
 
+## Implementation status of the independent verifier (2026-12-06)
+
+This section records what `atlas verify` actually checks. It takes precedence over the plan
+text below wherever they differ. Source: `src/atlas/verifier/`; tamper tests:
+`tests/independent_verification/test_verifier.py`.
+
+| Check | Status | What is actually verified | Tamper tests |
+|---|---|---|---|
+| V1 | Implemented | Gap-free sequence, `prev_hash` linkage, every record hash recomputed with the verifier's own canonical encoder | altered, dropped and swapped records |
+| V2 | Implemented | `run_manifest.key_id == sha256(public_key)[:16]`; every `CHECKPOINT` record has a matching `checkpoints.jsonl` entry; each Ed25519 signature verifies (verifier-owned wrapper over `cryptography`); `through_hash` equals the chain hash at `through_seq`; the last ledger record is a checkpoint covering the tail | altered signature, deleted last checkpoint, re-chained edit without the key |
+| V3 | Implemented | Each `APPROVAL`: unique id and nonce, `payload_hash` recomputed, envelope present with the run `key_id`, signature valid, recorded in its issued session. Each `TXN`: a valid prior approval for the same account and basket, single use, executed inside `issued..expires`, legs equal the approved legs, execution price within the limit price. Recomputes `unauthorized_executions` | altered approval signature, TXN without approval, reused approval |
+| V4 | Partly, inside V7 | Approval legs equal the allocated basket; approval `account_version` equals the evaluated basket's; snapshot id equals the session's `SESSION_OPEN`; ruleset hash equals the active ruleset in `rules.json`. Live account version at execution is not reconstructed | covered by the V7 tests |
+| V5, V6 | Not implemented | State reconstruction and accounting re-derivation | — |
+| V7 | Implemented (scoped) | For every executed basket: approving verdict bound to the signed approval through a recomputed evidence hash; pre-trade components equal the same-session sweep; mode re-derived (R24); decision re-derived from the recorded components with verifier-owned normal-mode and 6.4 cure-criterion logic; component self-consistency. Recomputes `executed_unsuitable_trades`. **Not verified:** the post-trade rule measures themselves (exposures, NAV, liquid amount) are taken from the gate's verdict; recomputing them needs V5. Measure correctness is covered by the differential tests (engine versus `compliance/reference.py`), not by the verifier | insider with the run key forges an approval whose post-trade state breaches R14 (V1 to V3 pass, V7 fails); verdict edited without re-signing; wrong mode |
+| V8 | Implemented (scoped) | From recorded `SWEEP` results (the sweep is not re-run; that needs V5): a sweep with failing or unknown components leaves the account in a breach state in the same session; episodes stay un-escalated no longer than the R25 deadline, recomputed by the verifier from `rules.json`, the versioned profiles and the episode origin; every `ESCALATED` sweep has a case record in the same session. Recomputes `unmanaged_passive_breaches` and `passive_breach_sessions` | breach not detected; breach kept past a 1-session window |
+| V9 to V11 | Not implemented | Liquidity recomputation, market consistency, look-ahead | — |
+| V12 | Implemented | Manifest logical hash equals the ledger tail; `summary.json` counters (`unauthorized_executions`, `executed_unsuitable_trades`, `unmanaged_passive_breaches`, `passive_breach_sessions`, `escalated_accounts`, `infeasible_accounts`) and `ledger_records` equal the verifier's recomputation | misreported counter |
+
+The run computes the same safety counters itself from its records
+(`src/atlas/orchestration/counters.py`, production helpers); the verifier recomputes them with its
+own code, and V12 fails if they differ. Neither module imports the other. An AST test
+(`tests/independent_verification/test_verifier_imports.py`) asserts that `atlas.verifier` imports
+nothing from `atlas` except `atlas.contracts` and itself.
+
 ## 9. Verification plan
 
 The purpose is to produce evidence, not just passing tests. Every item below produces an artifact that is committed or printed by a command in `Makefile`.

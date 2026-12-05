@@ -2113,7 +2113,7 @@ Reason codes are listed in 6.10. Generic data failures use `{rule_id}.DATA_UNKNO
 
 **Status:** Approved by the candidate on 2026-12-05 (evening IST), including item T and ADR-0010. The candidate chose the scope "Must, then Should, then Stretch": the Cut tier below becomes a Stretch tier, attempted in order only after Must and Should are done, and dropped without claims if time runs out. Code freeze 15:30 IST on 6 December 2026.
 
-About 19 hours remain before the deadline (Sunday 6 December 2026, 17:00 IST). WS-0 to WS-D are merged and the full sample run now completes, but sections 9.13 and 17 cannot all be met in that time. This amendment sets the order of the remaining work and records one change to section 8.7 (not FROZEN). It changes no FROZEN semantics: FROZEN changes still need an ADR (ADR-0010 is pending).
+About 19 hours remain before the deadline (Sunday 6 December 2026, 17:00 IST). WS-0 to WS-D are merged and the full sample run now completes, but sections 9.13 and 17 cannot all be met in that time. This amendment sets the order of the remaining work and records one change to section 8.7 (not FROZEN). It changes no FROZEN semantics: FROZEN changes still need an ADR (ADR-0010 was approved and is implemented as of 2026-12-06).
 
 ### 20.1 Facts measured on 2026-12-05 (Windows 11 host, 4 workers, `configs/sample.yaml`, 50 clients, 500 sessions)
 

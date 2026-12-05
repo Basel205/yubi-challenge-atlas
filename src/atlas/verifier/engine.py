@@ -1,46 +1,41 @@
-"""Independent structural verifier for ATLAS evidence packages (V1, V3, V10, V12)."""
+"""Independent verifier for ATLAS evidence packages (Section 9.3).
+
+Implemented checks: V1 (ledger chain), V2 (signed checkpoints), V3 (approvals and
+authorization), V7 (suitability of executed baskets, see ``independent_compliance``), V8
+(passive-breach detection and management, see ``passive``) and V12 (summary consistency).
+V4 to V6 and V9 to V11 are not implemented and are reported as such in
+``verification_report.json``; parts of V4 (approval binding to basket, snapshot and ruleset)
+are covered inside V7.
+
+The verifier imports nothing from ``compliance/``, ``accounting/``, ``execution/``,
+``liquidity/``, ``simulation/``, ``agents/``, ``crypto/`` or ``core/``; only data contracts from
+``contracts/`` (enforced by ``tests/independent_verification/test_verifier_imports.py``).
+"""
 
 import json
-from dataclasses import asdict, dataclass
+from collections.abc import Mapping
 from pathlib import Path
 
 from atlas.contracts.files import RunManifest, SummaryFile
-from atlas.contracts.ledger_records import LedgerRecord, LedgerRecordType
+from atlas.contracts.ledger_records import LedgerRecord
+from atlas.verifier.authorization import verify_authorization, verify_checkpoints
 from atlas.verifier.independent_canonical import genesis_hash, record_hash
+from atlas.verifier.independent_compliance import verify_suitability
+from atlas.verifier.independent_crypto import PublicKey
+from atlas.verifier.passive import PassiveOutcome, verify_passive_breaches
+from atlas.verifier.results import VerificationCheck, VerificationReport, fail, pass_
 
+NOT_IMPLEMENTED: tuple[str, ...] = (
+    "V4_BINDING (partly covered by V7)",
+    "V5_STATE_RECONSTRUCTION",
+    "V6_ACCOUNTING",
+    "V9_LIQUIDITY",
+    "V10_MARKET_CONSISTENCY",
+    "V11_LOOK_AHEAD",
+)
 
-@dataclass(frozen=True, slots=True)
-class VerificationCheck:
-    """One named verifier outcome with the first failing ledger sequence when applicable."""
-
-    name: str
-    status: str
-    detail: str
-    first_failing_seq: int | None = None
-
-
-@dataclass(frozen=True, slots=True)
-class VerificationReport:
-    """Serializable independent-verification result."""
-
-    status: str
-    checks: tuple[VerificationCheck, ...]
-    records_checked: int
-
-    def as_dict(self) -> dict[str, object]:
-        return {
-            "status": self.status,
-            "checks": [asdict(c) for c in self.checks],
-            "records_checked": self.records_checked,
-        }
-
-
-def _fail(name: str, detail: str, seq: int | None = None) -> VerificationCheck:
-    return VerificationCheck(name=name, status="FAIL", detail=detail, first_failing_seq=seq)
-
-
-def _pass(name: str, detail: str) -> VerificationCheck:
-    return VerificationCheck(name=name, status="PASS", detail=detail)
+# Backwards-compatible names for callers of the original module.
+__all__ = ["NOT_IMPLEMENTED", "VerificationCheck", "VerificationReport", "verify_package"]
 
 
 def _load_records(path: Path) -> list[LedgerRecord]:
@@ -55,11 +50,11 @@ def _verify_chain(records: list[LedgerRecord]) -> VerificationCheck:
     previous = genesis_hash()
     for expected_seq, record in enumerate(records, start=1):
         if record.seq != expected_seq:
-            return _fail(
+            return fail(
                 "V1_LEDGER_CHAIN", f"sequence expected {expected_seq}, got {record.seq}", record.seq
             )
         if record.prev_hash != previous:
-            return _fail("V1_LEDGER_CHAIN", "previous hash mismatch", record.seq)
+            return fail("V1_LEDGER_CHAIN", "previous hash mismatch", record.seq)
         expected_hash = record_hash(
             seq=record.seq,
             session=record.session,
@@ -68,65 +63,143 @@ def _verify_chain(records: list[LedgerRecord]) -> VerificationCheck:
             prev_hash=record.prev_hash,
         )
         if record.hash != expected_hash:
-            return _fail("V1_LEDGER_CHAIN", "record hash mismatch", record.seq)
+            return fail("V1_LEDGER_CHAIN", "record hash mismatch", record.seq)
         previous = record.hash
-    return _pass("V1_LEDGER_CHAIN", f"verified {len(records)} records")
+    return pass_("V1_LEDGER_CHAIN", f"verified {len(records)} records")
 
 
-def _verify_approval_links(records: list[LedgerRecord]) -> VerificationCheck:
-    approvals: set[str] = set()
-    used_nonces: set[str] = set()
-    for record in records:
-        typed = record.typed_payload()
-        if record.type == LedgerRecordType.APPROVAL:
-            approval_id = typed.payload.approval_id  # type: ignore[attr-defined]
-            nonce = typed.payload.nonce  # type: ignore[attr-defined]
-            if approval_id in approvals or nonce in used_nonces:
-                return _fail("V3_APPROVAL_LINKS", "duplicate approval id or nonce", record.seq)
-            approvals.add(approval_id)
-            used_nonces.add(nonce)
-        elif record.type == LedgerRecordType.TXN:
-            approval_id = typed.approval_id  # type: ignore[attr-defined]
-            if approval_id not in approvals:
-                return _fail("V3_APPROVAL_LINKS", "transaction lacks prior approval", record.seq)
-    return _pass("V3_APPROVAL_LINKS", "all transactions reference unique prior approvals")
-
-
-def _verify_manifest_and_summary(
-    results_dir: Path, records: list[LedgerRecord]
+def _verify_summary(
+    *,
+    manifest: RunManifest,
+    summary: SummaryFile,
+    records: list[LedgerRecord],
+    recomputed: Mapping[str, int],
 ) -> VerificationCheck:
-    manifest_path = results_dir / "run_manifest.json"
-    summary_path = results_dir / "summary.json"
-    if not manifest_path.exists() or not summary_path.exists():
-        return _fail("V12_SUMMARY", "missing run_manifest.json or summary.json")
-    manifest = RunManifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
-    summary = SummaryFile.model_validate_json(summary_path.read_text(encoding="utf-8"))
+    name = "V12_SUMMARY"
     if not records or manifest.logical_ledger_hash != records[-1].hash:
-        return _fail("V12_SUMMARY", "manifest logical ledger hash does not match ledger tail")
+        return fail(name, "manifest logical ledger hash does not match ledger tail")
     if summary.audit.ledger_verification != "PASS":
-        return _fail("V12_SUMMARY", "summary records a failed ledger audit")
-    return _pass("V12_SUMMARY", "manifest and summary agree with evidence ledger")
+        return fail(name, "summary records a failed ledger audit")
+    reported = summary.counters.model_dump()
+    for key, value in sorted(recomputed.items()):
+        if reported.get(key) != value:
+            return fail(name, f"summary {key}={reported.get(key)} but recomputed {value}")
+    if summary.system.get("ledger_records") != len(records):
+        return fail(name, "summary ledger_records differs from the ledger")
+    return pass_(name, f"manifest hash and {len(recomputed)} counters agree with the evidence")
+
+
+def _load_json(path: Path) -> object:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _rules_by_version(rules_obj: object) -> tuple[dict[str, str], dict[str, dict[str, dict]]]:  # type: ignore[type-arg]
+    if not isinstance(rules_obj, dict):
+        raise ValueError("rules.json is not an object")
+    hashes = {str(k): str(v) for k, v in dict(rules_obj["hashes"]).items()}
+    by_version: dict[str, dict[str, dict]] = {}  # type: ignore[type-arg]
+    for ver, body in dict(rules_obj["versions"]).items():
+        by_version[str(ver)] = {str(r["id"]): r for r in body["rules"]}
+    return hashes, by_version
+
+
+def _profiles(initial_obj: object) -> tuple[dict[str, dict[str, dict]], dict[str, int]]:  # type: ignore[type-arg]
+    if not isinstance(initial_obj, dict):
+        raise ValueError("initial_state.json is not an object")
+    versioned = {
+        str(cid): {str(v): p for v, p in dict(vers).items()}
+        for cid, vers in dict(initial_obj["versioned_profiles"]).items()
+    }
+    initial = {str(c["client_id"]): int(c["profile_version"]) for c in initial_obj["clients"]}
+    return versioned, initial
 
 
 def verify_package(results_dir: Path | str) -> VerificationReport:
     """Verify a generated package without importing production execution/compliance modules."""
     root = Path(results_dir)
-    ledger_path = root / "ledger.jsonl"
-    if not ledger_path.exists():
-        report = VerificationReport("FAIL", (_fail("V1_LEDGER_CHAIN", "missing ledger.jsonl"),), 0)
-    else:
-        records = _load_records(ledger_path)
-        checks = (
-            _verify_chain(records),
-            _verify_approval_links(records),
-            _verify_manifest_and_summary(root, records),
-        )
-        report = VerificationReport(
-            "PASS" if all(check.status == "PASS" for check in checks) else "FAIL",
-            checks,
-            len(records),
-        )
+    report = _verify(root)
     (root / "verification_report.json").write_text(
         json.dumps(report.as_dict(), indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     return report
+
+
+def _verify(root: Path) -> VerificationReport:
+    ledger_path = root / "ledger.jsonl"
+    required = (
+        "ledger.jsonl",
+        "run_manifest.json",
+        "summary.json",
+        "rules.json",
+        "initial_state.json",
+        "public_key.pem",
+    )
+    missing = [f for f in required if not (root / f).exists()]
+    if missing:
+        return VerificationReport(
+            "FAIL",
+            (fail("V0_EVIDENCE_FILES", f"missing {', '.join(missing)}"),),
+            0,
+            not_implemented=NOT_IMPLEMENTED,
+        )
+    try:
+        records = _load_records(ledger_path)
+        manifest = RunManifest.model_validate_json(
+            (root / "run_manifest.json").read_text(encoding="utf-8")
+        )
+        summary = SummaryFile.model_validate_json(
+            (root / "summary.json").read_text(encoding="utf-8")
+        )
+        ruleset_hashes, rules_by_version = _rules_by_version(_load_json(root / "rules.json"))
+        versioned_profiles, initial_versions = _profiles(_load_json(root / "initial_state.json"))
+    except (ValueError, KeyError, TypeError) as exc:
+        return VerificationReport(
+            "FAIL",
+            (fail("V0_EVIDENCE_FILES", f"unreadable evidence: {exc}"),),
+            0,
+            not_implemented=NOT_IMPLEMENTED,
+        )
+    if not records:
+        return VerificationReport(
+            "FAIL",
+            (fail("V1_LEDGER_CHAIN", "empty ledger"),),
+            0,
+            not_implemented=NOT_IMPLEMENTED,
+        )
+    try:
+        key: PublicKey | None = PublicKey.from_pem_file(root / "public_key.pem")
+    except ValueError:
+        key = None
+
+    v1 = _verify_chain(records)
+    v2 = verify_checkpoints(
+        records=records,
+        checkpoints_path=root / "checkpoints.jsonl",
+        key=key,
+        manifest_key_id=manifest.key_id,
+    )
+    v3 = verify_authorization(records=records, signatures_path=root / "signatures.jsonl", key=key)
+    v7 = verify_suitability(records=records, ruleset_hashes=ruleset_hashes)
+    v8: PassiveOutcome = verify_passive_breaches(
+        records=records,
+        rules_by_version=rules_by_version,
+        versioned_profiles=versioned_profiles,
+        initial_profile_versions=initial_versions,
+    )
+    counters = {
+        "unauthorized_executions": v3.unauthorized_executions,
+        "executed_unsuitable_trades": v7.executed_unsuitable_trades,
+        "unmanaged_passive_breaches": v8.unmanaged_passive_breaches,
+        "passive_breach_sessions": v8.passive_breach_sessions,
+        "escalated_accounts": sum(1 for s in v8.final_states.values() if s == "ESCALATED"),
+        "infeasible_accounts": sum(1 for s in v8.final_states.values() if s == "INFEASIBLE"),
+    }
+    v12 = _verify_summary(manifest=manifest, summary=summary, records=records, recomputed=counters)
+    checks = (v1, v2, v3.check, v7.check, v8.check, v12)
+    return VerificationReport(
+        "PASS" if all(c.status == "PASS" for c in checks) else "FAIL",
+        checks,
+        len(records),
+        counters=counters,
+        not_implemented=NOT_IMPLEMENTED,
+    )

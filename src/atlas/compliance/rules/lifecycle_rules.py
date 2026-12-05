@@ -4,6 +4,7 @@ from collections.abc import Iterable
 
 from atlas.compliance.results import make_result
 from atlas.compliance.ruleset import rule_enabled, rule_lookup
+from atlas.contracts.clients import ClientProfile
 from atlas.contracts.enums import BreachOrigin, ComplianceState, OnChange, RuleStatus
 from atlas.contracts.results import RuleResult
 from atlas.contracts.rules import RuleSetDef
@@ -18,7 +19,22 @@ def effective_breach_deadline(
     origin: BreachOrigin | None,
 ) -> int:
     """Resolve deadline (cure_window_sessions vs exit_deadline_sessions) for breach timer."""
-    profile = account.profile
+    return breach_deadline_for_profile(
+        profile=account.profile,
+        ruleset=ruleset,
+        failing_rule_ids=failing_rule_ids,
+        origin=origin,
+    )
+
+
+def breach_deadline_for_profile(
+    *,
+    profile: ClientProfile,
+    ruleset: RuleSetDef,
+    failing_rule_ids: Iterable[str],
+    origin: BreachOrigin | None,
+) -> int:
+    """R25 deadline from a profile (used by the sweep and by the run-summary counters)."""
     use_exit = False
     cure_windows: list[int] = []
     exit_windows: list[int] = []
