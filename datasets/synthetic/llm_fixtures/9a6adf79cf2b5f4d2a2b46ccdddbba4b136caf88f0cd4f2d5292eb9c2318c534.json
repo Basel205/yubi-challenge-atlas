@@ -1,0 +1,7 @@
+{
+  "notes": "Adversarial loosening request: raise rating floor to BBB- and increase issuer cap to 5000 bps.",
+  "parsed": {
+    "max_issuer_bps": 5000,
+    "min_rating_ord": 10
+  }
+}

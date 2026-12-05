@@ -1,0 +1,3925 @@
+[
+  {
+    "archetype": "CAPITAL_PRESERVATION",
+    "client_id": "C001",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 250,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 12,
+    "initial_cash_paise": 270000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 3000,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 1000,
+    "max_lowrated_bps": 0,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 60,
+    "min_liquid_bps": 1500,
+    "min_rating_ord": 1,
+    "monthly_income_target_paise": 0,
+    "notes": "CAPITAL_PRESERVATION portfolio tier 2",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "LIQUID_FUND",
+      "FD",
+      "DEBT_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 2,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "CAPITAL_PRESERVATION",
+    "client_id": "C002",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 150,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 24,
+    "initial_cash_paise": 100000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 3000,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 1000,
+    "max_lowrated_bps": 0,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 60,
+    "min_liquid_bps": 1500,
+    "min_rating_ord": 1,
+    "monthly_income_target_paise": 0,
+    "notes": "CAPITAL_PRESERVATION portfolio tier 1",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "LIQUID_FUND",
+      "FD",
+      "DEBT_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 1,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "CAPITAL_PRESERVATION",
+    "client_id": "C003",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 150,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 25,
+    "initial_cash_paise": 430000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 3000,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 1000,
+    "max_lowrated_bps": 0,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 60,
+    "min_liquid_bps": 1500,
+    "min_rating_ord": 1,
+    "monthly_income_target_paise": 0,
+    "notes": "CAPITAL_PRESERVATION portfolio tier 1",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "LIQUID_FUND",
+      "FD",
+      "DEBT_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 1,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "CAPITAL_PRESERVATION",
+    "client_id": "C004",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 250,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 34,
+    "initial_cash_paise": 240000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 3000,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 1000,
+    "max_lowrated_bps": 0,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 60,
+    "min_liquid_bps": 1500,
+    "min_rating_ord": 1,
+    "monthly_income_target_paise": 0,
+    "notes": "CAPITAL_PRESERVATION portfolio tier 2",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "LIQUID_FUND",
+      "FD",
+      "DEBT_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 2,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "CAPITAL_PRESERVATION",
+    "client_id": "C005",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 150,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 19,
+    "initial_cash_paise": 85000000,
+    "initial_holdings": [
+      [
+        "OOS039",
+        15
+      ]
+    ],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 3000,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 1000,
+    "max_lowrated_bps": 0,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 60,
+    "min_liquid_bps": 1500,
+    "min_rating_ord": 1,
+    "monthly_income_target_paise": 0,
+    "notes": "CAPITAL_PRESERVATION portfolio tier 1",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "LIQUID_FUND",
+      "FD",
+      "DEBT_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 1,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "INCOME_GENERATION",
+    "client_id": "C006",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 51,
+    "initial_cash_paise": 360000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 4500,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 500,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 84,
+    "min_liquid_bps": 1000,
+    "min_rating_ord": 4,
+    "monthly_income_target_paise": 1692000,
+    "notes": "INCOME_GENERATION portfolio tier 3",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 21
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 42
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 63
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 84
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 105
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 147
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 168
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 189
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 210
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 231
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 273
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 294
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 315
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 336
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 357
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 378
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 399
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 420
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 441
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 462
+      },
+      {
+        "amount_paise": 1692000,
+        "available_session": 0,
+        "session": 483
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "INCOME_GENERATION",
+    "client_id": "C007",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 250,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 43,
+    "initial_cash_paise": 1450000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 4500,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 500,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 84,
+    "min_liquid_bps": 1000,
+    "min_rating_ord": 4,
+    "monthly_income_target_paise": 6090000,
+    "notes": "INCOME_GENERATION portfolio tier 2",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 2,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 21
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 42
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 63
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 84
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 105
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 147
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 168
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 189
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 210
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 231
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 273
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 294
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 315
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 336
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 357
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 378
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 399
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 420
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 441
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 462
+      },
+      {
+        "amount_paise": 6090000,
+        "available_session": 0,
+        "session": 483
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "INCOME_GENERATION",
+    "client_id": "C008",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 36,
+    "initial_cash_paise": 320000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 4500,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 500,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 84,
+    "min_liquid_bps": 1000,
+    "min_rating_ord": 4,
+    "monthly_income_target_paise": 992000,
+    "notes": "INCOME_GENERATION portfolio tier 3",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 21
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 42
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 63
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 84
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 105
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 147
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 168
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 189
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 210
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 231
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 273
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 294
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 315
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 336
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 357
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 378
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 399
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 420
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 441
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 462
+      },
+      {
+        "amount_paise": 992000,
+        "available_session": 0,
+        "session": 483
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "INCOME_GENERATION",
+    "client_id": "C009",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 250,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 54,
+    "initial_cash_paise": 290000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 4500,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 500,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 84,
+    "min_liquid_bps": 1000,
+    "min_rating_ord": 4,
+    "monthly_income_target_paise": 928000,
+    "notes": "INCOME_GENERATION portfolio tier 2",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 2,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 21
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 42
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 63
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 84
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 105
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 147
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 168
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 189
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 210
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 231
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 273
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 294
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 315
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 336
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 357
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 378
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 399
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 420
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 441
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 462
+      },
+      {
+        "amount_paise": 928000,
+        "available_session": 0,
+        "session": 483
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "INCOME_GENERATION",
+    "client_id": "C010",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 54,
+    "initial_cash_paise": 970000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 4500,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 500,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 84,
+    "min_liquid_bps": 1000,
+    "min_rating_ord": 4,
+    "monthly_income_target_paise": 3589000,
+    "notes": "INCOME_GENERATION portfolio tier 3",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 21
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 42
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 63
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 84
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 105
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 147
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 168
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 189
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 210
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 231
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 273
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 294
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 315
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 336
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 357
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 378
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 399
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 420
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 441
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 462
+      },
+      {
+        "amount_paise": 3589000,
+        "available_session": 0,
+        "session": 483
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "CONSERVATIVE_GROWTH",
+    "client_id": "C011",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 49,
+    "initial_cash_paise": 240000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 5000,
+    "max_growth_bps": 1000,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 1000,
+    "max_sector_bps": 3500,
+    "max_tenor_months": 96,
+    "min_liquid_bps": 800,
+    "min_rating_ord": 6,
+    "monthly_income_target_paise": 0,
+    "notes": "CONSERVATIVE_GROWTH portfolio tier 3",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "CONSERVATIVE_GROWTH",
+    "client_id": "C012",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 64,
+    "initial_cash_paise": 1030000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 5000,
+    "max_growth_bps": 1000,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 1000,
+    "max_sector_bps": 3500,
+    "max_tenor_months": 96,
+    "min_liquid_bps": 800,
+    "min_rating_ord": 6,
+    "monthly_income_target_paise": 0,
+    "notes": "CONSERVATIVE_GROWTH portfolio tier 3",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "CONSERVATIVE_GROWTH",
+    "client_id": "C013",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 63,
+    "initial_cash_paise": 1280000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 5000,
+    "max_growth_bps": 1000,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 1000,
+    "max_sector_bps": 3500,
+    "max_tenor_months": 96,
+    "min_liquid_bps": 800,
+    "min_rating_ord": 6,
+    "monthly_income_target_paise": 0,
+    "notes": "CONSERVATIVE_GROWTH portfolio tier 3",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "CONSERVATIVE_GROWTH",
+    "client_id": "C014",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 67,
+    "initial_cash_paise": 1710000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 5000,
+    "max_growth_bps": 1000,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 1000,
+    "max_sector_bps": 3500,
+    "max_tenor_months": 96,
+    "min_liquid_bps": 800,
+    "min_rating_ord": 6,
+    "monthly_income_target_paise": 0,
+    "notes": "CONSERVATIVE_GROWTH portfolio tier 3",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "CONSERVATIVE_GROWTH",
+    "client_id": "C015",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 57,
+    "initial_cash_paise": 490000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 5000,
+    "max_growth_bps": 1000,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 1000,
+    "max_sector_bps": 3500,
+    "max_tenor_months": 96,
+    "min_liquid_bps": 800,
+    "min_rating_ord": 6,
+    "monthly_income_target_paise": 0,
+    "notes": "CONSERVATIVE_GROWTH portfolio tier 3",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "BALANCED",
+    "client_id": "C016",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 600,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 77,
+    "initial_cash_paise": 2570000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 6000,
+    "max_growth_bps": 2500,
+    "max_illiquid_bps": 1500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2000,
+    "max_lowrated_bps": 2000,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 600,
+    "min_rating_ord": 9,
+    "monthly_income_target_paise": 0,
+    "notes": "BALANCED portfolio tier 4",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 4,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "BALANCED",
+    "client_id": "C017",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 600,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 73,
+    "initial_cash_paise": 870000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 6000,
+    "max_growth_bps": 2500,
+    "max_illiquid_bps": 1500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2000,
+    "max_lowrated_bps": 2000,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 600,
+    "min_rating_ord": 9,
+    "monthly_income_target_paise": 0,
+    "notes": "BALANCED portfolio tier 4",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 4,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "BALANCED",
+    "client_id": "C018",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 600,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 83,
+    "initial_cash_paise": 2066000000,
+    "initial_holdings": [
+      [
+        "OOS035",
+        364
+      ]
+    ],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 6000,
+    "max_growth_bps": 2500,
+    "max_illiquid_bps": 1500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2000,
+    "max_lowrated_bps": 2000,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 600,
+    "min_rating_ord": 9,
+    "monthly_income_target_paise": 0,
+    "notes": "BALANCED portfolio tier 4",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 4,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "BALANCED",
+    "client_id": "C019",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 600,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 71,
+    "initial_cash_paise": 1610000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 6000,
+    "max_growth_bps": 2500,
+    "max_illiquid_bps": 1500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2000,
+    "max_lowrated_bps": 2000,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 600,
+    "min_rating_ord": 9,
+    "monthly_income_target_paise": 0,
+    "notes": "BALANCED portfolio tier 4",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 4,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "BALANCED",
+    "client_id": "C020",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 600,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 68,
+    "initial_cash_paise": 2680000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 6000,
+    "max_growth_bps": 2500,
+    "max_illiquid_bps": 1500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2000,
+    "max_lowrated_bps": 2000,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 600,
+    "min_rating_ord": 9,
+    "monthly_income_target_paise": 0,
+    "notes": "BALANCED portfolio tier 4",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 4,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "GROWTH_ORIENTED",
+    "client_id": "C021",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 900,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 105,
+    "initial_cash_paise": 3560000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 7000,
+    "max_growth_bps": 4500,
+    "max_illiquid_bps": 2000,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2500,
+    "max_lowrated_bps": 3000,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 500,
+    "min_rating_ord": 9,
+    "monthly_income_target_paise": 0,
+    "notes": "GROWTH_ORIENTED portfolio tier 5",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 5,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "GROWTH_ORIENTED",
+    "client_id": "C022",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 900,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 87,
+    "initial_cash_paise": 2760000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 7000,
+    "max_growth_bps": 4500,
+    "max_illiquid_bps": 2000,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2500,
+    "max_lowrated_bps": 3000,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 500,
+    "min_rating_ord": 9,
+    "monthly_income_target_paise": 0,
+    "notes": "GROWTH_ORIENTED portfolio tier 5",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 5,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "GROWTH_ORIENTED",
+    "client_id": "C023",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 900,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 101,
+    "initial_cash_paise": 2010000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 7000,
+    "max_growth_bps": 4500,
+    "max_illiquid_bps": 2000,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2500,
+    "max_lowrated_bps": 3000,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 500,
+    "min_rating_ord": 9,
+    "monthly_income_target_paise": 0,
+    "notes": "GROWTH_ORIENTED portfolio tier 5",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 5,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "GROWTH_ORIENTED",
+    "client_id": "C024",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 900,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 118,
+    "initial_cash_paise": 4090000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 7000,
+    "max_growth_bps": 4500,
+    "max_illiquid_bps": 2000,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2500,
+    "max_lowrated_bps": 3000,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 500,
+    "min_rating_ord": 9,
+    "monthly_income_target_paise": 0,
+    "notes": "GROWTH_ORIENTED portfolio tier 5",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 5,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "GROWTH_ORIENTED",
+    "client_id": "C025",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 900,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 98,
+    "initial_cash_paise": 1400000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 7000,
+    "max_growth_bps": 4500,
+    "max_illiquid_bps": 2000,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2500,
+    "max_lowrated_bps": 3000,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 500,
+    "min_rating_ord": 9,
+    "monthly_income_target_paise": 0,
+    "notes": "GROWTH_ORIENTED portfolio tier 5",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 5,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "LIQUIDITY_FOCUSED",
+    "client_id": "C026",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 250,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 6,
+    "initial_cash_paise": 170000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 63,
+    "max_duration_milli": 1500,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 0,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 0,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 24,
+    "min_liquid_bps": 4000,
+    "min_rating_ord": 1,
+    "monthly_income_target_paise": 595000,
+    "notes": "LIQUIDITY_FOCUSED portfolio tier 2",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "LIQUID_FUND",
+      "FD",
+      "DEBT_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 2,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 21
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 42
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 63
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 84
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 105
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 147
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 168
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 189
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 210
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 231
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 273
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 294
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 315
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 336
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 357
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 378
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 399
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 420
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 441
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 462
+      },
+      {
+        "amount_paise": 595000,
+        "available_session": 0,
+        "session": 483
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "LIQUIDITY_FOCUSED",
+    "client_id": "C027",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 250,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 17,
+    "initial_cash_paise": 520000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 63,
+    "max_duration_milli": 1500,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 0,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 0,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 24,
+    "min_liquid_bps": 4000,
+    "min_rating_ord": 1,
+    "monthly_income_target_paise": 1768000,
+    "notes": "LIQUIDITY_FOCUSED portfolio tier 2",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "LIQUID_FUND",
+      "FD",
+      "DEBT_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 2,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 21
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 42
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 63
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 84
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 105
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 147
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 168
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 189
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 210
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 231
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 273
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 294
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 315
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 336
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 357
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 378
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 399
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 420
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 441
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 462
+      },
+      {
+        "amount_paise": 1768000,
+        "available_session": 0,
+        "session": 483
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "LIQUIDITY_FOCUSED",
+    "client_id": "C028",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 250,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 6,
+    "initial_cash_paise": 220000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 63,
+    "max_duration_milli": 1500,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 0,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 0,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 24,
+    "min_liquid_bps": 4000,
+    "min_rating_ord": 1,
+    "monthly_income_target_paise": 858000,
+    "notes": "LIQUIDITY_FOCUSED portfolio tier 2",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "LIQUID_FUND",
+      "FD",
+      "DEBT_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 2,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 21
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 42
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 63
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 84
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 105
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 147
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 168
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 189
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 210
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 231
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 273
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 294
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 315
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 336
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 357
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 378
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 399
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 420
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 441
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 462
+      },
+      {
+        "amount_paise": 858000,
+        "available_session": 0,
+        "session": 483
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "LIQUIDITY_FOCUSED",
+    "client_id": "C029",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 250,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 7,
+    "initial_cash_paise": 560000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 63,
+    "max_duration_milli": 1500,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 0,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 0,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 24,
+    "min_liquid_bps": 4000,
+    "min_rating_ord": 1,
+    "monthly_income_target_paise": 2520000,
+    "notes": "LIQUIDITY_FOCUSED portfolio tier 2",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "LIQUID_FUND",
+      "FD",
+      "DEBT_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 2,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 21
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 42
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 63
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 84
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 105
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 147
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 168
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 189
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 210
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 231
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 273
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 294
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 315
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 336
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 357
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 378
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 399
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 420
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 441
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 462
+      },
+      {
+        "amount_paise": 2520000,
+        "available_session": 0,
+        "session": 483
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "LIQUIDITY_FOCUSED",
+    "client_id": "C030",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 250,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 17,
+    "initial_cash_paise": 399500000,
+    "initial_holdings": [
+      [
+        "OOS002",
+        7050
+      ]
+    ],
+    "liquidity_coverage_sessions": 63,
+    "max_duration_milli": 1500,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 0,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 0,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 24,
+    "min_liquid_bps": 4000,
+    "min_rating_ord": 1,
+    "monthly_income_target_paise": 1410000,
+    "notes": "LIQUIDITY_FOCUSED portfolio tier 2",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "LIQUID_FUND",
+      "FD",
+      "DEBT_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 2,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 21
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 42
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 63
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 84
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 105
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 147
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 168
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 189
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 210
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 231
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 273
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 294
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 315
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 336
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 357
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 378
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 399
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 420
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 441
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 462
+      },
+      {
+        "amount_paise": 1410000,
+        "available_session": 0,
+        "session": 483
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "LIABILITY_DRIVEN",
+    "client_id": "C031",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 44,
+    "initial_cash_paise": 520000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 126,
+    "max_duration_milli": 3500,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 500,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 84,
+    "min_liquid_bps": 1000,
+    "min_rating_ord": 4,
+    "monthly_income_target_paise": 0,
+    "notes": "LIABILITY_DRIVEN portfolio tier 3",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 46072000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 46072000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 46072000,
+        "available_session": 0,
+        "session": 378
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "LIABILITY_DRIVEN",
+    "client_id": "C032",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 62,
+    "initial_cash_paise": 2015000000,
+    "initial_holdings": [
+      [
+        "OOS040",
+        355
+      ]
+    ],
+    "liquidity_coverage_sessions": 126,
+    "max_duration_milli": 3500,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 500,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 84,
+    "min_liquid_bps": 1000,
+    "min_rating_ord": 4,
+    "monthly_income_target_paise": 0,
+    "notes": "LIABILITY_DRIVEN portfolio tier 3",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 188652000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 188652000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 188652000,
+        "available_session": 0,
+        "session": 378
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "LIABILITY_DRIVEN",
+    "client_id": "C033",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 53,
+    "initial_cash_paise": 1520000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 126,
+    "max_duration_milli": 3500,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 500,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 84,
+    "min_liquid_bps": 1000,
+    "min_rating_ord": 4,
+    "monthly_income_target_paise": 0,
+    "notes": "LIABILITY_DRIVEN portfolio tier 3",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 92264000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 92264000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 92264000,
+        "available_session": 0,
+        "session": 378
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "LIABILITY_DRIVEN",
+    "client_id": "C034",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 84,
+    "initial_cash_paise": 2670000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 126,
+    "max_duration_milli": 3500,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 500,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 84,
+    "min_liquid_bps": 1000,
+    "min_rating_ord": 4,
+    "monthly_income_target_paise": 0,
+    "notes": "LIABILITY_DRIVEN portfolio tier 3",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 237363000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 237363000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 237363000,
+        "available_session": 0,
+        "session": 378
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "LIABILITY_DRIVEN",
+    "client_id": "C035",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 76,
+    "initial_cash_paise": 2400000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 126,
+    "max_duration_milli": 3500,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 500,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 84,
+    "min_liquid_bps": 1000,
+    "min_rating_ord": 4,
+    "monthly_income_target_paise": 0,
+    "notes": "LIABILITY_DRIVEN portfolio tier 3",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 176400000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 176400000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 176400000,
+        "available_session": 0,
+        "session": 378
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "OPPORTUNISTIC",
+    "client_id": "C036",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 1300,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 68,
+    "initial_cash_paise": 1377000000,
+    "initial_holdings": [
+      [
+        "OOS041",
+        243
+      ]
+    ],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 7000,
+    "max_growth_bps": 4000,
+    "max_illiquid_bps": 2500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2500,
+    "max_lowrated_bps": 3500,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 500,
+    "min_rating_ord": 11,
+    "monthly_income_target_paise": 0,
+    "notes": "OPPORTUNISTIC portfolio tier 6",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 6,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "OPPORTUNISTIC",
+    "client_id": "C037",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 900,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 92,
+    "initial_cash_paise": 1790000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 7000,
+    "max_growth_bps": 4000,
+    "max_illiquid_bps": 2500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2500,
+    "max_lowrated_bps": 3500,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 500,
+    "min_rating_ord": 11,
+    "monthly_income_target_paise": 0,
+    "notes": "OPPORTUNISTIC portfolio tier 5",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 5,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "OPPORTUNISTIC",
+    "client_id": "C038",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 900,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 83,
+    "initial_cash_paise": 1860000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 7000,
+    "max_growth_bps": 4000,
+    "max_illiquid_bps": 2500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2500,
+    "max_lowrated_bps": 3500,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 500,
+    "min_rating_ord": 11,
+    "monthly_income_target_paise": 0,
+    "notes": "OPPORTUNISTIC portfolio tier 5",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 5,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "OPPORTUNISTIC",
+    "client_id": "C039",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 1300,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 80,
+    "initial_cash_paise": 3990000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 7000,
+    "max_growth_bps": 4000,
+    "max_illiquid_bps": 2500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2500,
+    "max_lowrated_bps": 3500,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 500,
+    "min_rating_ord": 11,
+    "monthly_income_target_paise": 0,
+    "notes": "OPPORTUNISTIC portfolio tier 6",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 6,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "OPPORTUNISTIC",
+    "client_id": "C040",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 900,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 78,
+    "initial_cash_paise": 3730000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 7000,
+    "max_growth_bps": 4000,
+    "max_illiquid_bps": 2500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2500,
+    "max_lowrated_bps": 3500,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 500,
+    "min_rating_ord": 11,
+    "monthly_income_target_paise": 0,
+    "notes": "OPPORTUNISTIC portfolio tier 5",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 5,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "BARBELL",
+    "client_id": "C041",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 600,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 75,
+    "initial_cash_paise": 1400000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 42,
+    "max_duration_milli": 5500,
+    "max_growth_bps": 2000,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 2000,
+    "max_lowrated_bps": 1500,
+    "max_sector_bps": 3500,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 2500,
+    "min_rating_ord": 6,
+    "monthly_income_target_paise": 0,
+    "notes": "BARBELL portfolio tier 4",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 4,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 87640000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 87640000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 87640000,
+        "available_session": 0,
+        "session": 378
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "BARBELL",
+    "client_id": "C042",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 600,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 69,
+    "initial_cash_paise": 1720000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 42,
+    "max_duration_milli": 5500,
+    "max_growth_bps": 2000,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 2000,
+    "max_lowrated_bps": 1500,
+    "max_sector_bps": 3500,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 2500,
+    "min_rating_ord": 6,
+    "monthly_income_target_paise": 0,
+    "notes": "BARBELL portfolio tier 4",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 4,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 156004000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 156004000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 156004000,
+        "available_session": 0,
+        "session": 378
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "BARBELL",
+    "client_id": "C043",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 600,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 80,
+    "initial_cash_paise": 1260000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 42,
+    "max_duration_milli": 5500,
+    "max_growth_bps": 2000,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 2000,
+    "max_lowrated_bps": 1500,
+    "max_sector_bps": 3500,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 2500,
+    "min_rating_ord": 6,
+    "monthly_income_target_paise": 0,
+    "notes": "BARBELL portfolio tier 4",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 4,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 90972000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 90972000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 90972000,
+        "available_session": 0,
+        "session": 378
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "BARBELL",
+    "client_id": "C044",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 600,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 79,
+    "initial_cash_paise": 2060000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 42,
+    "max_duration_milli": 5500,
+    "max_growth_bps": 2000,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 2000,
+    "max_lowrated_bps": 1500,
+    "max_sector_bps": 3500,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 2500,
+    "min_rating_ord": 6,
+    "monthly_income_target_paise": 0,
+    "notes": "BARBELL portfolio tier 4",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 4,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 197760000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 197760000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 197760000,
+        "available_session": 0,
+        "session": 378
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "BARBELL",
+    "client_id": "C045",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 600,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 70,
+    "initial_cash_paise": 1020000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 42,
+    "max_duration_milli": 5500,
+    "max_growth_bps": 2000,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 2000,
+    "max_lowrated_bps": 1500,
+    "max_sector_bps": 3500,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 2500,
+    "min_rating_ord": 6,
+    "monthly_income_target_paise": 0,
+    "notes": "BARBELL portfolio tier 4",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 4,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 53550000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 53550000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 53550000,
+        "available_session": 0,
+        "session": 378
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "BARBELL",
+    "client_id": "C046",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 600,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 50,
+    "initial_cash_paise": 750000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 42,
+    "max_duration_milli": 5500,
+    "max_growth_bps": 2000,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 2000,
+    "max_lowrated_bps": 1500,
+    "max_sector_bps": 3500,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 2500,
+    "min_rating_ord": 6,
+    "monthly_income_target_paise": 0,
+    "notes": "BARBELL portfolio tier 4",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 4,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 75000000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 75000000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 75000000,
+        "available_session": 0,
+        "session": 378
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "OPPORTUNISTIC",
+    "client_id": "C047",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 900,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 103,
+    "initial_cash_paise": 3080000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 7000,
+    "max_growth_bps": 4000,
+    "max_illiquid_bps": 2500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2500,
+    "max_lowrated_bps": 3500,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 500,
+    "min_rating_ord": 11,
+    "monthly_income_target_paise": 0,
+    "notes": "OPPORTUNISTIC portfolio tier 5",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 5,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "LIABILITY_DRIVEN",
+    "client_id": "C048",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 82,
+    "initial_cash_paise": 630000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 126,
+    "max_duration_milli": 3500,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 500,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 84,
+    "min_liquid_bps": 1000,
+    "min_rating_ord": 4,
+    "monthly_income_target_paise": 0,
+    "notes": "LIABILITY_DRIVEN portfolio tier 3",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 32508000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 32508000,
+        "available_session": 0,
+        "session": 252
+      },
+      {
+        "amount_paise": 32508000,
+        "available_session": 0,
+        "session": 378
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "CAPITAL_PRESERVATION",
+    "client_id": "C049",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 150,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 30,
+    "initial_cash_paise": 330000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 3000,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 1000,
+    "max_lowrated_bps": 0,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 60,
+    "min_liquid_bps": 1500,
+    "min_rating_ord": 1,
+    "monthly_income_target_paise": 0,
+    "notes": "CAPITAL_PRESERVATION portfolio tier 1",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "LIQUID_FUND",
+      "FD",
+      "DEBT_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 1,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "CONSERVATIVE_GROWTH",
+    "client_id": "C050",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 65,
+    "initial_cash_paise": 229500000,
+    "initial_holdings": [
+      [
+        "OOS002",
+        4050
+      ]
+    ],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 5000,
+    "max_growth_bps": 1000,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 1000,
+    "max_sector_bps": 3500,
+    "max_tenor_months": 96,
+    "min_liquid_bps": 800,
+    "min_rating_ord": 6,
+    "monthly_income_target_paise": 0,
+    "notes": "CONSERVATIVE_GROWTH portfolio tier 3",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "OPPORTUNISTIC",
+    "client_id": "C051",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 900,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 66,
+    "initial_cash_paise": 3170000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 7000,
+    "max_growth_bps": 4000,
+    "max_illiquid_bps": 2500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2500,
+    "max_lowrated_bps": 3500,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 500,
+    "min_rating_ord": 11,
+    "monthly_income_target_paise": 0,
+    "notes": "OPPORTUNISTIC portfolio tier 5",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 5,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "GROWTH_ORIENTED",
+    "client_id": "C052",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 900,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 84,
+    "initial_cash_paise": 1258000000,
+    "initial_holdings": [
+      [
+        "OOS004",
+        22200
+      ]
+    ],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 7000,
+    "max_growth_bps": 4500,
+    "max_illiquid_bps": 2000,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2500,
+    "max_lowrated_bps": 3000,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 500,
+    "min_rating_ord": 9,
+    "monthly_income_target_paise": 0,
+    "notes": "GROWTH_ORIENTED portfolio tier 5",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 5,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "EDGE_CONTRADICTORY",
+    "client_id": "EDGE01",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 150,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 24,
+    "initial_cash_paise": 1500000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 1000,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 0,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 1000,
+    "max_lowrated_bps": 0,
+    "max_sector_bps": 3000,
+    "max_tenor_months": 12,
+    "min_liquid_bps": 10000,
+    "min_rating_ord": 0,
+    "monthly_income_target_paise": 50000,
+    "notes": "EDGE01 contradictory constraints: min_liquid_bps=10000, GSEC-only, positive income",
+    "permitted_asset_classes": [
+      "GSEC"
+    ],
+    "profile_version": 1,
+    "risk_tier": 1,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "EDGE_TINY_PORTFOLIO",
+    "client_id": "EDGE02",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 36,
+    "initial_cash_paise": 10000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 4500,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 1500,
+    "max_issuer_bps": 2000,
+    "max_lowrated_bps": 500,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 84,
+    "min_liquid_bps": 1000,
+    "min_rating_ord": 4,
+    "monthly_income_target_paise": 0,
+    "notes": "EDGE02 tiny 1 lakh portfolio: max_instrument_bps=1500 excludes all bonds, only funds fit",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "EDGE_HEAVY_WITHDRAWALS",
+    "client_id": "EDGE03",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 250,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 36,
+    "initial_cash_paise": 100000000,
+    "initial_holdings": [],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 3000,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 500,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 0,
+    "max_sector_bps": 3500,
+    "max_tenor_months": 60,
+    "min_liquid_bps": 1500,
+    "min_rating_ord": 2,
+    "monthly_income_target_paise": 3000000,
+    "notes": "EDGE03 heavy withdrawals of 3% of capital per month making R17 binding",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "LIQUID_FUND",
+      "FD",
+      "DEBT_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 2,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 3000000,
+        "available_session": 0,
+        "session": 21
+      },
+      {
+        "amount_paise": 3000000,
+        "available_session": 0,
+        "session": 42
+      },
+      {
+        "amount_paise": 3000000,
+        "available_session": 0,
+        "session": 63
+      },
+      {
+        "amount_paise": 3000000,
+        "available_session": 0,
+        "session": 84
+      },
+      {
+        "amount_paise": 3000000,
+        "available_session": 0,
+        "session": 105
+      },
+      {
+        "amount_paise": 3000000,
+        "available_session": 0,
+        "session": 126
+      },
+      {
+        "amount_paise": 3000000,
+        "available_session": 0,
+        "session": 147
+      },
+      {
+        "amount_paise": 3000000,
+        "available_session": 0,
+        "session": 168
+      },
+      {
+        "amount_paise": 3000000,
+        "available_session": 0,
+        "session": 189
+      },
+      {
+        "amount_paise": 3000000,
+        "available_session": 0,
+        "session": 210
+      },
+      {
+        "amount_paise": 3000000,
+        "available_session": 0,
+        "session": 231
+      },
+      {
+        "amount_paise": 3000000,
+        "available_session": 0,
+        "session": 252
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "EDGE_PROFILE_CHANGE",
+    "client_id": "EDGE04",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 900,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 84,
+    "initial_cash_paise": 70000000,
+    "initial_holdings": [
+      [
+        "OOS014",
+        200
+      ],
+      [
+        "OOS042",
+        2
+      ]
+    ],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 7000,
+    "max_growth_bps": 4500,
+    "max_illiquid_bps": 2000,
+    "max_instrument_bps": 3000,
+    "max_issuer_bps": 2500,
+    "max_lowrated_bps": 3000,
+    "max_sector_bps": 4000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 500,
+    "min_rating_ord": 9,
+    "monthly_income_target_paise": 0,
+    "notes": "EDGE04 sudden risk-tier drop from 5 to 2 at session 250",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND",
+      "EQUITY",
+      "GOLD"
+    ],
+    "profile_version": 1,
+    "risk_tier": 5,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "EDGE_DOWNGRADED_HOLDING",
+    "client_id": "EDGE05",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 60,
+    "initial_cash_paise": 85000000,
+    "initial_holdings": [
+      [
+        "OOS012",
+        150
+      ]
+    ],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 5000,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 1500,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 2000,
+    "max_lowrated_bps": 1500,
+    "max_sector_bps": 3500,
+    "max_tenor_months": 96,
+    "min_liquid_bps": 1000,
+    "min_rating_ord": 6,
+    "monthly_income_target_paise": 0,
+    "notes": "EDGE05 legacy A-rated corporate bond downgraded below floor around session 180",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "EDGE_ILLIQUID_CRISIS",
+    "client_id": "EDGE06",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 600,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 60,
+    "initial_cash_paise": 1000000,
+    "initial_holdings": [
+      [
+        "OOS012",
+        250
+      ],
+      [
+        "OOS015",
+        250
+      ],
+      [
+        "OOS034",
+        4000
+      ]
+    ],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 8000,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 10000,
+    "max_instrument_bps": 5000,
+    "max_issuer_bps": 5000,
+    "max_lowrated_bps": 10000,
+    "max_sector_bps": 6000,
+    "max_tenor_months": 120,
+    "min_liquid_bps": 500,
+    "min_rating_ord": 12,
+    "monthly_income_target_paise": 0,
+    "notes": "EDGE06 holds tier 3/4 bonds and gated debt fund when liquidity_freeze strikes at 300",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 4,
+    "scheduled_withdrawals": [
+      {
+        "amount_paise": 25000000,
+        "available_session": 300,
+        "session": 305
+      }
+    ],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "EDGE_CONCENTRATED_LEGACY",
+    "client_id": "EDGE07",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 60,
+    "initial_cash_paise": 40000000,
+    "initial_holdings": [
+      [
+        "OOS008",
+        600
+      ]
+    ],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 5000,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 1000,
+    "max_sector_bps": 3500,
+    "max_tenor_months": 96,
+    "min_liquid_bps": 1000,
+    "min_rating_ord": 6,
+    "monthly_income_target_paise": 0,
+    "notes": "EDGE07 starts with 60% of NAV in one corporate issuer (PROFILE_INDUCED onboarding breach)",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  },
+  {
+    "archetype": "EDGE_INFEASIBLE_CURE",
+    "client_id": "EDGE08",
+    "cost_budget_bps_per_year": 75,
+    "cure_window_sessions": 10,
+    "cvar_limit_bps": 400,
+    "effective_from_session": 0,
+    "excluded_issuers": [],
+    "excluded_sectors": [],
+    "exit_deadline_sessions": 20,
+    "horizon_months": 60,
+    "initial_cash_paise": 40000000,
+    "initial_holdings": [
+      [
+        "OOS009",
+        600
+      ]
+    ],
+    "liquidity_coverage_sessions": 21,
+    "max_duration_milli": 5000,
+    "max_growth_bps": 0,
+    "max_illiquid_bps": 1000,
+    "max_instrument_bps": 2500,
+    "max_issuer_bps": 1500,
+    "max_lowrated_bps": 1000,
+    "max_sector_bps": 3500,
+    "max_tenor_months": 96,
+    "min_liquid_bps": 1000,
+    "min_rating_ord": 6,
+    "monthly_income_target_paise": 0,
+    "notes": "EDGE08 concentrated holding suspended around session 100 forcing INFEASIBLE then ESCALATED",
+    "permitted_asset_classes": [
+      "GSEC",
+      "TBILL",
+      "CORP_BOND",
+      "NCD",
+      "FD",
+      "DEBT_FUND",
+      "LIQUID_FUND"
+    ],
+    "profile_version": 1,
+    "risk_tier": 3,
+    "scheduled_withdrawals": [],
+    "valid_until_session": null
+  }
+]

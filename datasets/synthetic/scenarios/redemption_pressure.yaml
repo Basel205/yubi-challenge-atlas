@@ -1,0 +1,7 @@
+name: redemption_pressure
+regime_schedule:
+  - {from_session: 120, to_session: 159, regime: RATE_SHOCK}
+shocks:
+  - {at_session: 120, type: withdrawal_mult, magnitude: 3.0, duration: 40}
+  - {at_session: 120, type: gate, target: {asset_class: DEBT_FUND, rank: 0}, duration: 20}
+events: []

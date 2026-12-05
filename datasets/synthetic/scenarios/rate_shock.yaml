@@ -1,0 +1,8 @@
+name: rate_shock
+regime_schedule:
+  - {from_session: 150, to_session: 189, regime: RATE_SHOCK}
+shocks:
+  - {at_session: 150, type: yield_level_bps, magnitude: 250, ramp_sessions: 15}
+  - {at_session: 170, type: rating_downgrade, target: {asset_class: CORP_BOND, rating_ord: 6, rank: 0}, notches: 2}
+  - {at_session: 300, type: liquidity_mult, tiers: [3, 4], magnitude: 0.1, duration: 40}
+events: []

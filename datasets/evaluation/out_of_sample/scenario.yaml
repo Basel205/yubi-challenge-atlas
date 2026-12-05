@@ -1,0 +1,10 @@
+name: oos_stress
+regime_schedule:
+  - {from_session: 90, to_session: 129, regime: RATE_SHOCK}
+  - {from_session: 280, to_session: 319, regime: CREDIT_CRUNCH}
+shocks:
+  - {at_session: 90, type: yield_level_bps, magnitude: 180, ramp_sessions: 10}
+  - {at_session: 280, type: spread_mult, magnitude: 2.2, ramp_sessions: 15, duration: 40}
+  - {at_session: 290, type: rating_downgrade, target: {asset_class: CORP_BOND, rating_ord: 6, rank: 0}, notches: 2}
+  - {at_session: 300, type: liquidity_mult, tiers: [3, 4], magnitude: 0.15, duration: 25}
+events: []
