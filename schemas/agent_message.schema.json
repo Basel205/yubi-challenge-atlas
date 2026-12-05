@@ -1,0 +1,121 @@
+{
+  "$defs": {
+    "MessageType": {
+      "description": "Typed message names on the in-process message bus (Section 5.10).",
+      "enum": [
+        "ConstraintSetPublished",
+        "TargetPortfolioProposed",
+        "RiskAssessmentPublished",
+        "TradeBasketProposed",
+        "HeadroomResponse",
+        "ApprovalDecisionMade",
+        "ExecutionReported",
+        "CaseOpened",
+        "CaseUpdated"
+      ],
+      "title": "MessageType",
+      "type": "string"
+    },
+    "Role": {
+      "description": "System agent and infrastructure roles (Section 5.10).",
+      "enum": [
+        "PROFILING",
+        "ALLOCATION",
+        "RISK",
+        "REBALANCING",
+        "CURE_PLANNER",
+        "GATE",
+        "EXECUTOR",
+        "ESCALATION",
+        "ORCHESTRATOR"
+      ],
+      "title": "Role",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Immutable message envelope passed across the ATLAS message bus (Section 5.10).",
+  "properties": {
+    "account_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Account Id"
+    },
+    "account_version": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Account Version"
+    },
+    "causation_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Causation Id"
+    },
+    "message_id": {
+      "title": "Message Id",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    },
+    "schema_version": {
+      "minimum": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "sender_role": {
+      "$ref": "#/$defs/Role"
+    },
+    "session": {
+      "minimum": 0,
+      "title": "Session",
+      "type": "integer"
+    },
+    "trace": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Trace",
+      "type": "array"
+    },
+    "type": {
+      "$ref": "#/$defs/MessageType"
+    }
+  },
+  "required": [
+    "message_id",
+    "causation_id",
+    "account_id",
+    "account_version",
+    "session",
+    "sender_role",
+    "type",
+    "schema_version",
+    "payload",
+    "trace"
+  ],
+  "title": "AgentMessage",
+  "type": "object"
+}

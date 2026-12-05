@@ -1,0 +1,189 @@
+{
+  "$defs": {
+    "BreachOrigin": {
+      "description": "Precedence-ordered cause when a breach first appears.",
+      "enum": [
+        "TRADE_INDUCED",
+        "MARKET_INDUCED",
+        "PROFILE_INDUCED",
+        "FLOW_INDUCED",
+        "RULE_INDUCED",
+        "OPERATIONAL"
+      ],
+      "title": "BreachOrigin",
+      "type": "string"
+    },
+    "ComplianceState": {
+      "description": "Account-level compliance lifecycle state.",
+      "enum": [
+        "COMPLIANT",
+        "AT_RISK",
+        "BREACH_DETECTED",
+        "CURING",
+        "INFEASIBLE",
+        "ESCALATED"
+      ],
+      "title": "ComplianceState",
+      "type": "string"
+    },
+    "RuleResult": {
+      "additionalProperties": false,
+      "description": "Tri-state evaluation result for a single (rule_id, key) component (Section 5.8, 19.2).",
+      "properties": {
+        "applicable": {
+          "title": "Applicable",
+          "type": "boolean"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Limit"
+        },
+        "measure": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Measure"
+        },
+        "reason_code": {
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "rule_version": {
+          "minimum": 1,
+          "title": "Rule Version",
+          "type": "integer"
+        },
+        "status": {
+          "$ref": "#/$defs/RuleStatus"
+        },
+        "unit": {
+          "enum": [
+            "paise",
+            "paise_bps",
+            "paise_milli_years",
+            "count",
+            "bps",
+            "sessions"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "violation": {
+          "pattern": "^\\d+$",
+          "title": "Violation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "rule_version",
+        "key",
+        "status",
+        "applicable",
+        "measure",
+        "limit",
+        "violation",
+        "unit",
+        "reason_code"
+      ],
+      "title": "RuleResult",
+      "type": "object"
+    },
+    "RuleStatus": {
+      "description": "Tri-state rule evaluation result.",
+      "enum": [
+        "PASS",
+        "BREACH",
+        "UNKNOWN"
+      ],
+      "title": "RuleStatus",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Daily passive sweep evaluation result for one account (Section 19.3).",
+  "properties": {
+    "account_id": {
+      "title": "Account Id",
+      "type": "string"
+    },
+    "failing": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Failing",
+      "type": "array"
+    },
+    "origin": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BreachOrigin"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "results": {
+      "items": {
+        "$ref": "#/$defs/RuleResult"
+      },
+      "title": "Results",
+      "type": "array"
+    },
+    "session": {
+      "minimum": 0,
+      "title": "Session",
+      "type": "integer"
+    },
+    "state": {
+      "$ref": "#/$defs/ComplianceState"
+    },
+    "unknown": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unknown",
+      "type": "array"
+    },
+    "valuation_uncertain": {
+      "title": "Valuation Uncertain",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "account_id",
+    "session",
+    "state",
+    "origin",
+    "results",
+    "failing",
+    "unknown",
+    "valuation_uncertain"
+  ],
+  "title": "StateEvaluation",
+  "type": "object"
+}

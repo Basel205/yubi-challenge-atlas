@@ -1,0 +1,148 @@
+{
+  "$defs": {
+    "PositionValuation": {
+      "additionalProperties": false,
+      "description": "Per-position mark-to-market breakdown (Sections 6.9 and 8.2).",
+      "properties": {
+        "carrying_value_paise_after": {
+          "minimum": 0,
+          "title": "Carrying Value Paise After",
+          "type": "integer"
+        },
+        "gross_value_paise": {
+          "minimum": 0,
+          "title": "Gross Value Paise",
+          "type": "integer"
+        },
+        "instrument_id": {
+          "title": "Instrument Id",
+          "type": "string"
+        },
+        "markdown_paise": {
+          "minimum": 0,
+          "title": "Markdown Paise",
+          "type": "integer"
+        },
+        "price_missing_or_invalid": {
+          "title": "Price Missing Or Invalid",
+          "type": "boolean"
+        },
+        "price_uncertain": {
+          "title": "Price Uncertain",
+          "type": "boolean"
+        },
+        "quantity": {
+          "minimum": 0,
+          "title": "Quantity",
+          "type": "integer"
+        },
+        "value_paise": {
+          "minimum": 0,
+          "title": "Value Paise",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "instrument_id",
+        "quantity",
+        "gross_value_paise",
+        "markdown_paise",
+        "value_paise",
+        "carrying_value_paise_after",
+        "price_uncertain",
+        "price_missing_or_invalid"
+      ],
+      "title": "PositionValuation",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Account valuation output following Section 6.2, 6.9, and 8.8.",
+  "properties": {
+    "account_id": {
+      "title": "Account Id",
+      "type": "string"
+    },
+    "cash_paise": {
+      "minimum": 0,
+      "title": "Cash Paise",
+      "type": "integer"
+    },
+    "holdings_value_paise": {
+      "minimum": 0,
+      "title": "Holdings Value Paise",
+      "type": "integer"
+    },
+    "liquid_paise": {
+      "minimum": 0,
+      "title": "Liquid Paise",
+      "type": "integer"
+    },
+    "markdown_total_paise": {
+      "minimum": 0,
+      "title": "Markdown Total Paise",
+      "type": "integer"
+    },
+    "missing_price_instruments": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Missing Price Instruments",
+      "type": "array"
+    },
+    "nav_paise": {
+      "title": "Nav Paise",
+      "type": "integer"
+    },
+    "nav_upper_paise": {
+      "title": "Nav Upper Paise",
+      "type": "integer"
+    },
+    "positions": {
+      "items": {
+        "$ref": "#/$defs/PositionValuation"
+      },
+      "title": "Positions",
+      "type": "array"
+    },
+    "receivables_paise": {
+      "minimum": 0,
+      "title": "Receivables Paise",
+      "type": "integer"
+    },
+    "session": {
+      "minimum": 0,
+      "title": "Session",
+      "type": "integer"
+    },
+    "stale_instruments": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Stale Instruments",
+      "type": "array"
+    },
+    "valuation_uncertain": {
+      "title": "Valuation Uncertain",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "account_id",
+    "session",
+    "cash_paise",
+    "holdings_value_paise",
+    "receivables_paise",
+    "nav_paise",
+    "nav_upper_paise",
+    "liquid_paise",
+    "markdown_total_paise",
+    "valuation_uncertain",
+    "positions",
+    "missing_price_instruments",
+    "stale_instruments"
+  ],
+  "title": "ValuationSnapshot",
+  "type": "object"
+}

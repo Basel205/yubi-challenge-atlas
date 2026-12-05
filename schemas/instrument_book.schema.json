@@ -1,0 +1,278 @@
+{
+  "$defs": {
+    "AssetClass": {
+      "description": "Instrument asset classification.",
+      "enum": [
+        "GSEC",
+        "TBILL",
+        "CORP_BOND",
+        "NCD",
+        "FD",
+        "DEBT_FUND",
+        "LIQUID_FUND",
+        "EQUITY",
+        "GOLD"
+      ],
+      "title": "AssetClass",
+      "type": "string"
+    },
+    "FundModel": {
+      "additionalProperties": false,
+      "description": "Modeled risk and credit parameters for fund instruments.",
+      "properties": {
+        "credit_quality_ord": {
+          "anyOf": [
+            {
+              "maximum": 14,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Credit Quality Ord"
+        },
+        "modeled_duration_milli": {
+          "minimum": 0,
+          "title": "Modeled Duration Milli",
+          "type": "integer"
+        },
+        "modeled_spread_duration_milli": {
+          "minimum": 0,
+          "title": "Modeled Spread Duration Milli",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "modeled_duration_milli",
+        "modeled_spread_duration_milli",
+        "credit_quality_ord"
+      ],
+      "title": "FundModel",
+      "type": "object"
+    },
+    "Instrument": {
+      "additionalProperties": false,
+      "description": "Frozen instrument master contract (Section 5.2).",
+      "properties": {
+        "asset_class": {
+          "$ref": "#/$defs/AssetClass"
+        },
+        "coupon_frequency": {
+          "title": "Coupon Frequency",
+          "type": "integer"
+        },
+        "coupon_rate": {
+          "anyOf": [
+            {
+              "pattern": "^\\d+\\.\\d{8}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coupon Rate"
+        },
+        "day_count": {
+          "anyOf": [
+            {
+              "enum": [
+                "30/360",
+                "ACT/365F"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Day Count"
+        },
+        "face_value_paise": {
+          "minimum": 0,
+          "title": "Face Value Paise",
+          "type": "integer"
+        },
+        "fd_premature_penalty_bps": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Fd Premature Penalty Bps"
+        },
+        "fd_rate": {
+          "anyOf": [
+            {
+              "pattern": "^\\d+\\.\\d{8}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Fd Rate"
+        },
+        "fund_model": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FundModel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "initial_rating_ord": {
+          "anyOf": [
+            {
+              "maximum": 14,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Initial Rating Ord"
+        },
+        "instrument_exempt": {
+          "title": "Instrument Exempt",
+          "type": "boolean"
+        },
+        "instrument_id": {
+          "title": "Instrument Id",
+          "type": "string"
+        },
+        "is_growth": {
+          "title": "Is Growth",
+          "type": "boolean"
+        },
+        "issue_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Issue Date"
+        },
+        "issuer_exempt": {
+          "title": "Issuer Exempt",
+          "type": "boolean"
+        },
+        "issuer_id": {
+          "title": "Issuer Id",
+          "type": "string"
+        },
+        "liquidity_tier": {
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Liquidity Tier",
+          "type": "integer"
+        },
+        "lot_size": {
+          "minimum": 1,
+          "title": "Lot Size",
+          "type": "integer"
+        },
+        "maturity_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Maturity Date"
+        },
+        "min_ticket_paise": {
+          "minimum": 0,
+          "title": "Min Ticket Paise",
+          "type": "integer"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "rating_applicable": {
+          "title": "Rating Applicable",
+          "type": "boolean"
+        },
+        "risk_level": {
+          "maximum": 6,
+          "minimum": 1,
+          "title": "Risk Level",
+          "type": "integer"
+        },
+        "sector": {
+          "title": "Sector",
+          "type": "string"
+        }
+      },
+      "required": [
+        "instrument_id",
+        "name",
+        "asset_class",
+        "issuer_id",
+        "sector",
+        "rating_applicable",
+        "initial_rating_ord",
+        "risk_level",
+        "liquidity_tier",
+        "is_growth",
+        "issuer_exempt",
+        "instrument_exempt",
+        "face_value_paise",
+        "lot_size",
+        "min_ticket_paise",
+        "issue_date",
+        "maturity_date",
+        "coupon_rate",
+        "coupon_frequency",
+        "day_count",
+        "fd_rate",
+        "fd_premature_penalty_bps",
+        "fund_model"
+      ],
+      "title": "Instrument",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Sorted mapping of instrument_id -> Instrument with data-quality quarantine (5.2, 19.2).",
+  "properties": {
+    "instruments": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Instrument"
+      },
+      "title": "Instruments",
+      "type": "object"
+    },
+    "quarantined": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Quarantined",
+      "type": "object"
+    }
+  },
+  "required": [
+    "instruments"
+  ],
+  "title": "InstrumentBook",
+  "type": "object"
+}

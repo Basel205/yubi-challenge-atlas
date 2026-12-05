@@ -1,0 +1,82 @@
+{
+  "$defs": {
+    "Side": {
+      "description": "Order side.",
+      "enum": [
+        "BUY",
+        "SELL"
+      ],
+      "title": "Side",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Single executed leg entry in trade_history.jsonl (Section 11.1).",
+  "properties": {
+    "account_id": {
+      "title": "Account Id",
+      "type": "string"
+    },
+    "approval_id": {
+      "title": "Approval Id",
+      "type": "string"
+    },
+    "basket_id": {
+      "title": "Basket Id",
+      "type": "string"
+    },
+    "exec_price": {
+      "pattern": "^\\d+\\.\\d{6}$",
+      "title": "Exec Price",
+      "type": "string"
+    },
+    "fee_paise": {
+      "minimum": 0,
+      "title": "Fee Paise",
+      "type": "integer"
+    },
+    "gross_paise": {
+      "minimum": 0,
+      "title": "Gross Paise",
+      "type": "integer"
+    },
+    "instrument_id": {
+      "title": "Instrument Id",
+      "type": "string"
+    },
+    "net_paise": {
+      "minimum": 0,
+      "title": "Net Paise",
+      "type": "integer"
+    },
+    "quantity": {
+      "exclusiveMinimum": 0,
+      "title": "Quantity",
+      "type": "integer"
+    },
+    "session": {
+      "minimum": 0,
+      "title": "Session",
+      "type": "integer"
+    },
+    "side": {
+      "$ref": "#/$defs/Side"
+    }
+  },
+  "required": [
+    "session",
+    "account_id",
+    "basket_id",
+    "approval_id",
+    "instrument_id",
+    "side",
+    "quantity",
+    "exec_price",
+    "gross_paise",
+    "fee_paise",
+    "net_paise"
+  ],
+  "title": "TradeHistoryRow",
+  "type": "object"
+}

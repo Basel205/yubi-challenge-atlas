@@ -1,0 +1,6 @@
+profiles: {quick: {seeds: 5}, full: {seeds: 30}}
+seed_base: 1000
+scenario_sets: [baseline, rate_shock, credit_deterioration, liquidity_freeze, redemption_pressure, systemic_combined, rule_change]
+strategies: [reject_all, static_policy, calendar_rebalancer, unconstrained_sandbox, atlas_mv, atlas_cvar]
+scale_accounts: [50, 500, 5000]
+bootstrap: {resamples: 10000, seed: 12345, confidence: 0.95}

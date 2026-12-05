@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.sh eol=lf
+Makefile eol=lf
+Dockerfile eol=lf
+*.yaml eol=lf
+*.yml eol=lf
+*.json eol=lf
+*.jsonl eol=lf
+*.md eol=lf
+*.py eol=lf

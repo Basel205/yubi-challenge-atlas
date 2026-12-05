@@ -1,0 +1,77 @@
+{
+  "$defs": {
+    "LedgerRecordType": {
+      "description": "Ledger record types defined in Sections 5.11, 8.2, and 19.2.",
+      "enum": [
+        "RUN_HEADER",
+        "SESSION_OPEN",
+        "EVENT_APPLIED",
+        "RULESET_ACTIVATED",
+        "VALUATION",
+        "SWEEP",
+        "STATE_TRANSITION",
+        "PROPOSAL",
+        "PREFILTER_DROP",
+        "LIQUIDITY_CLEARED",
+        "VERDICT",
+        "APPROVAL",
+        "TXN",
+        "EXEC_REJECTED",
+        "SOFT_ALERT",
+        "CASE_OPENED",
+        "CASE_UPDATED",
+        "SETTLEMENT",
+        "COUPON",
+        "MATURITY",
+        "RECOVERY_PAYMENT",
+        "SESSION_CLOSE",
+        "CHECKPOINT",
+        "INCIDENT",
+        "WAL_RECOVERY"
+      ],
+      "title": "LedgerRecordType",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Hash-chained ledger record envelope with typed payload validation (Sections 5.11, 8.2).",
+  "properties": {
+    "hash": {
+      "title": "Hash",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    },
+    "prev_hash": {
+      "title": "Prev Hash",
+      "type": "string"
+    },
+    "seq": {
+      "minimum": 1,
+      "title": "Seq",
+      "type": "integer"
+    },
+    "session": {
+      "minimum": 0,
+      "title": "Session",
+      "type": "integer"
+    },
+    "type": {
+      "$ref": "#/$defs/LedgerRecordType"
+    }
+  },
+  "required": [
+    "seq",
+    "session",
+    "type",
+    "payload",
+    "prev_hash",
+    "hash"
+  ],
+  "title": "LedgerRecord",
+  "type": "object"
+}

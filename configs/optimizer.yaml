@@ -1,0 +1,14 @@
+scenarios: 300
+horizon_sessions: 21
+cvar_alpha: 0.95
+risk_aversion_by_tier: {1: 8.0, 2: 6.0, 3: 4.0, 4: 3.0, 5: 2.0, 6: 1.5}
+eta_illiquidity: 0.0005
+safety_margin_bps_of_limit: 100
+rebalance_every_sessions: 21
+band_bps: 200
+min_trade_bps: 50
+drift_trigger_bps: 200
+inflow_trigger_bps_of_nav: 500
+assumed_regime_mix: {CALM: 0.7, RATE_SHOCK: 0.2, CREDIT_CRUNCH: 0.1}
+mean_variance_gamma: 5.0
+highs: {solver: simplex, simplex_strategy: 1, threads: 1, random_seed: 0, presolve: "on", primal_feasibility_tolerance: 1.0e-9, dual_feasibility_tolerance: 1.0e-9}

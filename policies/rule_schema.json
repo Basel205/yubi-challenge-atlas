@@ -1,0 +1,373 @@
+{
+  "$defs": {
+    "OnChange": {
+      "description": "Policy applied when a rule tightens during a ruleset change.",
+      "enum": [
+        "GRANDFATHER",
+        "CURE",
+        "EXIT"
+      ],
+      "title": "OnChange",
+      "type": "string"
+    },
+    "RuleDef": {
+      "additionalProperties": false,
+      "description": "Definition of a single compliance rule in a ruleset (Appendix A).",
+      "properties": {
+        "class": {
+          "enum": [
+            "hard",
+            "soft"
+          ],
+          "title": "Class",
+          "type": "string"
+        },
+        "client_param": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Client Param"
+        },
+        "cure_window_sessions": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cure Window Sessions"
+        },
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "exit_deadline_sessions": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Exit Deadline Sessions"
+        },
+        "global_param": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Param"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "on_change": {
+          "$ref": "#/$defs/OnChange"
+        },
+        "phase": {
+          "items": {
+            "enum": [
+              "trade",
+              "state",
+              "execution",
+              "clearing",
+              "lifecycle"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Phase",
+          "type": "array"
+        },
+        "prefilter": {
+          "title": "Prefilter",
+          "type": "boolean"
+        },
+        "unit": {
+          "enum": [
+            "paise",
+            "paise_bps",
+            "paise_milli_years",
+            "count",
+            "bps",
+            "sessions"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "name",
+        "phase",
+        "class",
+        "prefilter",
+        "enabled",
+        "client_param",
+        "global_param",
+        "unit",
+        "on_change",
+        "cure_window_sessions",
+        "exit_deadline_sessions"
+      ],
+      "title": "RuleDef",
+      "type": "object"
+    },
+    "RuleGlobals": {
+      "additionalProperties": false,
+      "description": "Global ruleset parameters from policies/ruleset_vN.yaml (Appendix A).",
+      "properties": {
+        "at_risk_bps": {
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "At Risk Bps",
+          "type": "integer"
+        },
+        "global_max_cvar_bps": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Global Max Cvar Bps"
+        },
+        "global_max_duration_milli": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Max Duration Milli"
+        },
+        "global_max_growth_bps": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Max Growth Bps"
+        },
+        "global_max_illiquid_bps": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Max Illiquid Bps"
+        },
+        "global_max_instrument_bps": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Max Instrument Bps"
+        },
+        "global_max_issuer_bps": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Max Issuer Bps"
+        },
+        "global_max_lowrated_bps": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Max Lowrated Bps"
+        },
+        "global_max_sector_bps": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Max Sector Bps"
+        },
+        "global_max_tenor_months": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Max Tenor Months"
+        },
+        "global_min_liquid_bps": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Min Liquid Bps"
+        },
+        "global_min_rating_ord": {
+          "anyOf": [
+            {
+              "maximum": 14,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Min Rating Ord"
+        },
+        "infeasible_after_sessions": {
+          "minimum": 1,
+          "title": "Infeasible After Sessions",
+          "type": "integer"
+        },
+        "lowrated_threshold_ord": {
+          "maximum": 14,
+          "minimum": 0,
+          "title": "Lowrated Threshold Ord",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "global_min_rating_ord",
+        "global_max_tenor_months",
+        "global_max_issuer_bps",
+        "global_max_sector_bps",
+        "global_max_instrument_bps",
+        "global_max_growth_bps",
+        "global_max_lowrated_bps",
+        "global_max_illiquid_bps",
+        "global_min_liquid_bps",
+        "global_max_duration_milli",
+        "lowrated_threshold_ord",
+        "at_risk_bps",
+        "infeasible_after_sessions"
+      ],
+      "title": "RuleGlobals",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Complete versioned ruleset contract (Section 6.7, Appendix A, FROZEN).",
+  "properties": {
+    "announced_session": {
+      "minimum": 0,
+      "title": "Announced Session",
+      "type": "integer"
+    },
+    "effective_session": {
+      "minimum": 0,
+      "title": "Effective Session",
+      "type": "integer"
+    },
+    "globals": {
+      "$ref": "#/$defs/RuleGlobals"
+    },
+    "pre_effective_purchase_block": {
+      "title": "Pre Effective Purchase Block",
+      "type": "boolean"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/RuleDef"
+      },
+      "minItems": 1,
+      "title": "Rules",
+      "type": "array"
+    },
+    "ruleset_id": {
+      "title": "Ruleset Id",
+      "type": "string"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "ruleset_id",
+    "version",
+    "announced_session",
+    "effective_session",
+    "pre_effective_purchase_block",
+    "globals",
+    "rules"
+  ],
+  "title": "RuleSetDef",
+  "type": "object"
+}

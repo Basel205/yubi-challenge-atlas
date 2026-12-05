@@ -1,0 +1,77 @@
+# ATLAS Workstream File Ownership (Specification Section 0.3)
+# GitHub CODEOWNERS uses last-match-wins precedence.
+# Workstream roles are mapped to candidate handle @Basel205 until multi-reviewer handles are added.
+
+# --- WS-F: Evaluation and delivery ---
+# Defined before WS-0 doc/schema overrides so WS-0 owns specs & ADRs.
+/src/atlas/evaluation/                  @Basel205
+/src/atlas/reporting/                   @Basel205
+/src/atlas/cli/                         @Basel205
+/benchmarks/                            @Basel205
+/scripts/                               @Basel205
+/Dockerfile                             @Basel205
+/Makefile                               @Basel205
+/README.md                              @Basel205
+/SUBMISSION.md                          @Basel205
+/docs/                                  @Basel205
+
+# --- WS-0: Contracts and scaffolding ---
+/src/atlas/contracts/                   @Basel205
+/src/atlas/domain/                      @Basel205
+/src/atlas/core/                        @Basel205
+/policies/                              @Basel205
+/configs/                               @Basel205
+/schemas/                               @Basel205
+/pyproject.toml                         @Basel205
+/uv.lock                                @Basel205
+/CODEOWNERS                             @Basel205
+/.gitignore                             @Basel205
+/.env.example                           @Basel205
+/.github/                               @Basel205
+/scripts/gen_schemas.py                 @Basel205
+/docs/ATLAS_IMPLEMENTATION_SPEC.md      @Basel205
+/docs/VIT X Yubi Assignment  (1).pdf    @Basel205
+/docs/SPEC_GAPS.md                      @Basel205
+/docs/domain_contracts.md               @Basel205
+/docs/compliance_spec.md                @Basel205
+/docs/simulation_spec.md                @Basel205
+/docs/verification_plan.md              @Basel205
+/docs/benchmarking.md                   @Basel205
+/docs/decisions/                        @Basel205
+
+# --- WS-A: Finance core ---
+/src/atlas/pricing/                     @Basel205
+/src/atlas/simulation/                  @Basel205
+/src/atlas/clients/                     @Basel205
+/src/atlas/data_quality/                @Basel205
+/datasets/                              @Basel205
+
+# --- WS-B1: Compliance engine ---
+/src/atlas/compliance/                  @Basel205
+/src/atlas/crypto/                      @Basel205
+
+# --- WS-B2: Independent reference ---
+# Overrides WS-B1 for compliance/reference.py per Section 0.3.
+/src/atlas/compliance/reference.py      @Basel205
+/tests/differential/                    @Basel205
+
+# --- WS-C: Execution and ledger ---
+/src/atlas/execution/                   @Basel205
+/src/atlas/liquidity/                   @Basel205
+/src/atlas/accounting/                  @Basel205
+/src/atlas/ledger/                      @Basel205
+
+# --- WS-D: Decision layer ---
+/src/atlas/agents/                      @Basel205
+/src/atlas/optimization/                @Basel205
+/src/atlas/messaging/                   @Basel205
+/src/atlas/escalation/                  @Basel205
+/src/atlas/orchestration/               @Basel205
+
+# --- WS-E: Verification ---
+/src/atlas/verifier/                    @Basel205
+/src/atlas/formal/                      @Basel205
+/src/atlas/adversarial/                 @Basel205
+/tests/independent_verification/        @Basel205
+/tests/formal/                          @Basel205
+/tests/mutation/                        @Basel205

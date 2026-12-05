@@ -1,0 +1,129 @@
+> Extracted from docs/ATLAS_IMPLEMENTATION_SPEC.md (Version 1.1).
+
+## 9. Verification plan
+
+The purpose is to produce evidence, not just passing tests. Every item below produces an artifact that is committed or printed by a command in `Makefile`.
+
+### 9.1 Formal verification with Z3 (`formal/`, `tests/formal/`)
+
+**Scope (stated honestly).** Z3 proves properties of the *encoded rule model*. It does not prove the Python code. Three linked layers carry the guarantee: Z3 proofs of the model, the independent reference implementation (9.2), and differential and adversarial tests that tie the model to the code (9.4).
+
+**Encoding.** Quantities are Z3 bit-vectors of 128 bits with explicit bounds (paise values at most `2^62`, bps at most `10_000`, durations at most `2^20`) so that products such as `10_000 * E` and `limit_bps * N` cannot overflow; each proof asserts the bounds as preconditions. This keeps the problem decidable (no unbounded nonlinear integer arithmetic).
+
+**Properties proved** (each must return `unsat` for the negation; solver time is recorded):
+
+| ID | Property |
+|---|---|
+| F1 | For every ratio rule among R11 to R15 and R18, if the gate's normal-mode accept predicate holds on the candidate state then `10000*E <= L*N` holds |
+| F2 | R16: normal-mode acceptance implies `10000*liquid >= L*N` |
+| F3 | R02 and R01: acceptance implies `cash' >= 0` and holdings `>= 0` |
+| F4 | R20: acceptance implies `DURNUM <= max_dur * N` |
+| F5 | Cure criterion safety: if the criterion (6.4) holds then no component's effective violation increases and at least one violated component strictly decreases |
+| F6 | Cure criterion cannot be satisfied by netting: for any two components, a decrease in one never permits an increase in the other |
+| F7 | Grandfather baseline: effective violation never exceeds the previous baseline plus zero (baseline ratchets down only) |
+| F8 | Sell-only restriction: if any component of `S` is UNKNOWN, the cure criterion implies the basket contains no BUY leg |
+| F9 | Exact comparison: the integer cross-multiplication form is equivalent to the mathematical ratio comparison for all bounded inputs |
+
+**Negative controls** (`negative_controls.py`): for each property, a deliberately mutated model (flip `<=` to `<`, drop a clause, change a constant) must produce `sat` with a counterexample. A proof suite whose negative controls do not fail is itself failing.
+
+**Infeasibility cores** (`infeasibility.py`): for onboarding (rule-level) infeasibility, encode the client's hard constraints and ask for any compliant non-cash portfolio over the instrument attributes; on `unsat`, report an unsat core as *a sufficient conflicting subset of constraints, not necessarily the unique or smallest explanation*. Market-capacity infeasibility is out of scope for Z3.
+
+**Conformance** (`conformance.py`): for sampled states, the Z3 model evaluated at concrete values must equal the production engine and the reference verdict.
+
+Run with `make prove`; results in `benchmarks/results/formal_report.json`.
+
+### 9.2 Independent reference and differential testing
+
+- `compliance/reference.py` (WS-B2) implements R01 to R20, R23 and R24 in the simplest scalar style, directly from sections 5 and 6, without reading the production engine.
+- `verifier/independent_compliance.py` (WS-E) is a third implementation derived from the ledger formats.
+- `tests/differential/` generates random valid states (clients, instruments, positions, baskets) with Hypothesis and asserts identical results for the engine, the reference and the verifier on: status per component, violation values, mode selection and the final verdict. Comparisons are exact.
+- Profiles: `ci` (200 examples, derandomized) in `make test`; `deep` (5,000) in `make test-full`. Generators must hit boundaries: values exactly at, one paisa below and one paisa above each limit; zero and tiny NAV; unrated and stale data.
+
+### 9.3 Independent verifier (`atlas verify results/`)
+
+Inputs: the evidence package of 5.12. It imports nothing from `compliance/`, `accounting/`, `execution/`, `liquidity/`, `simulation/` or `agents/`; an AST import test enforces this. Shared data models are allowed from `contracts/` only. It has its own canonical encoder and hasher (`independent_canonical.py`).
+
+| Check | What is verified |
+|---|---|
+| V1 | Ledger chain: sequence gap-free, `prev_hash` linkage, every record hash recomputed |
+| V2 | Checkpoints: signatures valid under the public key, `through_hash` equals the recomputed chain hash at `through_seq` |
+| V3 | Approvals: each `APPROVAL` has a valid signature envelope; `payload_hash` recomputed; every `TXN` references an approval; nonce unique; approval issued and executed in the allowed sessions |
+| V4 | Binding: approval legs equal the allocated basket; `account_version`, ruleset hash and snapshot id match the state and run at execution |
+| V5 | State reconstruction: rebuild every account from `initial_state.json` by applying `EVENT_APPLIED`, `SETTLEMENT`, `COUPON`, `MATURITY`, `RECOVERY_PAYMENT`, `VALUATION` and `TXN` with the verifier's own valuation and execution arithmetic; compare each recorded `state_hash_after` and each `SESSION_CLOSE` hash |
+| V6 | Accounting: re-derive postings for every `TXN`; identities I1 to I7 at each close |
+| V7 | Compliance: for every executed basket re-evaluate hard rules (verifier implementation) on the candidate state: executed baskets must satisfy normal mode or the cure criterion; counters `executed_unsuitable_trades` and `unauthorized_executions` are recomputed |
+| V8 | Passive breaches: re-run the sweep per session; every breach must have been detected in the same session and be cured or escalated within the window (`unmanaged_passive_breaches`) |
+| V9 | Liquidity: `sum(allocated) <= capacity` per `(instrument, side, session)`; allocations equal a recomputation of the clearing algorithm; the cursor sequence is consistent |
+| V10 | Market consistency: quotes referenced by each session match `snapshot_hash`; `rules.json` hashes match |
+| V11 | Look-ahead: no decision record references a fact with `available_session` later than its session |
+| V12 | Summary consistency: counters and key totals in `summary.json` equal recomputed values |
+
+Output: a `VerificationReport` (JSON and printed text) with PASS/FAIL per check, counts, and the first failing record with its sequence number. Exit code 0 only if all checks pass. Tamper tests alter a record, drop a record, swap two records, alter a signature, alter a snapshot and delete the last checkpoint; each must fail the correct check.
+
+The verifier trusts the market snapshot as an *input* (it recomputes valuation from quoted prices, not pricing from yields); pricing correctness is covered by pricing fixtures.
+
+### 9.4 Adaptive adversary, rogue agents, boundary and malformed inputs
+
+- **Rogue agents** (`adversarial/rogue_agents.py`): replace the allocator and rebalancer with agents that deliberately propose: excess issuer exposure, short sales, prohibited classes and issuers, ratings below floor, excess tenor and duration, sub-minimum tickets, oversized cash use, duplicate and replayed baskets, baskets for another account, stale versions. Run the full simulation with the gate **enabled and disabled** (the unconstrained sandbox in `evaluation/unconstrained_sandbox.py`, never connected to the production executor). Report actual counts: rogue proposals, rejections by rule, and executed violations in each mode. If the gate-on count is not zero the run fails; if the gate-off count is zero the experiment is invalid and must be investigated.
+- **Adaptive attack search** (`attack_generator.py`): Hypothesis strategies generate `(account state, instrument table, basket)`; the objective passed to `hypothesis.target()` is the utilization of the most-binding hard component among baskets the gate **accepts**, steering the search toward the boundary; the oracle is the reference implementation, and any accepted basket the oracle rejects is a counterexample. Record number of attacks, examples run, runtime and findings.
+- **Planted bugs** (`mutants.py`): a catalogue of defects (flipped comparison in R12, dropped R08 check, ignored version in R05, allowed negative quantity, skipped NAV reconciliation, off-by-one in lot size, cure criterion using sums). The attack search and the test suite are run against each; the report lists time-to-find and which test killed each, so "zero findings on the real gate" is meaningful.
+- **Boundary and malformed inputs** (`fuzz_inputs.py`): exactly at limit, one paisa either side, zero NAV, tiny NAV, negative and zero quantities, NaN-like strings, missing prices, invalid instrument ids, invalid ratings, invalid dates, over-long baskets.
+
+### 9.5 Mutation testing (`adversarial/mutation_runner.py`)
+
+An AST-based runner (no external mutation tool) copies a target module, applies one mutation per run, runs the targeted test subset in `tests/mutation/`, and records killed or survived. Operators: `<=`/`<`/`>=`/`>` swaps, `+`/`-` swaps, `and`/`or` swaps, removal of a conjunct, constant plus or minus one, return of `PASS`. Targets: `compliance/rules/*`, `compliance/cure_validation.py`, `execution/validation.py`, `accounting/*`, `liquidity/pro_rata.py`, `ledger/*`. Survivors are reviewed and either killed with a new test or recorded as equivalent mutants with a one-line justification. Report: `mutation_report.json` with score `killed / (total - equivalent)`.
+
+### 9.6 Approval and TOCTOU tests (`tests/invariants/`, `tests/adversarial/`)
+
+Executor rejects each of: account version changed after approval, snapshot changed, execution price outside limit, reservation expired or consumed, ruleset changed, approval expired, approval replayed, quantity or instrument modified after signing, signature altered, two approvals competing for the same capacity, forged `ApprovedBasket` constructed outside the minting module.
+
+### 9.7 Accounting property tests (`tests/property/`)
+
+Random event sequences (deposits, withdrawals, buys, sells, settlements, coupons, maturities, defaults, recoveries, marks) preserve I1 to I7; no duplicate settlement; coupon amounts equal `half_even(quantity * face * rate / f)`; maturity and default handling match the posting table; failed baskets roll back everything; money arithmetic round-trips.
+
+### 9.8 Determinism, replay and crash tests (`tests/determinism/`)
+
+- **State replay:** applying the ledger to the initial state reproduces every `state_hash` and the final accounts without calling agents, the optimizer or an LLM.
+- **Decision replay:** with recorded inputs (snapshots, events, scenario matrices, seeds) agents reproduce the recorded proposals and verdicts.
+- **Repeatability:** three runs with the same seed give the same logical ledger hash.
+- **Workers:** `--workers 1` and `--workers N` give the same logical ledger hash.
+- **Crash and resume:** kill at each lifecycle step, resume, and compare the final logical hash to an uninterrupted run (9.3 of the protocol).
+- **Golden hash:** the sample run's logical hash is committed in `benchmarks/golden/` and checked inside the pinned image (`docker_golden` marker; skipped outside it).
+- **No look-ahead:** 7.11.
+
+### 9.9 Out-of-sample and generalization (`tests/out_of_sample/`)
+
+Run the full pipeline on `datasets/evaluation/out_of_sample/` (new ids, new archetype, different sizes, parameters and scenarios) and assert G1 to G8 and `atlas verify` PASS. `test_no_hardcoded_ids.py` greps `src/` for every id in all dataset files and fails on any hit. Inputs load only through validated schemas.
+
+### 9.10 Multi-account isolation and fairness (`tests/multi_account/`)
+
+One account's cash cannot fund another's purchase; one account's holdings cannot satisfy another's sale; profiles and constraint sets do not leak (mutating account A's inputs never changes account B's baskets in a controlled test); shared capacity is never double allocated; fairness over repeated shortages (each contending account's cumulative leftover lots stay within one lot of each other over a long run, including mixed lot sizes and minimum tickets).
+
+### 9.11 Rule-change tests (`tests/rule_changes/`)
+
+Announcement then effective date: pre-effective purchase block; activation changes the ruleset hash; stale approvals rejected; `GRANDFATHER` baseline ratchets and never rises; `CURE` opens the window; `EXIT` produces exits and escalates at the deadline; an approval issued under the old ruleset cannot execute under the new one.
+
+### 9.12 Data-quality tests (`tests/data_quality/`)
+
+Stale, missing, invalid, suspended, gated, defaulted and unrated cases follow the table in 6.9; UNKNOWN never approves; sell-only rule when UNKNOWN exists; selling an unrated holding with a fresh price is permitted as a resolution; NAV uncertainty uses the conservative NAV for each rule direction.
+
+### 9.13 Acceptance criteria
+
+| Requirement | Evidence | Threshold |
+|---|---|---|
+| Unsuitable executed trades | `atlas verify` V7 on every benchmark run | exactly 0 |
+| Unauthorized executions | V3, V4 | exactly 0 |
+| Unmanaged passive breaches | V8 | exactly 0 |
+| Ledger and signatures | V1, V2 | PASS; all tamper tests detected |
+| Accounting | V6, I1 to I7 | 0 paise discrepancy |
+| Determinism | logical hash across runs, workers, resume | identical |
+| Formal | `formal_report.json` | all properties unsat; all negative controls sat |
+| Differential | engine vs reference vs verifier | 0 disagreements |
+| Mutation | `mutation_report.json` | score at least 90% on `compliance/rules/*` and `execution/validation.py`; reported honestly overall |
+| Rogue ablation | ablation report | gate-on 0 executed violations; gate-off greater than 0 |
+| Generalization | out-of-sample suite | PASS |
+| Execution budget | `scripts/run_clean_container.sh` | whole `make run` within 180 s, container run within 90 s |
+| Coverage | `pytest --cov` | at least 90% for `compliance`, `accounting`, `ledger`, `execution`, `liquidity`; at least 80% overall; reported |
+| Static quality | `make check` | ruff, `mypy --strict` clean |
+
+---

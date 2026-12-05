@@ -1,0 +1,94 @@
+{
+  "$defs": {
+    "EventType": {
+      "description": "External and scheduled event types (Section 5.4).",
+      "enum": [
+        "CLIENT_DEPOSIT",
+        "CLIENT_WITHDRAWAL",
+        "PROFILE_UPDATED",
+        "RULESET_ANNOUNCED",
+        "RULESET_EFFECTIVE",
+        "RATING_CHANGED",
+        "INSTRUMENT_SUSPENDED",
+        "INSTRUMENT_RESUMED",
+        "INSTRUMENT_GATED",
+        "INSTRUMENT_UNGATED",
+        "DEFAULT_DECLARED",
+        "RECOVERY_PAID",
+        "SETTLEMENT_DELAYED",
+        "PRICE_MISSING",
+        "PRICE_INVALID"
+      ],
+      "title": "EventType",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Frozen external event envelope with typed payload validation (Section 5.4).",
+  "properties": {
+    "account_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Account Id"
+    },
+    "available_session": {
+      "title": "Available Session",
+      "type": "integer"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_session": {
+      "minimum": 0,
+      "title": "Event Session",
+      "type": "integer"
+    },
+    "instrument_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Instrument Id"
+    },
+    "payload": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          }
+        ]
+      },
+      "title": "Payload",
+      "type": "object"
+    },
+    "type": {
+      "$ref": "#/$defs/EventType"
+    }
+  },
+  "required": [
+    "event_id",
+    "type",
+    "event_session",
+    "available_session",
+    "account_id",
+    "instrument_id",
+    "payload"
+  ],
+  "title": "Event",
+  "type": "object"
+}

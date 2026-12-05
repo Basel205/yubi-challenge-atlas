@@ -1,0 +1,113 @@
+{
+  "$defs": {
+    "BreachOrigin": {
+      "description": "Precedence-ordered cause when a breach first appears.",
+      "enum": [
+        "TRADE_INDUCED",
+        "MARKET_INDUCED",
+        "PROFILE_INDUCED",
+        "FLOW_INDUCED",
+        "RULE_INDUCED",
+        "OPERATIONAL"
+      ],
+      "title": "BreachOrigin",
+      "type": "string"
+    },
+    "ComplianceState": {
+      "description": "Account-level compliance lifecycle state.",
+      "enum": [
+        "COMPLIANT",
+        "AT_RISK",
+        "BREACH_DETECTED",
+        "CURING",
+        "INFEASIBLE",
+        "ESCALATED"
+      ],
+      "title": "ComplianceState",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Compliance lifecycle / rejection row in compliance_events.jsonl (Section 11.1).",
+  "properties": {
+    "account_id": {
+      "title": "Account Id",
+      "type": "string"
+    },
+    "basket_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Basket Id"
+    },
+    "details": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Details",
+      "type": "array"
+    },
+    "event_kind": {
+      "enum": [
+        "STATE_TRANSITION",
+        "VERDICT_REJECT",
+        "PREFILTER_DROP"
+      ],
+      "title": "Event Kind",
+      "type": "string"
+    },
+    "from_state": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ComplianceState"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "origin": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BreachOrigin"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "session": {
+      "minimum": 0,
+      "title": "Session",
+      "type": "integer"
+    },
+    "to_state": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ComplianceState"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "session",
+    "account_id",
+    "event_kind"
+  ],
+  "title": "ComplianceEventRow",
+  "type": "object"
+}

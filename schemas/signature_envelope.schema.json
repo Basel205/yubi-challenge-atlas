@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Ed25519 signature envelope stored separately from the logical ledger (Section 5.9, D6).",
+  "properties": {
+    "approval_id": {
+      "title": "Approval Id",
+      "type": "string"
+    },
+    "key_id": {
+      "title": "Key Id",
+      "type": "string"
+    },
+    "payload_hash": {
+      "title": "Payload Hash",
+      "type": "string"
+    },
+    "signature_b64": {
+      "title": "Signature B64",
+      "type": "string"
+    }
+  },
+  "required": [
+    "approval_id",
+    "payload_hash",
+    "signature_b64",
+    "key_id"
+  ],
+  "title": "SignatureEnvelope",
+  "type": "object"
+}

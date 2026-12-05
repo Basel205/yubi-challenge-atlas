@@ -1,0 +1,14 @@
+fee_bps: {GSEC: 3, TBILL: 2, CORP_BOND: 15, NCD: 20, FD: 0, DEBT_FUND: 10, LIQUID_FUND: 0, EQUITY: 12, GOLD: 12}
+settlement_lag_sessions: {GSEC: 1, TBILL: 1, CORP_BOND: 2, NCD: 2, FD: 1, DEBT_FUND: 2, LIQUID_FUND: 1, EQUITY: 1, GOLD: 1}
+half_spread_bps_base: {1: 1, 2: 4, 3: 20, 4: 60}
+half_spread_regime_multiplier: {CALM: 1.0, RATE_SHOCK: 2.0, CREDIT_CRUNCH: 5.0}
+depth_crore:
+  1: {CALM: 100.0, RATE_SHOCK: 80.0, CREDIT_CRUNCH: 60.0}
+  2: {CALM: 20.0,  RATE_SHOCK: 12.0, CREDIT_CRUNCH: 6.0}
+  3: {CALM: 3.0,   RATE_SHOCK: 1.8,  CREDIT_CRUNCH: 0.45}
+  4: {CALM: 0.5,   RATE_SHOCK: 0.25, CREDIT_CRUNCH: 0.05}
+liquid_haircut_bps: {1: 0, 2: 200}
+stale_after_sessions: {GSEC: 1, TBILL: 1, CORP_BOND: 5, NCD: 5, DEBT_FUND: 1, LIQUID_FUND: 1, EQUITY: 1, GOLD: 1}
+max_valuation_age_sessions: 20
+stale_markdown_bps_per_session: 10
+stale_markdown_cap_bps: 300

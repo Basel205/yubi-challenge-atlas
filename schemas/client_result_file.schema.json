@@ -1,0 +1,89 @@
+{
+  "$defs": {
+    "ComplianceState": {
+      "description": "Account-level compliance lifecycle state.",
+      "enum": [
+        "COMPLIANT",
+        "AT_RISK",
+        "BREACH_DETECTED",
+        "CURING",
+        "INFEASIBLE",
+        "ESCALATED"
+      ],
+      "title": "ComplianceState",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Per-client entry in client_results.json (Section 11.1).",
+  "properties": {
+    "archetype": {
+      "title": "Archetype",
+      "type": "string"
+    },
+    "breach_sessions": {
+      "minimum": 0,
+      "title": "Breach Sessions",
+      "type": "integer"
+    },
+    "cases": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Cases",
+      "type": "array"
+    },
+    "client_id": {
+      "title": "Client Id",
+      "type": "string"
+    },
+    "final_nav_paise": {
+      "title": "Final Nav Paise",
+      "type": "integer"
+    },
+    "initial_nav_paise": {
+      "title": "Initial Nav Paise",
+      "type": "integer"
+    },
+    "metrics": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Metrics",
+      "type": "object"
+    },
+    "states_visited": {
+      "items": {
+        "$ref": "#/$defs/ComplianceState"
+      },
+      "title": "States Visited",
+      "type": "array"
+    }
+  },
+  "required": [
+    "client_id",
+    "archetype",
+    "initial_nav_paise",
+    "final_nav_paise",
+    "metrics",
+    "states_visited",
+    "breach_sessions",
+    "cases"
+  ],
+  "title": "ClientResultFile",
+  "type": "object"
+}

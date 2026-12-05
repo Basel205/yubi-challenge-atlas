@@ -1,0 +1,687 @@
+{
+  "$defs": {
+    "Event": {
+      "additionalProperties": false,
+      "description": "Frozen external event envelope with typed payload validation (Section 5.4).",
+      "properties": {
+        "account_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Account Id"
+        },
+        "available_session": {
+          "title": "Available Session",
+          "type": "integer"
+        },
+        "event_id": {
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_session": {
+          "minimum": 0,
+          "title": "Event Session",
+          "type": "integer"
+        },
+        "instrument_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Instrument Id"
+        },
+        "payload": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "title": "Payload",
+          "type": "object"
+        },
+        "type": {
+          "$ref": "#/$defs/EventType"
+        }
+      },
+      "required": [
+        "event_id",
+        "type",
+        "event_session",
+        "available_session",
+        "account_id",
+        "instrument_id",
+        "payload"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "EventType": {
+      "description": "External and scheduled event types (Section 5.4).",
+      "enum": [
+        "CLIENT_DEPOSIT",
+        "CLIENT_WITHDRAWAL",
+        "PROFILE_UPDATED",
+        "RULESET_ANNOUNCED",
+        "RULESET_EFFECTIVE",
+        "RATING_CHANGED",
+        "INSTRUMENT_SUSPENDED",
+        "INSTRUMENT_RESUMED",
+        "INSTRUMENT_GATED",
+        "INSTRUMENT_UNGATED",
+        "DEFAULT_DECLARED",
+        "RECOVERY_PAID",
+        "SETTLEMENT_DELAYED",
+        "PRICE_MISSING",
+        "PRICE_INVALID"
+      ],
+      "title": "EventType",
+      "type": "string"
+    },
+    "InstrumentQuote": {
+      "additionalProperties": false,
+      "description": "Public per-instrument market observation for a session (Section 5.6).",
+      "properties": {
+        "accrued_per_100": {
+          "anyOf": [
+            {
+              "pattern": "^\\d+\\.\\d{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Accrued Per 100"
+        },
+        "capacity_buy_units": {
+          "minimum": 0,
+          "title": "Capacity Buy Units",
+          "type": "integer"
+        },
+        "capacity_sell_units": {
+          "minimum": 0,
+          "title": "Capacity Sell Units",
+          "type": "integer"
+        },
+        "clean_price": {
+          "anyOf": [
+            {
+              "pattern": "^\\d+\\.\\d{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Clean Price"
+        },
+        "dirty_price": {
+          "anyOf": [
+            {
+              "pattern": "^\\d+\\.\\d{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dirty Price"
+        },
+        "half_spread_bps": {
+          "minimum": 0,
+          "title": "Half Spread Bps",
+          "type": "integer"
+        },
+        "instrument_id": {
+          "title": "Instrument Id",
+          "type": "string"
+        },
+        "mod_duration_milli": {
+          "minimum": 0,
+          "title": "Mod Duration Milli",
+          "type": "integer"
+        },
+        "price_as_of_session": {
+          "minimum": 0,
+          "title": "Price As Of Session",
+          "type": "integer"
+        },
+        "price_state": {
+          "$ref": "#/$defs/PriceState"
+        },
+        "rating_available_session": {
+          "title": "Rating Available Session",
+          "type": "integer"
+        },
+        "rating_ord": {
+          "anyOf": [
+            {
+              "maximum": 14,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rating Ord"
+        },
+        "status": {
+          "$ref": "#/$defs/InstrumentStatus"
+        },
+        "yield": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+\\.\\d{8}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Yield"
+        }
+      },
+      "required": [
+        "instrument_id",
+        "status",
+        "price_state",
+        "price_as_of_session",
+        "dirty_price",
+        "clean_price",
+        "accrued_per_100",
+        "yield",
+        "mod_duration_milli",
+        "rating_ord",
+        "rating_available_session",
+        "half_spread_bps",
+        "capacity_buy_units",
+        "capacity_sell_units"
+      ],
+      "title": "InstrumentQuote",
+      "type": "object"
+    },
+    "InstrumentStatus": {
+      "description": "Instrument tradability status (GATED = sells suspended / fund redemption gate).",
+      "enum": [
+        "ACTIVE",
+        "SUSPENDED",
+        "GATED",
+        "DEFAULTED",
+        "MATURED"
+      ],
+      "title": "InstrumentStatus",
+      "type": "string"
+    },
+    "MarketSnapshot": {
+      "additionalProperties": false,
+      "description": "Public market snapshot for one session, sorted by instrument_id (Section 5.6).",
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "quotes": {
+          "items": {
+            "$ref": "#/$defs/InstrumentQuote"
+          },
+          "title": "Quotes",
+          "type": "array"
+        },
+        "session": {
+          "minimum": 0,
+          "title": "Session",
+          "type": "integer"
+        },
+        "snapshot_hash": {
+          "title": "Snapshot Hash",
+          "type": "string"
+        },
+        "snapshot_id": {
+          "title": "Snapshot Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "session",
+        "date",
+        "quotes",
+        "snapshot_hash"
+      ],
+      "title": "MarketSnapshot",
+      "type": "object"
+    },
+    "OnChange": {
+      "description": "Policy applied when a rule tightens during a ruleset change.",
+      "enum": [
+        "GRANDFATHER",
+        "CURE",
+        "EXIT"
+      ],
+      "title": "OnChange",
+      "type": "string"
+    },
+    "PriceState": {
+      "description": "Market quote freshness/validity state.",
+      "enum": [
+        "FRESH",
+        "STALE",
+        "MISSING",
+        "INVALID"
+      ],
+      "title": "PriceState",
+      "type": "string"
+    },
+    "RuleDef": {
+      "additionalProperties": false,
+      "description": "Definition of a single compliance rule in a ruleset (Appendix A).",
+      "properties": {
+        "class": {
+          "enum": [
+            "hard",
+            "soft"
+          ],
+          "title": "Class",
+          "type": "string"
+        },
+        "client_param": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Client Param"
+        },
+        "cure_window_sessions": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cure Window Sessions"
+        },
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "exit_deadline_sessions": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Exit Deadline Sessions"
+        },
+        "global_param": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Param"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "on_change": {
+          "$ref": "#/$defs/OnChange"
+        },
+        "phase": {
+          "items": {
+            "enum": [
+              "trade",
+              "state",
+              "execution",
+              "clearing",
+              "lifecycle"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Phase",
+          "type": "array"
+        },
+        "prefilter": {
+          "title": "Prefilter",
+          "type": "boolean"
+        },
+        "unit": {
+          "enum": [
+            "paise",
+            "paise_bps",
+            "paise_milli_years",
+            "count",
+            "bps",
+            "sessions"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "name",
+        "phase",
+        "class",
+        "prefilter",
+        "enabled",
+        "client_param",
+        "global_param",
+        "unit",
+        "on_change",
+        "cure_window_sessions",
+        "exit_deadline_sessions"
+      ],
+      "title": "RuleDef",
+      "type": "object"
+    },
+    "RuleGlobals": {
+      "additionalProperties": false,
+      "description": "Global ruleset parameters from policies/ruleset_vN.yaml (Appendix A).",
+      "properties": {
+        "at_risk_bps": {
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "At Risk Bps",
+          "type": "integer"
+        },
+        "global_max_cvar_bps": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Global Max Cvar Bps"
+        },
+        "global_max_duration_milli": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Max Duration Milli"
+        },
+        "global_max_growth_bps": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Max Growth Bps"
+        },
+        "global_max_illiquid_bps": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Max Illiquid Bps"
+        },
+        "global_max_instrument_bps": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Max Instrument Bps"
+        },
+        "global_max_issuer_bps": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Max Issuer Bps"
+        },
+        "global_max_lowrated_bps": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Max Lowrated Bps"
+        },
+        "global_max_sector_bps": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Max Sector Bps"
+        },
+        "global_max_tenor_months": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Max Tenor Months"
+        },
+        "global_min_liquid_bps": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Min Liquid Bps"
+        },
+        "global_min_rating_ord": {
+          "anyOf": [
+            {
+              "maximum": 14,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Global Min Rating Ord"
+        },
+        "infeasible_after_sessions": {
+          "minimum": 1,
+          "title": "Infeasible After Sessions",
+          "type": "integer"
+        },
+        "lowrated_threshold_ord": {
+          "maximum": 14,
+          "minimum": 0,
+          "title": "Lowrated Threshold Ord",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "global_min_rating_ord",
+        "global_max_tenor_months",
+        "global_max_issuer_bps",
+        "global_max_sector_bps",
+        "global_max_instrument_bps",
+        "global_max_growth_bps",
+        "global_max_lowrated_bps",
+        "global_max_illiquid_bps",
+        "global_min_liquid_bps",
+        "global_max_duration_milli",
+        "lowrated_threshold_ord",
+        "at_risk_bps",
+        "infeasible_after_sessions"
+      ],
+      "title": "RuleGlobals",
+      "type": "object"
+    },
+    "RuleSetDef": {
+      "additionalProperties": false,
+      "description": "Complete versioned ruleset contract (Section 6.7, Appendix A, FROZEN).",
+      "properties": {
+        "announced_session": {
+          "minimum": 0,
+          "title": "Announced Session",
+          "type": "integer"
+        },
+        "effective_session": {
+          "minimum": 0,
+          "title": "Effective Session",
+          "type": "integer"
+        },
+        "globals": {
+          "$ref": "#/$defs/RuleGlobals"
+        },
+        "pre_effective_purchase_block": {
+          "title": "Pre Effective Purchase Block",
+          "type": "boolean"
+        },
+        "rules": {
+          "items": {
+            "$ref": "#/$defs/RuleDef"
+          },
+          "minItems": 1,
+          "title": "Rules",
+          "type": "array"
+        },
+        "ruleset_id": {
+          "title": "Ruleset Id",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ruleset_id",
+        "version",
+        "announced_session",
+        "effective_session",
+        "pre_effective_purchase_block",
+        "globals",
+        "rules"
+      ],
+      "title": "RuleSetDef",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Look-ahead-isolated view exposed to agents for a single session (5.6, 7.11).",
+  "properties": {
+    "events": {
+      "items": {
+        "$ref": "#/$defs/Event"
+      },
+      "title": "Events",
+      "type": "array"
+    },
+    "pending_rulesets": {
+      "items": {
+        "$ref": "#/$defs/RuleSetDef"
+      },
+      "title": "Pending Rulesets",
+      "type": "array"
+    },
+    "session": {
+      "minimum": 0,
+      "title": "Session",
+      "type": "integer"
+    },
+    "snapshot": {
+      "$ref": "#/$defs/MarketSnapshot"
+    }
+  },
+  "required": [
+    "session",
+    "snapshot",
+    "events",
+    "pending_rulesets"
+  ],
+  "title": "AgentView",
+  "type": "object"
+}

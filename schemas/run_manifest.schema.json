@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Manifest describing a complete ATLAS run and provenance (Section 11.1).",
+  "properties": {
+    "atlas_version": {
+      "title": "Atlas Version",
+      "type": "string"
+    },
+    "client_set_hash": {
+      "title": "Client Set Hash",
+      "type": "string"
+    },
+    "config_hash": {
+      "title": "Config Hash",
+      "type": "string"
+    },
+    "end_wall_clock": {
+      "title": "End Wall Clock",
+      "type": "string"
+    },
+    "evidence_hash": {
+      "title": "Evidence Hash",
+      "type": "string"
+    },
+    "fsync_policy": {
+      "enum": [
+        "every_record",
+        "per_batch",
+        "none"
+      ],
+      "title": "Fsync Policy",
+      "type": "string"
+    },
+    "git_commit": {
+      "title": "Git Commit",
+      "type": "string"
+    },
+    "instrument_book_hash": {
+      "title": "Instrument Book Hash",
+      "type": "string"
+    },
+    "key_id": {
+      "title": "Key Id",
+      "type": "string"
+    },
+    "logical_ledger_hash": {
+      "title": "Logical Ledger Hash",
+      "type": "string"
+    },
+    "master_seed": {
+      "title": "Master Seed",
+      "type": "integer"
+    },
+    "num_accounts": {
+      "minimum": 1,
+      "title": "Num Accounts",
+      "type": "integer"
+    },
+    "num_sessions": {
+      "minimum": 1,
+      "title": "Num Sessions",
+      "type": "integer"
+    },
+    "platform": {
+      "title": "Platform",
+      "type": "string"
+    },
+    "python_version": {
+      "title": "Python Version",
+      "type": "string"
+    },
+    "ruleset_hashes": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Ruleset Hashes",
+      "type": "object"
+    },
+    "start_wall_clock": {
+      "title": "Start Wall Clock",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "OK",
+        "FAILED_INVARIANT",
+        "ERROR"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "uv_lock_hash": {
+      "title": "Uv Lock Hash",
+      "type": "string"
+    },
+    "workers": {
+      "minimum": 1,
+      "title": "Workers",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "atlas_version",
+    "git_commit",
+    "uv_lock_hash",
+    "config_hash",
+    "ruleset_hashes",
+    "instrument_book_hash",
+    "client_set_hash",
+    "master_seed",
+    "workers",
+    "fsync_policy",
+    "num_sessions",
+    "num_accounts",
+    "start_wall_clock",
+    "end_wall_clock",
+    "python_version",
+    "platform",
+    "key_id",
+    "logical_ledger_hash",
+    "evidence_hash",
+    "status"
+  ],
+  "title": "RunManifest",
+  "type": "object"
+}

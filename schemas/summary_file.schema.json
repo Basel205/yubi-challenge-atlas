@@ -1,0 +1,154 @@
+{
+  "$defs": {
+    "SummaryAudit": {
+      "additionalProperties": false,
+      "description": "Audit outcomes in summary.json (Section 11.1).",
+      "properties": {
+        "ledger_verification": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ],
+          "title": "Ledger Verification",
+          "type": "string"
+        },
+        "nav_reconciliation": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ],
+          "title": "Nav Reconciliation",
+          "type": "string"
+        },
+        "replay": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ],
+          "title": "Replay",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ledger_verification",
+        "replay",
+        "nav_reconciliation"
+      ],
+      "title": "SummaryAudit",
+      "type": "object"
+    },
+    "SummaryCounters": {
+      "additionalProperties": false,
+      "description": "Compliance counters reported in summary.json (Sections 2.3 and 11.1).",
+      "properties": {
+        "escalated_accounts": {
+          "minimum": 0,
+          "title": "Escalated Accounts",
+          "type": "integer"
+        },
+        "executed_unsuitable_trades": {
+          "minimum": 0,
+          "title": "Executed Unsuitable Trades",
+          "type": "integer"
+        },
+        "infeasible_accounts": {
+          "minimum": 0,
+          "title": "Infeasible Accounts",
+          "type": "integer"
+        },
+        "passive_breach_sessions": {
+          "minimum": 0,
+          "title": "Passive Breach Sessions",
+          "type": "integer"
+        },
+        "rejected_proposals": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Rejected Proposals",
+          "type": "object"
+        },
+        "unauthorized_executions": {
+          "minimum": 0,
+          "title": "Unauthorized Executions",
+          "type": "integer"
+        },
+        "unmanaged_passive_breaches": {
+          "minimum": 0,
+          "title": "Unmanaged Passive Breaches",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "executed_unsuitable_trades",
+        "unauthorized_executions",
+        "unmanaged_passive_breaches",
+        "passive_breach_sessions",
+        "escalated_accounts",
+        "infeasible_accounts",
+        "rejected_proposals"
+      ],
+      "title": "SummaryCounters",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Top-level summary.json evidence contract (Section 11.1).",
+  "properties": {
+    "audit": {
+      "$ref": "#/$defs/SummaryAudit"
+    },
+    "counters": {
+      "$ref": "#/$defs/SummaryCounters"
+    },
+    "portfolio": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Portfolio",
+      "type": "object"
+    },
+    "system": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "System",
+      "type": "object"
+    }
+  },
+  "required": [
+    "counters",
+    "portfolio",
+    "system",
+    "audit"
+  ],
+  "title": "SummaryFile",
+  "type": "object"
+}
