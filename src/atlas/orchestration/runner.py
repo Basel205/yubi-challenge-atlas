@@ -155,6 +155,22 @@ def _reconstruct_runtime_from_retained(
     return None
 
 
+def _replace_with_retry(src: Path, dst: Path, *, attempts: int = 20) -> None:
+    """``src.replace(dst)``, retried on ``PermissionError``.
+
+    On Windows a rename onto a file that another process (an indexer or antivirus scanner) has
+    open fails with WinError 5. The retry is bounded; the last failure is raised (fail closed).
+    """
+    for attempt in range(attempts):
+        try:
+            src.replace(dst)
+            return
+        except PermissionError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(0.05 * (attempt + 1))
+
+
 def run_simulation(
     cfg: RunConfig,
     *,
@@ -387,7 +403,7 @@ def run_simulation(
                 ),
                 encoding="utf-8",
             )
-            tmp_t.replace(existing_target_state_path)
+            _replace_with_retry(tmp_t, existing_target_state_path)
     finally:
         decision_pool.close()
 
