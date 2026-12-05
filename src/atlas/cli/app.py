@@ -1,5 +1,6 @@
 """Typer CLI for running, verifying, and reporting ATLAS evidence packages."""
 
+import json
 from pathlib import Path
 
 import typer
@@ -11,7 +12,7 @@ from atlas.orchestration.runner import run_simulation
 from atlas.reporting import write_report
 from atlas.verifier import verify_package
 
-app = typer.Typer(help="ATLAS — autonomous portfolio management and compliance simulation")
+app = typer.Typer(help="ATLAS â€” autonomous portfolio management and compliance simulation")
 
 
 @app.command()
@@ -64,7 +65,7 @@ def verify(results_dir: Path = typer.Argument(..., exists=True)) -> None:
     """Independently verify the structural integrity of an evidence package."""
     report = verify_package(results_dir)
     for check in report.checks:
-        typer.echo(f"{check.name}: {check.status} — {check.detail}")
+        typer.echo(f"{check.name}: {check.status} â€” {check.detail}")
     if report.status != "PASS":
         raise typer.Exit(1)
 
@@ -150,6 +151,27 @@ def ablation(
         or totals["gate_on_executed_with_new_breach"]
     ):
         typer.echo("ablation: the gate-on run executed a violation", err=True)
+        raise typer.Exit(1)
+
+
+@app.command()
+def prove(out: Path = typer.Option(Path("benchmarks/results"))) -> None:
+    """Z3 proofs F1 and F9 with negative controls (9.1); writes formal_report.json."""
+    from atlas.formal.proofs import run_all as run_proofs
+
+    report = run_proofs()
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / "formal_report.json"
+    path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    checks = report["checks"]
+    assert isinstance(checks, list)
+    for row in checks:
+        typer.echo(
+            f"{row['id']}: {row['result']} (expected {row['expected']}) "
+            f"{'PASS' if row['passed'] else 'FAIL'} {row['solver_seconds']} s"
+        )
+    typer.echo(str(path))
+    if not report["all_passed"]:
         raise typer.Exit(1)
 
 

@@ -131,3 +131,12 @@
 
 ### GAP-020 — Deferred Specification Sections 7–18 and Packaging/Configs
 - Sections 7–18 have not yet been supplied; therefore all schemas and implementations for `configs/*.yaml`, `datasets/*`, `pricing/`, `simulation/`, `clients/`, `data_quality/`, `compliance/`, `crypto/`, `liquidity/`, `execution/`, `accounting/`, `ledger/`, `messaging/`, `agents/`, `optimization/`, `escalation/`, `orchestration/`, `verifier/`, `formal/`, `adversarial/`, `evaluation/`, `reporting/`, `cli/`, `Dockerfile`, `README.md`, `SUBMISSION.md`, and `ADR-0001..ADR-0008` are deferred.
+
+### GAP-021 — F1 as written ignores grandfather baselines (`Sections 6.7, 9.1`)
+- Spec 9.1 F1 says normal-mode acceptance implies `10000*E <= L*N`. Both the gate
+  (`registry.apply_grandfather_baselines`) and the reference (`_effective_violation`) accept a
+  component whose raw violation is covered by its grandfather baseline `b` (6.7), and an
+  account can be in normal mode (COMPLIANT) while holding baselines after a ruleset change.
+- Z3 (`atlas prove`, check `F1-literal`) finds a counterexample with `b > 0`. What holds, and is
+  proved, is `10000*E <= L*N + b` (`F1-general`), and the spec form when `b = 0` (`F1`).
+  The spec text is FROZEN and is not edited; this entry records the difference.

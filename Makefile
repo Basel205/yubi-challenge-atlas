@@ -1,4 +1,4 @@
-.PHONY: lint format-check typecheck schemas-check schemas test check run run-local verify report benchmark words clean
+.PHONY: lint format-check typecheck schemas-check schemas test check run run-local verify report benchmark prove words clean
 
 lint:
 	uv run ruff check .
@@ -33,6 +33,9 @@ report:
 
 benchmark:
 	uv run atlas benchmark --seeds 3 --strategies reject_all,static_policy,atlas_cvar --runs-dir results/benchmark_runs --out benchmarks/results
+
+prove:
+	uv run atlas prove --out benchmarks/results
 
 words:
 	uv run python scripts/check_submission_words.py SUBMISSION.md

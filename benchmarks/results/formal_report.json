@@ -1,0 +1,142 @@
+{
+  "all_passed": true,
+  "checks": [
+    {
+      "expected": "unsat",
+      "id": "F1",
+      "kind": "proof",
+      "passed": true,
+      "result": "unsat",
+      "solver_seconds": 0.352,
+      "statement": "R11-R15, R18 with no grandfather baseline (b = 0): normal-mode acceptance of the component implies 10000*E <= L*N"
+    },
+    {
+      "expected": "unsat",
+      "id": "F1-general",
+      "kind": "proof",
+      "passed": true,
+      "result": "unsat",
+      "solver_seconds": 5.143,
+      "statement": "R11-R15, R18 with grandfather baseline b >= 0: normal-mode acceptance implies 10000*E <= L*N + b"
+    },
+    {
+      "counterexample": {
+        "E": "2041089406143561732",
+        "L": "8119",
+        "N": "320064325865196288",
+        "applicable": "True",
+        "b": "42493927283961968197566",
+        "unknown": "False"
+      },
+      "expected": "sat",
+      "id": "F1-literal",
+      "kind": "finding",
+      "passed": true,
+      "result": "sat",
+      "solver_seconds": 0.085,
+      "statement": "Spec 9.1 F1 as written (acceptance implies 10000*E <= L*N) with b free: false when a grandfather baseline b > 0 covers the excess (spec 6.7)"
+    },
+    {
+      "expected": "unsat",
+      "id": "F9a",
+      "kind": "proof",
+      "passed": true,
+      "result": "unsat",
+      "solver_seconds": 0.044,
+      "statement": "Exact comparison, width: with E, N <= 2^62, L <= 10000, b <= 10000*2^62, the 128-bit products 10000*E, L*N and the sum L*N + b never overflow"
+    },
+    {
+      "expected": "unsat",
+      "id": "F9b",
+      "kind": "proof",
+      "passed": true,
+      "result": "unsat",
+      "solver_seconds": 0.003,
+      "statement": "Exact comparison, meaning: for bounded integers with N > 0, 10000*E <= L*N holds iff E/N <= L/10000 over the rationals (the N = 0 branch is separate in the code)"
+    },
+    {
+      "counterexample": {
+        "E": "247670956809314473",
+        "L": "2733",
+        "N": "906223771713554603",
+        "applicable": "True",
+        "b": "0",
+        "unknown": "False"
+      },
+      "expected": "sat",
+      "id": "NC-F1-slack",
+      "kind": "negative_control",
+      "passed": true,
+      "result": "sat",
+      "solver_seconds": 0.493,
+      "statement": "F1 with the gate accepting lhs <= rhs + 1 (off-by-one)"
+    },
+    {
+      "counterexample": {
+        "E": "4149013793836919048",
+        "L": "8191",
+        "N": "4611686018427387904",
+        "applicable": "True",
+        "b": "0",
+        "unknown": "False"
+      },
+      "expected": "sat",
+      "id": "NC-F1-bps",
+      "kind": "negative_control",
+      "passed": true,
+      "result": "sat",
+      "solver_seconds": 0.095,
+      "statement": "F1 with the constant 1000 instead of 10000 in the gate"
+    },
+    {
+      "counterexample": {
+        "E": "4605760041082928785",
+        "L": "1536",
+        "N": "4611686018427387904",
+        "applicable": "True",
+        "b": "0",
+        "unknown": "True"
+      },
+      "expected": "sat",
+      "id": "NC-F1-unknown",
+      "kind": "negative_control",
+      "passed": true,
+      "result": "sat",
+      "solver_seconds": 0.036,
+      "statement": "F1 with UNKNOWN data treated as PASS (fail-open gate)"
+    },
+    {
+      "counterexample": {
+        "E": "1586290823211867308",
+        "L": "15",
+        "N": "423338364972826624",
+        "applicable": "False",
+        "b": "0",
+        "unknown": "False"
+      },
+      "expected": "sat",
+      "id": "NC-F9a-width64",
+      "kind": "negative_control",
+      "passed": true,
+      "result": "sat",
+      "solver_seconds": 0.065,
+      "statement": "F9a with 64-bit instead of 128-bit arithmetic"
+    },
+    {
+      "counterexample": {
+        "E": "1",
+        "L": "10000",
+        "N": "1"
+      },
+      "expected": "sat",
+      "id": "NC-F9b-strict",
+      "kind": "negative_control",
+      "passed": true,
+      "result": "sat",
+      "solver_seconds": 0.002,
+      "statement": "F9b with the ratio comparison flipped from <= to <"
+    }
+  ],
+  "scope": "Z3 proves properties of the encoded rule model in atlas.formal.model, not the Python code. tests/formal ties the model to production and reference code by concrete conformance samples and checks that all six ratio rules use the shared predicate. F2 to F8 and infeasibility cores are not implemented.",
+  "z3_version": "4.16.0"
+}
