@@ -753,6 +753,38 @@ def test_r04_gated_symmetric_and_price_states() -> None:
                 assert "R03|" not in prod.failed
 
 
+def test_unpriced_sell_leaves_the_candidate_unchanged() -> None:
+    """A SELL of a holding with no usable price cannot execute, so the after-state keeps it.
+
+    Regression: the reference once removed the holding from the candidate, so its after-state
+    rules disagreed with the gate's (found by the basket property test run on its own).
+    """
+    rs1, _, costs = _load_configs()
+    book = _make_book()
+    prof = _make_profile(max_issuer_bps=1000, max_instrument_bps=1000)
+    acct = _make_account(prof, cash_paise=0, positions={"INS_BOND_A": 2})
+    snap = _make_snapshot(
+        book,
+        session=10,
+        overrides={"INS_BOND_A": {"price_state": PriceState.MISSING, "dirty_price": None}},
+    )
+    basket = _make_basket(
+        acct,
+        snap,
+        (
+            TradeLeg(
+                instrument_id="INS_BOND_A",
+                side=Side.SELL,
+                quantity=1,
+                limit_price=Decimal("1.000000"),
+            ),
+        ),
+    )
+    prod, _ = _run_both_basket(book, acct, basket, snap, rs1, costs)
+    assert prod.decision == "REJECT"
+    assert "R04|INS_BOND_A" in prod.failed
+
+
 def test_sovereign_exemptions_and_r11_to_r20_boundaries() -> None:
     rs1, _, costs = _load_configs()
     book = _make_book()

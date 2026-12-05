@@ -1150,17 +1150,8 @@ def _apply_candidate_basket(
         inst = book.get(leg.instrument_id)
         quote = quotes_by_id.get(leg.instrument_id)
         if inst is None or quote is None or quote.dirty_price is None or quote.dirty_price <= 0:
-            if leg.side == Side.SELL:
-                pos = candidate.positions.get(leg.instrument_id)
-                if pos is not None:
-                    if leg.quantity >= pos.quantity:
-                        candidate.positions.pop(leg.instrument_id)
-                    else:
-                        sold_carry = half_even_div(
-                            pos.carrying_value_paise * leg.quantity, pos.quantity
-                        )
-                        pos.quantity -= leg.quantity
-                        pos.carrying_value_paise -= sold_carry
+            # A leg with no usable price cannot execute (R04 fails it), so it leaves the candidate
+            # unchanged: the state rules then judge the account as it would actually stand.
             continue
 
         exec_price = _compute_exec_price(quote.dirty_price, quote.half_spread_bps, leg.side)
