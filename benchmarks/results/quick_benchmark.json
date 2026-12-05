@@ -1,0 +1,414 @@
+{
+  "header": {
+    "accounts": 50,
+    "command": "atlas benchmark --config configs/sample.yaml --seeds 3 --seed-base 1000 --strategies reject_all,static_policy,atlas_cvar",
+    "config": "configs/sample.yaml",
+    "seeds": [
+      1000,
+      1001,
+      1002
+    ],
+    "sessions": 500,
+    "strategies": [
+      "reject_all",
+      "static_policy",
+      "atlas_cvar"
+    ]
+  },
+  "paired_deltas_atlas_cvar_minus": {
+    "reject_all": {
+      "aggregate.annualised_return_pct": {
+        "max": 2.994,
+        "mean": 2.801,
+        "min": 2.436,
+        "per_seed": {
+          "1000": 2.436,
+          "1001": 2.9729,
+          "1002": 2.994
+        }
+      },
+      "aggregate.cvar95_21s_bps": {
+        "max": 1.46,
+        "mean": -2.9,
+        "min": -5.78,
+        "per_seed": {
+          "1000": 1.46,
+          "1001": -4.38,
+          "1002": -5.78
+        }
+      },
+      "aggregate.max_drawdown_pct": {
+        "max": 0.0377,
+        "mean": -0.0103,
+        "min": -0.0395,
+        "per_seed": {
+          "1000": 0.0377,
+          "1001": -0.0395,
+          "1002": -0.0291
+        }
+      },
+      "cost_drag_bps_per_year": {
+        "max": 8.52,
+        "mean": 8.3567,
+        "min": 8.12,
+        "per_seed": {
+          "1000": 8.43,
+          "1001": 8.12,
+          "1002": 8.52
+        }
+      },
+      "passive_breach_sessions": {
+        "max": -3464.0,
+        "mean": -3742.6667,
+        "min": -4149.0,
+        "per_seed": {
+          "1000": -4149.0,
+          "1001": -3464.0,
+          "1002": -3615.0
+        }
+      }
+    },
+    "static_policy": {
+      "aggregate.annualised_return_pct": {
+        "max": 1.5637,
+        "mean": 0.4113,
+        "min": -0.9651,
+        "per_seed": {
+          "1000": 1.5637,
+          "1001": 0.6353,
+          "1002": -0.9651
+        }
+      },
+      "aggregate.cvar95_21s_bps": {
+        "max": -465.61,
+        "mean": -501.5567,
+        "min": -535.44,
+        "per_seed": {
+          "1000": -535.44,
+          "1001": -465.61,
+          "1002": -503.62
+        }
+      },
+      "aggregate.max_drawdown_pct": {
+        "max": -6.7442,
+        "mean": -7.6535,
+        "min": -8.6448,
+        "per_seed": {
+          "1000": -8.6448,
+          "1001": -6.7442,
+          "1002": -7.5715
+        }
+      },
+      "cost_drag_bps_per_year": {
+        "max": -1.29,
+        "mean": -3.2,
+        "min": -5.54,
+        "per_seed": {
+          "1000": -5.54,
+          "1001": -1.29,
+          "1002": -2.77
+        }
+      },
+      "passive_breach_sessions": {
+        "max": 263.0,
+        "mean": 143.0,
+        "min": 24.0,
+        "per_seed": {
+          "1000": 263.0,
+          "1001": 142.0,
+          "1002": 24.0
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "logical_ledger_hash": "76092c88156fda713e310987e3aac9c596e2c18910559da5c06751c23f1b193a",
+      "metrics": {
+        "accounts": 50,
+        "aggregate": {
+          "annualised_return_pct": 0.0331,
+          "cvar95_21s_bps": 9.75,
+          "max_drawdown_pct": 0.1529,
+          "volatility_pct": 0.0472
+        },
+        "bottom_decile_client_return_pct": 0.0,
+        "cost_drag_bps_per_year": 0.0,
+        "escalated_accounts": 13,
+        "executed_transactions": 0,
+        "executed_unsuitable_trades": 0,
+        "infeasible_accounts": 0,
+        "median_client_return_pct": 0.0,
+        "passive_breach_sessions": 4782,
+        "rejected_proposals": 0,
+        "sessions": 500,
+        "total_cost_paise": 0,
+        "turnover_per_year": 0.0,
+        "unauthorized_executions": 0,
+        "unmanaged_passive_breaches": 0,
+        "verify_status": "PASS",
+        "withdrawal_shortfall_count": 1,
+        "withdrawal_shortfall_paise": 10625000,
+        "worst_client_drawdown_pct": 30.1037
+      },
+      "seed": 1000,
+      "strategy": "reject_all"
+    },
+    {
+      "logical_ledger_hash": "a5ad7cbfb1ed0655fcf9ec69492c54e9c114850b63dffec7288b11049907b793",
+      "metrics": {
+        "accounts": 50,
+        "aggregate": {
+          "annualised_return_pct": 0.9054,
+          "cvar95_21s_bps": 546.65,
+          "max_drawdown_pct": 8.8354,
+          "volatility_pct": 3.2387
+        },
+        "bottom_decile_client_return_pct": -0.7914,
+        "cost_drag_bps_per_year": 13.97,
+        "escalated_accounts": 0,
+        "executed_transactions": 802,
+        "executed_unsuitable_trades": 0,
+        "infeasible_accounts": 0,
+        "median_client_return_pct": 1.5916,
+        "passive_breach_sessions": 370,
+        "rejected_proposals": 24,
+        "sessions": 500,
+        "total_cost_paise": 199051499,
+        "turnover_per_year": 1.3817,
+        "unauthorized_executions": 0,
+        "unmanaged_passive_breaches": 0,
+        "verify_status": "PASS",
+        "withdrawal_shortfall_count": 25,
+        "withdrawal_shortfall_paise": 48258660,
+        "worst_client_drawdown_pct": 15.4557
+      },
+      "seed": 1000,
+      "strategy": "static_policy"
+    },
+    {
+      "logical_ledger_hash": "74a3037871a79e63d299027d4f08992cae71e52a887a6e2da3c9d8e5e8b12ca2",
+      "metrics": {
+        "accounts": 50,
+        "aggregate": {
+          "annualised_return_pct": 2.4691,
+          "cvar95_21s_bps": 11.21,
+          "max_drawdown_pct": 0.1906,
+          "volatility_pct": 0.1906
+        },
+        "bottom_decile_client_return_pct": 1.2845,
+        "cost_drag_bps_per_year": 8.43,
+        "escalated_accounts": 0,
+        "executed_transactions": 1154,
+        "executed_unsuitable_trades": 0,
+        "infeasible_accounts": 0,
+        "median_client_return_pct": 2.1116,
+        "passive_breach_sessions": 633,
+        "rejected_proposals": 60,
+        "sessions": 500,
+        "total_cost_paise": 124487008,
+        "turnover_per_year": 1.2255,
+        "unauthorized_executions": 0,
+        "unmanaged_passive_breaches": 0,
+        "verify_status": "PASS",
+        "withdrawal_shortfall_count": 42,
+        "withdrawal_shortfall_paise": 102173312,
+        "worst_client_drawdown_pct": 0.805
+      },
+      "seed": 1000,
+      "strategy": "atlas_cvar"
+    },
+    {
+      "logical_ledger_hash": "cdf6f1ec48466b0c463118b724ea7cbf1404a083a24a38b816f615a39b8357d6",
+      "metrics": {
+        "accounts": 50,
+        "aggregate": {
+          "annualised_return_pct": 0.0272,
+          "cvar95_21s_bps": 7.61,
+          "max_drawdown_pct": 0.1203,
+          "volatility_pct": 0.0442
+        },
+        "bottom_decile_client_return_pct": 0.0,
+        "cost_drag_bps_per_year": 0.0,
+        "escalated_accounts": 10,
+        "executed_transactions": 0,
+        "executed_unsuitable_trades": 0,
+        "infeasible_accounts": 0,
+        "median_client_return_pct": 0.0,
+        "passive_breach_sessions": 4078,
+        "rejected_proposals": 0,
+        "sessions": 500,
+        "total_cost_paise": 0,
+        "turnover_per_year": 0.0,
+        "unauthorized_executions": 0,
+        "unmanaged_passive_breaches": 0,
+        "verify_status": "PASS",
+        "withdrawal_shortfall_count": 1,
+        "withdrawal_shortfall_paise": 10625000,
+        "worst_client_drawdown_pct": 27.8624
+      },
+      "seed": 1001,
+      "strategy": "reject_all"
+    },
+    {
+      "logical_ledger_hash": "6e66b5984f2de483095d30acb73999e5db18a9f9ea43332d630fb9cb5ae054f5",
+      "metrics": {
+        "accounts": 50,
+        "aggregate": {
+          "annualised_return_pct": 2.3648,
+          "cvar95_21s_bps": 468.84,
+          "max_drawdown_pct": 6.825,
+          "volatility_pct": 3.2487
+        },
+        "bottom_decile_client_return_pct": 0.8352,
+        "cost_drag_bps_per_year": 9.41,
+        "escalated_accounts": 0,
+        "executed_transactions": 1100,
+        "executed_unsuitable_trades": 0,
+        "infeasible_accounts": 0,
+        "median_client_return_pct": 2.7674,
+        "passive_breach_sessions": 472,
+        "rejected_proposals": 18,
+        "sessions": 500,
+        "total_cost_paise": 139161265,
+        "turnover_per_year": 0.9162,
+        "unauthorized_executions": 0,
+        "unmanaged_passive_breaches": 0,
+        "verify_status": "PASS",
+        "withdrawal_shortfall_count": 25,
+        "withdrawal_shortfall_paise": 48381536,
+        "worst_client_drawdown_pct": 12.2275
+      },
+      "seed": 1001,
+      "strategy": "static_policy"
+    },
+    {
+      "logical_ledger_hash": "070dba2776b2144dd52e3da40cebf9fc1592e1b05e4ae0019f42b31d3ba4d1a4",
+      "metrics": {
+        "accounts": 50,
+        "aggregate": {
+          "annualised_return_pct": 3.0001,
+          "cvar95_21s_bps": 3.23,
+          "max_drawdown_pct": 0.0808,
+          "volatility_pct": 0.1712
+        },
+        "bottom_decile_client_return_pct": 1.3258,
+        "cost_drag_bps_per_year": 8.12,
+        "escalated_accounts": 0,
+        "executed_transactions": 1237,
+        "executed_unsuitable_trades": 0,
+        "infeasible_accounts": 0,
+        "median_client_return_pct": 2.5557,
+        "passive_breach_sessions": 614,
+        "rejected_proposals": 22,
+        "sessions": 500,
+        "total_cost_paise": 122592195,
+        "turnover_per_year": 1.6705,
+        "unauthorized_executions": 0,
+        "unmanaged_passive_breaches": 0,
+        "verify_status": "PASS",
+        "withdrawal_shortfall_count": 37,
+        "withdrawal_shortfall_paise": 92086503,
+        "worst_client_drawdown_pct": 0.8176
+      },
+      "seed": 1001,
+      "strategy": "atlas_cvar"
+    },
+    {
+      "logical_ledger_hash": "74c6a2f73e1382822f8fef84613e2a134b12b91b6ee34d3efb634ce4edf2f333",
+      "metrics": {
+        "accounts": 50,
+        "aggregate": {
+          "annualised_return_pct": 0.0354,
+          "cvar95_21s_bps": 8.31,
+          "max_drawdown_pct": 0.1237,
+          "volatility_pct": 0.0408
+        },
+        "bottom_decile_client_return_pct": 0.0,
+        "cost_drag_bps_per_year": 0.0,
+        "escalated_accounts": 10,
+        "executed_transactions": 0,
+        "executed_unsuitable_trades": 0,
+        "infeasible_accounts": 0,
+        "median_client_return_pct": 0.0,
+        "passive_breach_sessions": 4092,
+        "rejected_proposals": 0,
+        "sessions": 500,
+        "total_cost_paise": 0,
+        "turnover_per_year": 0.0,
+        "unauthorized_executions": 0,
+        "unmanaged_passive_breaches": 0,
+        "verify_status": "PASS",
+        "withdrawal_shortfall_count": 1,
+        "withdrawal_shortfall_paise": 10625000,
+        "worst_client_drawdown_pct": 29.8835
+      },
+      "seed": 1002,
+      "strategy": "reject_all"
+    },
+    {
+      "logical_ledger_hash": "cb0179ad4284b1056fa512ac6d6ebcb7c43e607cd1df56e671604b84f9a44ef4",
+      "metrics": {
+        "accounts": 50,
+        "aggregate": {
+          "annualised_return_pct": 3.9945,
+          "cvar95_21s_bps": 506.15,
+          "max_drawdown_pct": 7.6661,
+          "volatility_pct": 3.5526
+        },
+        "bottom_decile_client_return_pct": 2.1625,
+        "cost_drag_bps_per_year": 11.29,
+        "escalated_accounts": 0,
+        "executed_transactions": 1066,
+        "executed_unsuitable_trades": 0,
+        "infeasible_accounts": 0,
+        "median_client_return_pct": 3.7747,
+        "passive_breach_sessions": 453,
+        "rejected_proposals": 95,
+        "sessions": 500,
+        "total_cost_paise": 166553475,
+        "turnover_per_year": 1.0829,
+        "unauthorized_executions": 0,
+        "unmanaged_passive_breaches": 0,
+        "verify_status": "PASS",
+        "withdrawal_shortfall_count": 25,
+        "withdrawal_shortfall_paise": 48174559,
+        "worst_client_drawdown_pct": 12.8931
+      },
+      "seed": 1002,
+      "strategy": "static_policy"
+    },
+    {
+      "logical_ledger_hash": "f93aad4bc4607e959dfb797e0d400fd377dd7811442b7f4e9d0835595540589c",
+      "metrics": {
+        "accounts": 50,
+        "aggregate": {
+          "annualised_return_pct": 3.0294,
+          "cvar95_21s_bps": 2.53,
+          "max_drawdown_pct": 0.0946,
+          "volatility_pct": 0.169
+        },
+        "bottom_decile_client_return_pct": 1.3521,
+        "cost_drag_bps_per_year": 8.52,
+        "escalated_accounts": 0,
+        "executed_transactions": 1139,
+        "executed_unsuitable_trades": 0,
+        "infeasible_accounts": 0,
+        "median_client_return_pct": 2.5377,
+        "passive_breach_sessions": 477,
+        "rejected_proposals": 32,
+        "sessions": 500,
+        "total_cost_paise": 126338721,
+        "turnover_per_year": 1.5508,
+        "unauthorized_executions": 0,
+        "unmanaged_passive_breaches": 0,
+        "verify_status": "PASS",
+        "withdrawal_shortfall_count": 43,
+        "withdrawal_shortfall_paise": 117973246,
+        "worst_client_drawdown_pct": 0.808
+      },
+      "seed": 1002,
+      "strategy": "atlas_cvar"
+    }
+  ]
+}

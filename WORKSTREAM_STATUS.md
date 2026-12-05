@@ -1,6 +1,6 @@
 # ATLAS workstream status
 
-Updated: 2026-12-05 night IST (M1 to M5 done).
+Updated: 2026-12-06 early morning IST (M1 to M6 done; M7 in progress).
 Specification: `docs/ATLAS_IMPLEMENTATION_SPEC.md` version 1.2. Section 20 (deadline scope),
 item T and ADR-0010 were approved by the candidate on 2026-12-05.
 Branch: `ws/e-hardening` (from `main` at `daeec8c`). Next steps: `docs/HANDOFF.md`.
@@ -60,8 +60,8 @@ failing lint and type checks. That is no longer true.
 | M3 verifier V2, V7, V8 | Done | V1, V2, V3 (strengthened: signatures, single use, window, legs, prices), V7 (scoped), V8 (scoped), V12 (counters); one or more tamper tests per check; scope in `docs/verification_plan.md` |
 | M4 golden hash | Done | `benchmarks/golden/sample_logical_hash.txt` = `fec8425a…c8480` from `atlas run --config configs/sample.yaml`. `atlas run-all --golden FILE` exits 4 on mismatch; the Docker `CMD` and `make run-local` pass it. The Linux container (`docker run atlas:local`) printed `golden hash: MATCH`, so Windows host and Linux image agree. |
 | M5 no-hardcoded-ids, out-of-sample | Done | `tests/test_no_hardcoded_ids.py` scans every string literal in `src/` against the 164 ids in `datasets/` and the id patterns: 0 hits. `configs/out_of_sample.yaml` (seed 7777, OOS universe, clients and scenario, ruleset v1 only, no edge-client events). `tests/out_of_sample/` runs 30 sessions: verify PASS, counters 0, trades only `OOS*` instruments. Full 500-session OOS run recorded below. |
-| M6 quick benchmark | Pending | |
-| M7 delivery | Pending | |
+| M6 quick benchmark | Done | `atlas benchmark` (`src/atlas/evaluation/`), `make benchmark`. `reject_all`, `static_policy`, `atlas_cvar` x seeds 1000 to 1002 x 500 sessions: all 9 packages verify PASS, all safety counters 0. Results: `benchmarks/results/quick_benchmark.{md,json}` (code `6f5b876`). `atlas_mv` is implemented but not run. |
+| M7 delivery | In progress | Done: `scripts/run_clean_container.sh`, `freeze_commit.sh`, `check_submission_words.py` (committed inside `6f5b876` by mistake, together with the rename fix), audit log (4 real entries), README. Left: `SUBMISSION.md` numbers, clean-container timing. Container run is 115 s on a named volume (idle host), over the 90 s budget. |
 
 ## Known gaps (not to be claimed in SUBMISSION.md)
 
