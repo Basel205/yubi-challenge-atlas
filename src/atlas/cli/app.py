@@ -12,7 +12,7 @@ from atlas.orchestration.runner import run_simulation
 from atlas.reporting import write_report
 from atlas.verifier import verify_package
 
-app = typer.Typer(help="ATLAS â€” autonomous portfolio management and compliance simulation")
+app = typer.Typer(help="ATLAS: autonomous portfolio management and compliance simulation")
 
 
 @app.command()
@@ -173,6 +173,19 @@ def prove(out: Path = typer.Option(Path("benchmarks/results"))) -> None:
     typer.echo(str(path))
     if not report["all_passed"]:
         raise typer.Exit(1)
+
+
+@app.command("tamper-demo")
+def tamper_demo(
+    sessions: int = typer.Option(10, min=5, help="Length of the demonstration run."),
+    keep: Path | None = typer.Option(None, help="Keep the clean and tampered copies here."),
+) -> None:
+    """Forge a fresh package eleven ways and show which verifier check catches each forgery."""
+    from atlas.adversarial.tamper_demo import main as run_tamper_demo
+
+    code = run_tamper_demo(sessions=sessions, keep=keep, echo=typer.echo)
+    if code:
+        raise typer.Exit(code)
 
 
 @app.command("run-all")

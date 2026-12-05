@@ -1,4 +1,4 @@
-.PHONY: lint format-check typecheck schemas-check schemas test check run run-local verify report benchmark prove words clean
+.PHONY: lint format-check typecheck schemas-check schemas test check run run-local verify report benchmark prove tamper-demo mutation words clean
 
 lint:
 	uv run ruff check .
@@ -36,6 +36,12 @@ benchmark:
 
 prove:
 	uv run atlas prove --out benchmarks/results
+
+tamper-demo:
+	uv run atlas tamper-demo
+
+mutation:
+	uv run python -m atlas.adversarial.mutation_runner --workers 6 --out benchmarks/results/mutation_report.json
 
 words:
 	uv run python scripts/check_submission_words.py SUBMISSION.md

@@ -90,6 +90,21 @@ V5 (state reconstruction) and the V6 identities I2 to I6 are **not implemented**
 `verification_report.json` lists them under `not_implemented`. Scope limits are in
 `docs/verification_plan.md`.
 
+### Tamper demonstration
+
+```sh
+uv run atlas tamper-demo      # about 20 s
+```
+
+Runs a 10-session simulation signed with a fixed demonstration key, verifies it, then forges
+eleven copies and verifies each. An *outsider* without the key edits a trade, re-chains the
+ledger with another key, flips a signature bit, rewrites a market quote, relaxes a ruleset
+threshold, understates a counter and deletes the public key. An *insider* holding the run key
+re-signs everything after executing without an approval, replaying a trade, approving a basket
+whose post-trade state breaches R14, and hiding a breach. The insider's forgeries pass V1 and V2,
+so V3, V7 and V8 have to catch them. The command exits non-zero unless the clean copy passes and
+every forgery fails the check it targets (`tests/adversarial/test_tamper_demo.py`).
+
 ## Tests, benchmark
 
 ```sh
@@ -186,3 +201,11 @@ in `schemas/`. Invalid input exits with code 3.
 Synthetic data only; not market data, investment advice, a brokerage system or a claim of
 regulatory compliance. A process holding the signing key can sign anything; an operator who
 rewrites the whole ledger is detectable only against an externally published logical hash.
+The key holder's forgeries that the semantic checks re-derive (V3, V7, V8) are caught; any
+other content they choose to re-sign is not.
+
+In the sample run every account is all cash from about session 325: ruleset v2 (session 300)
+raises the rating floor from BBB to AA, which leaves only bonds whose modelled expected return is
+at or below zero, and cash earns nothing and carries no risk in the model, so the CVaR optimum is
+cash. This is the model's answer, not a failure, but it is not what a manager would do with a
+real cash yield. Changing it changes the golden hash and needs an ADR.
