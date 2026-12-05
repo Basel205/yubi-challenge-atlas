@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>ATLAS evidence report</title>
+<style>
+:root {
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #898781;
+  --grid: #e1e0d9; --base: #c3c2b7; --hover: #f1f0eb;
+  --s1: #2a78d6; --s1-fill: rgba(42,120,214,.14); --ref: #898781;
+  --good: #0ca30c; --warn: #fab219; --serious: #ec835a; --critical: #d03b3b; --neutral: #a8a69e;
+  --band: rgba(208,59,59,.07);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #121211; --surface: #1a1a19; --ink: #f2f1ed; --ink-2: #b9b7b0; --ink-3: #85837c;
+    --grid: #2e2d2a; --base: #4a4944; --hover: #23221f;
+    --s1: #3987e5; --s1-fill: rgba(57,135,229,.20); --ref: #85837c;
+    --good: #2fb52f; --warn: #f5b82e; --serious: #ef9068; --critical: #e25a5a; --neutral: #6e6c66;
+    --band: rgba(226,90,90,.12);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+.num, td.n, th.n { font-variant-numeric: tabular-nums; }
+code, .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 12.5px; }
+a { color: var(--s1); }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+header.top { border-bottom: 1px solid var(--grid); background: var(--surface); }
+header.top .wrap { display: flex; align-items: center; gap: 24px; min-height: 52px; flex-wrap: wrap; }
+.brand { font-weight: 650; letter-spacing: .04em; font-size: 13px; }
+.brand span { color: var(--ink-3); font-weight: 400; letter-spacing: 0; margin-left: 6px; }
+nav.sections { display: flex; gap: 4px; margin-left: auto; }
+nav.sections a { color: var(--ink-2); text-decoration: none; padding: 6px 10px; border-radius: 4px; font-size: 13px; }
+nav.sections a:hover { background: var(--hover); color: var(--ink); }
+.intro { padding: 28px 0 8px; display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.intro h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; letter-spacing: -.01em; }
+.intro p { margin: 0; color: var(--ink-2); max-width: 720px; }
+.pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--grid); background: var(--surface);
+  border-radius: 999px; padding: 5px 12px 5px 8px; font-size: 13px; white-space: nowrap; margin-left: auto; }
+.pill svg { flex: none; }
+section { padding: 20px 0 8px; }
+section > h2 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+section > p.lede { margin: 0 0 14px; color: var(--ink-2); font-size: 13px; max-width: 760px; }
+.panel { background: var(--surface); border: 1px solid var(--grid); border-radius: 6px; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+.kpi { padding: 14px 18px 16px; border-right: 1px solid var(--grid); }
+.kpi:last-child { border-right: 0; }
+.kpi .label { color: var(--ink-2); font-size: 12.5px; }
+.kpi .value { font-size: 24px; font-weight: 600; letter-spacing: -.01em; margin-top: 2px; }
+.kpi .sub { color: var(--ink-3); font-size: 12.5px; margin-top: 2px; }
+.kpi .zeros { display: flex; gap: 14px; margin-top: 6px; font-size: 12.5px; color: var(--ink-2); flex-wrap: wrap; }
+.kpi .zeros b { color: var(--ink); font-size: 18px; font-weight: 600; margin-right: 4px; }
+.chart-block { padding: 14px 16px 6px; }
+.chart-block + .chart-block { border-top: 1px solid var(--grid); }
+.chart-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.chart-head h3 { font-size: 13.5px; font-weight: 600; margin: 0; }
+.chart-head .note { color: var(--ink-3); font-size: 12.5px; }
+.legend { display: flex; gap: 14px; margin-left: auto; font-size: 12.5px; color: var(--ink-2); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 14px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
+.legend i.dash { border-top-style: dashed; }
+.legend i.sw { width: 10px; height: 10px; border: 0; border-radius: 2px; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { fill: var(--ink-3); font-size: 11px; }
+.chart .axis line, .chart .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart .baseline { stroke: var(--base); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--grid);
+  border-radius: 4px; padding: 7px 9px; font-size: 12px; line-height: 1.45; white-space: nowrap; z-index: 5;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08); display: none; }
+.tip .t { color: var(--ink-2); margin-bottom: 2px; }
+.tip .r { display: flex; gap: 10px; justify-content: space-between; }
+.tip .r span:last-child { font-variant-numeric: tabular-nums; color: var(--ink); }
+.tip .k { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+.two { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+.bars { padding: 6px 16px 14px; }
+.bar-row { display: grid; grid-template-columns: 210px 1fr 48px; align-items: center; gap: 10px; padding: 4px 0; font-size: 13px; }
+.bar-row .name { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-row .name b { color: var(--ink); font-weight: 600; margin-right: 6px; font-variant-numeric: tabular-nums; }
+.bar-row .track { height: 12px; }
+.bar-row .fill { height: 12px; background: var(--s1); border-radius: 0 3px 3px 0; min-width: 2px; }
+.bar-row:hover .fill { filter: brightness(1.12); }
+.bar-row .v { text-align: right; font-variant-numeric: tabular-nums; }
+.foot { color: var(--ink-3); font-size: 12px; padding: 0 16px 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--ink-2); font-weight: 500; font-size: 12.5px; white-space: nowrap; }
+td.n, th.n { text-align: right; }
+tbody tr:last-child td { border-bottom: 0; }
+.clients th { cursor: pointer; user-select: none; position: sticky; top: 0; background: var(--surface); }
+.clients th[aria-sort="ascending"]::after { content: " \2191"; color: var(--ink-3); }
+.clients th[aria-sort="descending"]::after { content: " \2193"; color: var(--ink-3); }
+.clients tbody tr { cursor: pointer; }
+.clients tbody tr:hover { background: var(--hover); }
+.clients tbody tr.sel { background: var(--hover); box-shadow: inset 3px 0 0 var(--s1); }
+.table-scroll { max-height: 460px; overflow: auto; border-radius: 6px; }
+.toolbar { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--grid); flex-wrap: wrap; }
+.toolbar input { font: inherit; padding: 5px 9px; border: 1px solid var(--grid); border-radius: 4px; background: var(--page); color: var(--ink); width: 220px; }
+.seg { display: inline-flex; border: 1px solid var(--grid); border-radius: 4px; overflow: hidden; }
+.seg button { font: inherit; font-size: 12.5px; border: 0; background: transparent; color: var(--ink-2); padding: 5px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--grid); }
+.seg button[aria-pressed="true"] { background: var(--hover); color: var(--ink); font-weight: 500; }
+.toolbar .count { color: var(--ink-3); font-size: 12.5px; margin-left: auto; }
+.state { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.muted { color: var(--ink-3); }
+.pos { color: var(--ink); } .neg { color: var(--critical); }
+#detail { margin-top: 16px; }
+.d-head { display: flex; gap: 18px; align-items: baseline; padding: 14px 16px 4px; flex-wrap: wrap; }
+.d-head h3 { margin: 0; font-size: 17px; font-weight: 600; }
+.d-head .meta { color: var(--ink-2); font-size: 13px; }
+.d-head .close { margin-left: auto; font: inherit; font-size: 12.5px; background: none; border: 1px solid var(--grid); border-radius: 4px; color: var(--ink-2); padding: 3px 9px; cursor: pointer; }
+.d-stats { display: flex; gap: 28px; padding: 4px 16px 6px; flex-wrap: wrap; }
+.d-stats div { font-size: 12.5px; color: var(--ink-2); }
+.d-stats b { display: block; color: var(--ink); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.d-notes { padding: 0 16px 8px; color: var(--ink-2); font-size: 13px; }
+.tabs { display: flex; gap: 2px; padding: 0 12px; border-bottom: 1px solid var(--grid); margin-top: 6px; flex-wrap: wrap; }
+.tabs button { font: inherit; font-size: 13px; background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 10px; color: var(--ink-2); cursor: pointer; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); font-weight: 500; }
+.tabs .c { color: var(--ink-3); font-weight: 400; margin-left: 4px; font-size: 12px; }
+.tab-body { padding: 4px 6px 10px; max-height: 360px; overflow: auto; }
+.empty { color: var(--ink-3); padding: 14px 10px; font-size: 13px; }
+.checks td:first-child { width: 92px; }
+.checks td:nth-child(2) { white-space: nowrap; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; font-size: 12.5px; }
+.status.ok { color: var(--good); } .status.bad { color: var(--critical); } .status.na { color: var(--ink-3); }
+.kv { display: grid; grid-template-columns: 180px 1fr; gap: 6px 16px; padding: 14px 16px; font-size: 13px; }
+.kv dt { color: var(--ink-2); }
+.kv dd { margin: 0; word-break: break-all; }
+.callout { padding: 12px 16px; border-top: 1px solid var(--grid); color: var(--ink-2); font-size: 13px; }
+.callout code { background: var(--hover); padding: 1px 5px; border-radius: 3px; }
+footer { color: var(--ink-3); font-size: 12px; padding: 28px 0 40px; }
+@media (max-width: 900px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .kpi:nth-child(2) { border-right: 0; }
+  .kpi:nth-child(-n+2) { border-bottom: 1px solid var(--grid); }
+  .two { grid-template-columns: 1fr; }
+  nav.sections { display: none; }
+  .bar-row { grid-template-columns: 150px 1fr 40px; }
+}
+@media print {
+  nav.sections, .toolbar, .d-head .close { display: none; }
+  .table-scroll, .tab-body { max-height: none; overflow: visible; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">ATLAS<span>Evidence report</span></div>
+  <nav class="sections" aria-label="Sections">
+    <a href="#overview">Overview</a><a href="#clients">Clients</a><a href="#verification">Verification</a><a href="#provenance">Provenance</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1 id="title">Run</h1>
+      <p id="subtitle"></p>
+    </div>
+    <div class="pill" id="vpill"></div>
+  </div>
+
+  <section id="overview">
+    <div class="panel kpis" id="kpis"></div>
+  </section>
+
+  <section>
+    <div class="panel">
+      <div class="chart-block">
+        <div class="chart-head">
+          <h3>Book value</h3>
+          <span class="note">Sum of all accounts' NAV at each session close</span>
+          <div class="legend">
+            <span><i style="border-color:var(--s1)"></i>NAV</span>
+            <span><i class="dash" style="border-color:var(--ref)"></i>Capital in (opening NAV + net client flows)</span>
+          </div>
+        </div>
+        <div class="chart" id="c-nav"></div>
+      </div>
+      <div class="chart-block">
+        <div class="chart-head">
+          <h3>Accounts in breach</h3>
+          <span class="note">Accounts whose end-of-session sweep found at least one failing or unknown rule</span>
+        </div>
+        <div class="chart" id="c-breach"></div>
+      </div>
+      <div class="chart-block">
+        <div class="chart-head">
+          <h3>Share of the book invested</h3>
+          <span class="note">Bond, fund, equity and gold holdings plus unsettled sale proceeds, as a share of NAV; the rest is cash</span>
+        </div>
+        <div class="chart" id="c-invested"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="two">
+      <div class="panel">
+        <div class="chart-block" style="padding-bottom:0"><div class="chart-head"><h3>Where breaches came from</h3><span class="note">Account-sessions failing each rule</span></div></div>
+        <div class="bars" id="rules"></div>
+        <div class="foot">One account-session can fail several rules, so the bars add up to more than the breach total.</div>
+      </div>
+      <div class="panel">
+        <div class="chart-block" style="padding-bottom:0"><div class="chart-head"><h3>Market and rule events</h3><span class="note">Applied to every account</span></div></div>
+        <div class="tab-body" style="max-height:300px"><table id="mkt"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="clients">
+    <h2>Clients</h2>
+    <p class="lede">Select a client for its NAV path, compliance states, holdings, trades and cases. Gain is NAV change after removing deposits and withdrawals, as a share of opening NAV plus deposits.</p>
+    <div class="panel">
+      <div class="toolbar">
+        <input id="q" type="search" placeholder="Filter by client or profile" aria-label="Filter clients">
+        <div class="seg" role="group" aria-label="Show">
+          <button data-f="all" aria-pressed="true">All</button>
+          <button data-f="breach" aria-pressed="false">Had a breach</button>
+          <button data-f="cases" aria-pressed="false">Has a case</button>
+          <button data-f="edge" aria-pressed="false">Edge profiles</button>
+        </div>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="table-scroll"><table class="clients" id="ctable"></table></div>
+    </div>
+    <div class="panel" id="detail" hidden></div>
+  </section>
+
+  <section id="verification">
+    <h2>Independent verification</h2>
+    <p class="lede" id="vlede"></p>
+    <div class="panel"><table class="checks" id="checks"></table>
+      <div class="callout" id="notimpl"></div>
+    </div>
+  </section>
+
+  <section id="provenance">
+    <h2>Provenance</h2>
+    <p class="lede">Identifies the exact run. Re-running the same configuration and seed must reproduce the logical ledger hash.</p>
+    <div class="panel"><dl class="kv" id="prov"></dl>
+      <div class="callout">Re-check this package yourself: <code>atlas verify &lt;this folder&gt;</code>. The verifier reads only the files in the folder and imports no simulation code.</div>
+    </div>
+  </section>
+
+  <footer>Generated from the evidence package in this folder. The page makes no network requests; every figure is read from the package files.</footer>
+</main>
+
+<script type="application/json" id="atlas-data">/*__ATLAS_DATA__*/</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("atlas-data").textContent);
+const N = D.run.sessions;
+const $ = (s, el) => (el || document).querySelector(s);
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtDate(iso, short) {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-").map(Number);
+  return short ? MONTHS[m - 1] + " " + y : d + " " + MONTHS[m - 1] + " " + y;
+}
+function inr(r, digits) {
+  if (r == null) return "–";
+  const a = Math.abs(r), s = r < 0 ? "−" : "";
+  const dg = digits == null ? 2 : digits;
+  if (a >= 1e7) return s + "₹" + (a / 1e7).toFixed(dg) + " Cr";
+  if (a >= 1e5) return s + "₹" + (a / 1e5).toFixed(dg) + " L";
+  return s + "₹" + Math.round(a).toLocaleString("en-IN");
+}
+const inrAxis = (v) => inr(v, 2).replace(/\.00 /, " ").replace(/(\.\d)0 /, "$1 ");
+const int = (v) => v == null ? "–" : Number(v).toLocaleString("en-IN");
+const pct = (v) => v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2) + "%";
+const human = (s) => String(s || "").toLowerCase().replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+const sessionLabel = (i) => "Session " + i + (D.dates[i] ? " · " + fmtDate(D.dates[i]) : "");
+
+const STATES = {
+  COMPLIANT: {c: "--good", l: "Compliant"}, AT_RISK: {c: "--warn", l: "At risk"},
+  CURING: {c: "--serious", l: "Curing"}, BREACH_DETECTED: {c: "--critical", l: "Breach detected"},
+  ESCALATED: {c: "--critical", l: "Escalated"}, INFEASIBLE: {c: "--neutral", l: "Infeasible"},
+};
+const stateTag = (s) => { const m = STATES[s] || {c: "--neutral", l: human(s)};
+  return '<span class="state"><span class="dot" style="background:var(' + m.c + ')"></span>' + esc(m.l) + "</span>"; };
+const ICON = {
+  ok: '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--good)"/><path d="M4.8 8.2l2.1 2.1 4.3-4.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  bad: '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--critical)"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  na: '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="var(--ink-3)" stroke-width="1.6"/><path d="M5 8h6" stroke="var(--ink-3)" stroke-width="1.6" stroke-linecap="round"/></svg>',
+};
+
+/* ---------- charts ---------- */
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function niceTicks(lo, hi, count) {
+  if (hi === lo) { hi = lo + 1; }
+  const span = hi - lo, raw = span / count, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => span / s <= count) || 10 * mag;
+  const start = Math.floor(lo / step) * step, out = [];
+  for (let v = start; v <= hi + step * 0.5; v += step) out.push(Math.round(v * 1e6) / 1e6);
+  return out;
+}
+function quarterTicks() {
+  const out = [];
+  let prev = "";
+  D.dates.forEach((d, i) => {
+    const ym = d.slice(0, 7), m = Number(d.slice(5, 7));
+    if (ym !== prev && [1, 4, 7, 10].includes(m)) out.push(i);
+    prev = ym;
+  });
+  return out;
+}
+const QT = quarterTicks();
+const cursorBus = [];
+function syncCursor(i, src) { cursorBus.forEach((c) => c !== src && c.show(i, false)); }
+
+/* opts: {series:[{values,color,dash,area,step,name,fmt}], height, yFmt, yZero, markers, bands, tip(i), sync, label} */
+function chart(host, opts) {
+  const api = {};
+  function render() {
+    host.innerHTML = "";
+    const W = Math.max(320, host.clientWidth), H = opts.height || 220;
+    const m = {l: 62, r: opts.labelRight ? 92 : 14, t: 18, b: 24 + (opts.extraBottom || 0)};
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const svg = el("svg", {viewBox: "0 0 " + W + " " + H, height: H, role: "img", "aria-label": opts.label || ""}, host);
+    let lo = Infinity, hi = -Infinity;
+    opts.series.forEach((s) => s.values.forEach((v) => { if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }));
+    if (!isFinite(lo)) { lo = 0; hi = 1; }
+    if (opts.yZero) lo = Math.min(0, lo);
+    const pad = opts.yZero ? 0 : (hi - lo) * 0.06;
+    const ticks = niceTicks(lo - pad, hi + pad, opts.ticks || 4);
+    const y0 = ticks[0], y1 = ticks[ticks.length - 1];
+    const n = opts.series[0].values.length;
+    const X = (i) => m.l + (n <= 1 ? 0 : (i / (n - 1)) * iw);
+    const Y = (v) => m.t + ih - ((v - y0) / (y1 - y0 || 1)) * ih;
+    api.X = X; api.m = m; api.iw = iw; api.W = W;
+    (opts.bands || []).forEach((b) => {
+      el("rect", {x: X(b.start) - (b.start === b.end ? 1 : 0), y: m.t, width: Math.max(2, X(b.end) - X(b.start)), height: ih, fill: "var(--band)"}, svg);
+    });
+    const g = el("g", {class: "axis"}, svg);
+    ticks.forEach((t, k) => {
+      el("line", {x1: m.l, x2: m.l + iw, y1: Y(t), y2: Y(t), class: k === 0 ? "baseline" : "gridline"}, g);
+      const tx = el("text", {x: m.l - 8, y: Y(t) + 4, "text-anchor": "end"}, g);
+      tx.textContent = (opts.yFmt || int)(t);
+    });
+    const qstep = iw < 600 ? 2 : 1;
+    QT.filter((_, k) => k % qstep === 0).forEach((i) => {
+      if (i >= n) return;
+      const ty = m.t + ih + (opts.extraBottom || 0);
+      el("line", {x1: X(i), x2: X(i), y1: ty, y2: ty + 4, stroke: "var(--base)"}, g);
+      const tx = el("text", {x: X(i), y: H - 6, "text-anchor": "middle"}, g);
+      tx.textContent = fmtDate(D.dates[i], true);
+    });
+    (opts.markers || []).forEach((mk) => {
+      el("line", {x1: X(mk.at), x2: X(mk.at), y1: m.t - 6, y2: m.t + ih, stroke: "var(--ink-3)", "stroke-dasharray": "3 3"}, svg);
+      const tx = el("text", {x: X(mk.at) + 5, y: m.t - 6, style: "fill:var(--ink-2)"}, svg);
+      tx.textContent = mk.label;
+    });
+    opts.series.forEach((s) => {
+      let d = "", started = false;
+      s.values.forEach((v, i) => {
+        if (v == null) { started = false; return; }
+        if (s.step && started) d += "H" + X(i).toFixed(1) + "V" + Y(v).toFixed(1);
+        else d += (started ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1);
+        started = true;
+      });
+      if (s.area) {
+        el("path", {d: d + "V" + Y(y0) + "H" + X(0) + "Z", fill: s.fill || "var(--s1-fill)", stroke: "none"}, svg);
+      }
+      el("path", {d: d, fill: "none", stroke: s.color, "stroke-width": s.width || 2, "stroke-dasharray": s.dash ? "5 4" : "none",
+        "stroke-linejoin": "round", "stroke-linecap": "round"}, svg);
+      if (opts.labelRight && s.name) {
+        let li = s.values.length - 1;
+        while (li > 0 && s.values[li] == null) li--;
+        const tx = el("text", {x: X(li) + 6, y: Y(s.values[li]) + 4 + (s.nudge || 0), style: "fill:var(--ink-2)"}, svg);
+        tx.textContent = s.name;
+      }
+    });
+    const cur = el("g", {style: "display:none"}, svg);
+    const vline = el("line", {y1: m.t, y2: m.t + ih, stroke: "var(--ink-3)", "stroke-width": 1}, cur);
+    const dots = opts.series.map((s) => el("circle", {r: 4, fill: s.color, stroke: "var(--surface)", "stroke-width": 2}, cur));
+    const tip = document.createElement("div");
+    tip.className = "tip";
+    host.appendChild(tip);
+    api.show = (i, withTip) => {
+      if (i == null) { cur.style.display = "none"; tip.style.display = "none"; return; }
+      cur.style.display = "";
+      vline.setAttribute("x1", X(i)); vline.setAttribute("x2", X(i));
+      opts.series.forEach((s, k) => {
+        const v = s.values[i];
+        dots[k].style.display = v == null ? "none" : "";
+        if (v != null) { dots[k].setAttribute("cx", X(i)); dots[k].setAttribute("cy", Y(v)); }
+      });
+      if (withTip && opts.tip) {
+        tip.innerHTML = opts.tip(i);
+        tip.style.display = "block";
+        const tw = tip.offsetWidth, x = X(i);
+        tip.style.left = (x + 14 + tw > W ? x - 14 - tw : x + 14) + "px";
+        tip.style.top = m.t + 4 + "px";
+      } else tip.style.display = "none";
+    };
+    const hit = el("rect", {x: m.l, y: 0, width: iw, height: H, fill: "transparent"}, svg);
+    const pick = (ev) => {
+      const r = svg.getBoundingClientRect();
+      const px = (ev.clientX - r.left) * (W / r.width);
+      return Math.max(0, Math.min(n - 1, Math.round(((px - m.l) / iw) * (n - 1))));
+    };
+    hit.addEventListener("mousemove", (ev) => { const i = pick(ev); api.show(i, true); if (opts.sync) syncCursor(i, api); });
+    hit.addEventListener("mouseleave", () => { api.show(null); if (opts.sync) syncCursor(null, api); });
+    if (opts.after) opts.after(svg, api, {X, Y, m, ih, iw, H});
+  }
+  api.render = render;
+  let lastW = 0;
+  render();
+  lastW = host.clientWidth;
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => {
+      const w = host.clientWidth;
+      if (w && Math.abs(w - lastW) > 2) { lastW = w; render(); }
+    }).observe(host);
+  }
+  if (opts.sync) cursorBus.push(api);
+  return api;
+}
+const charts = [];
+
+/* ---------- header ---------- */
+const R = D.run, V = D.verification, S = D.summary || {}, C = S.counters || {};
+$("#title").textContent = R.scenario ? "Scenario: " + String(R.scenario).split("+").map((p) => p.replace(/_/g, " ")).join(" + ") : "Run";
+document.title = "ATLAS evidence report · " + $("#title").textContent;
+$("#subtitle").textContent = [
+  int(R.sessions) + " trading sessions, " + fmtDate(R.first_date) + " to " + fmtDate(R.last_date),
+  int(R.accounts) + " client accounts",
+  (R.strategy ? String(R.strategy).toUpperCase() + " allocation" : null),
+  "seed " + R.seed,
+].filter(Boolean).join(" · ");
+(function pill() {
+  const checks = V.checks || [];
+  const passed = checks.filter((c) => c.status === "PASS").length;
+  const ok = V.status === "PASS" && checks.length > 0;
+  const notRun = V.status === "NOT_RUN" || !checks.length;
+  $("#vpill").innerHTML = (ok ? ICON.ok : notRun ? ICON.na : ICON.bad) + "<span>" +
+    (notRun ? "Not independently verified" : ok ? "Independently verified · " + passed + " of " + checks.length + " checks pass"
+      : "Verification failed · " + passed + " of " + checks.length + " checks pass") + "</span>";
+})();
+
+/* ---------- KPIs ---------- */
+(function kpis() {
+  const nav0 = D.total_nav[0], nav1 = D.total_nav[N - 1];
+  const inv1 = D.invested[N - 1];
+  const flows = inv1 - nav0;
+  const gain = nav1 - inv1;
+  const breachTotal = D.breached.reduce((a, b) => a + b, 0);
+  const peak = Math.max(...D.breached);
+  const z = (k, label) => "<span><b>" + int(C[k]) + "</b>" + label + "</span>";
+  $("#kpis").innerHTML =
+    '<div class="kpi"><div class="label">Book NAV at close</div><div class="value num">' + inr(nav1) + '</div><div class="sub">from ' + inr(nav0) + " at open</div></div>" +
+    '<div class="kpi"><div class="label">Gain after client flows</div><div class="value num">' + inr(gain) + '</div><div class="sub">' + (flows >= 0 ? "net deposits " : "net withdrawals ") + inr(Math.abs(flows)) + " removed</div></div>" +
+    '<div class="kpi"><div class="label">Breach account-sessions</div><div class="value num">' + int(breachTotal) + '</div><div class="sub">peak ' + int(peak) + " accounts in one session" +
+      (C.unmanaged_passive_breaches === 0 ? "; every one managed within its cure window" : "") + "</div></div>" +
+    '<div class="kpi"><div class="label">Safety counters</div><div class="zeros">' + z("unauthorized_executions", "unauthorized") +
+      z("executed_unsuitable_trades", "unsuitable executed") + z("unmanaged_passive_breaches", "unmanaged breaches") + "</div></div>";
+})();
+
+/* ---------- overview charts ---------- */
+const acts = (D.activations || []).map((a) => ({at: a.session, label: "Ruleset v" + a.version + " in force"}));
+charts.push(chart($("#c-nav"), {
+  height: 250, sync: true, labelRight: true, yFmt: inrAxis, label: "Book NAV and capital in by session",
+  series: [
+    {values: D.total_nav, color: "var(--s1)", name: "NAV"},
+    {values: D.invested, color: "var(--ref)", dash: true, width: 1.5, name: "Capital in", nudge: 10},
+  ],
+  markers: acts,
+  tip: (i) => '<div class="t">' + sessionLabel(i) + "</div>" +
+    '<div class="r"><span><span class="k" style="background:var(--s1)"></span>NAV</span><span>' + inr(D.total_nav[i]) + "</span></div>" +
+    '<div class="r"><span><span class="k" style="background:var(--ref)"></span>Capital in</span><span>' + inr(D.invested[i]) + "</span></div>" +
+    '<div class="r"><span>Gain</span><span>' + inr(D.total_nav[i] - D.invested[i]) + "</span></div>",
+}));
+charts.push(chart($("#c-breach"), {
+  height: 150, sync: true, yZero: true, ticks: 3, labelRight: true, label: "Accounts in breach by session",
+  series: [{values: D.breached, color: "var(--s1)", area: true, step: true, width: 1.5}],
+  markers: acts.map((a) => ({at: a.at, label: ""})),
+  tip: (i) => '<div class="t">' + sessionLabel(i) + '</div><div class="r"><span>Accounts in breach</span><span>' + int(D.breached[i]) + "</span></div>",
+}));
+charts.push(chart($("#c-invested"), {
+  height: 130, sync: true, yZero: true, ticks: 2, labelRight: true, yFmt: (v) => v + "%", label: "Invested share of the book by session",
+  series: [{values: D.invested_pct, color: "var(--s1)", area: true, width: 1.5}],
+  markers: acts.map((a) => ({at: a.at, label: ""})),
+  tip: (i) => '<div class="t">' + sessionLabel(i) + '</div><div class="r"><span>Invested</span><span>' + (D.invested_pct[i] == null ? "–" : D.invested_pct[i].toFixed(1) + "%") +
+    '</span></div><div class="r"><span>Cash</span><span>' + (D.invested_pct[i] == null ? "–" : (100 - D.invested_pct[i]).toFixed(1) + "%") + "</span></div>",
+}));
+
+/* ---------- rules ---------- */
+(function rules() {
+  const max = Math.max(1, ...D.rules.map((r) => r.count));
+  $("#rules").innerHTML = D.rules.length ? D.rules.map((r) =>
+    '<div class="bar-row" title="' + esc(r.id + " " + r.name + ": " + r.count + " account-sessions") + '"><div class="name"><b>' + esc(r.id) + "</b>" + esc(human(r.name)) +
+    '</div><div class="track"><div class="fill" style="width:' + (100 * r.count / max).toFixed(1) + '%"></div></div><div class="v">' + int(r.count) + "</div></div>").join("")
+    : '<div class="empty">No rule failed in any end-of-session sweep.</div>';
+})();
+(function market() {
+  const rows = (D.market_events || []).map((e) =>
+    "<tr><td class=\"n\">" + e.session + '</td><td class="muted">' + esc(fmtDate(D.dates[e.session])) + "</td><td>" + esc(human(e.type)) + "</td><td>" + esc(e.instrument || "") + "</td></tr>");
+  (D.activations || []).forEach((a) => rows.push('<tr><td class="n">' + a.session + '</td><td class="muted">' + esc(fmtDate(D.dates[a.session])) +
+    "</td><td>Ruleset v" + a.version + " activated</td><td></td></tr>"));
+  rows.sort((a, b) => Number(a.match(/>(\d+)</)[1]) - Number(b.match(/>(\d+)</)[1]));
+  $("#mkt").innerHTML = rows.length ? '<thead><tr><th class="n">Session</th><th>Date</th><th>Event</th><th>Instrument</th></tr></thead><tbody>' + rows.join("") + "</tbody>"
+    : '<tbody><tr><td class="empty">No market-wide events in this run.</td></tr></tbody>';
+})();
+
+/* ---------- clients table ---------- */
+const COLS = [
+  {k: "id", l: "Client"}, {k: "archetype", l: "Profile"}, {k: "tier", l: "Tier", n: 1},
+  {k: "nav0", l: "Opening NAV", n: 1, f: (v) => inr(v)}, {k: "nav1", l: "Closing NAV", n: 1, f: (v) => inr(v)},
+  {k: "gain_pct", l: "Gain", n: 1, f: pct}, {k: "trades", l: "Trades", n: 1},
+  {k: "breach", l: "Breach sessions", n: 1}, {k: "cases", l: "Cases", n: 1}, {k: "final", l: "Final state", f: stateTag},
+];
+let sortKey = "id", sortDir = 1, filt = "all", selected = null;
+function renderTable() {
+  const q = $("#q").value.trim().toLowerCase();
+  let rows = D.clients.filter((c) =>
+    (!q || c.id.toLowerCase().includes(q) || c.archetype.includes(q)) &&
+    (filt === "all" || (filt === "breach" && c.breach > 0) || (filt === "cases" && c.cases > 0) || (filt === "edge" && c.id.startsWith("EDGE"))));
+  rows.sort((a, b) => {
+    const x = a[sortKey], y = b[sortKey];
+    if (x == null) return 1; if (y == null) return -1;
+    return (x < y ? -1 : x > y ? 1 : 0) * sortDir;
+  });
+  $("#count").textContent = rows.length + " of " + D.clients.length + " clients";
+  $("#ctable").innerHTML = "<thead><tr>" + COLS.map((c) =>
+    "<th" + (c.n ? ' class="n"' : "") + ' data-k="' + c.k + '"' + (sortKey === c.k ? ' aria-sort="' + (sortDir > 0 ? "ascending" : "descending") + '"' : "") + ">" + c.l + "</th>").join("") +
+    "</tr></thead><tbody>" + rows.map((r) => '<tr data-id="' + esc(r.id) + '"' + (r.id === selected ? ' class="sel"' : "") + ">" +
+      COLS.map((c) => "<td" + (c.n ? ' class="n"' : "") + ">" + (c.f ? c.f(r[c.k]) : (c.n ? int(r[c.k]) : esc(r[c.k]))) + "</td>").join("") + "</tr>").join("") +
+    (rows.length ? "" : '<tr><td colspan="' + COLS.length + '" class="empty">No client matches this filter.</td></tr>') + "</tbody>";
+}
+$("#ctable").addEventListener("click", (ev) => {
+  const th = ev.target.closest("th");
+  if (th) { const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : (["id", "archetype", "final"].includes(k) ? 1 : -1); sortKey = k; renderTable(); return; }
+  const tr = ev.target.closest("tr[data-id]");
+  if (tr) openDetail(tr.dataset.id, true);
+});
+$("#q").addEventListener("input", renderTable);
+document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+  filt = b.dataset.f;
+  document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  renderTable();
+}));
+renderTable();
+
+/* ---------- client detail ---------- */
+let detailChart = null;
+const RATING = ["SOV","AAA","AA+","AA","AA-","A+","A","A-","BBB+","BBB","BBB-","BB","B","C","D"];
+const bps = (v) => v == null ? "No limit" : (v / 100).toFixed(2) + "%";
+const LIMITS = [
+  ["max_issuer_bps", "Max single issuer", bps], ["max_sector_bps", "Max single sector", bps], ["max_instrument_bps", "Max single instrument", bps],
+  ["min_rating_ord", "Minimum rating", (v) => v == null ? "No floor" : RATING[v] || String(v)],
+  ["max_tenor_months", "Max remaining tenor", (v) => v == null ? "No limit" : v + " months"],
+  ["max_duration_milli", "Max modified duration", (v) => v == null ? "No limit" : (v / 1000).toFixed(2) + " years"],
+  ["min_liquid_bps", "Min liquid share", bps], ["cvar_limit_bps", "CVaR limit", bps],
+  ["cure_window_sessions", "Cure window", (v) => v == null ? "–" : v + " sessions"],
+];
+function table(head, rows, empty) {
+  if (!rows.length) return '<div class="empty">' + empty + "</div>";
+  return "<table><thead><tr>" + head.map((h) => "<th" + (h[1] ? ' class="n"' : "") + ">" + h[0] + "</th>").join("") + "</tr></thead><tbody>" +
+    rows.map((r) => "<tr>" + r.map((c, k) => "<td" + (head[k][1] ? ' class="n"' : "") + ">" + c + "</td>").join("") + "</tr>").join("") + "</tbody></table>";
+}
+function openDetail(id, scroll) {
+  selected = id;
+  renderTable();
+  const c = D.clients.find((x) => x.id === id), d = D.detail[id];
+  const box = $("#detail");
+  box.hidden = false;
+  const states = d.states.map((s) => s[2]);
+  const used = [...new Set(states)];
+  const tabs = [
+    ["holdings", "Holdings at close", d.holdings.length],
+    ["trades", "Trades", d.trades.length],
+    ["breaches", "Breach episodes", d.episodes.length],
+    ["cases", "Cases", d.cases.length],
+    ["events", "Client events", d.events.length],
+    ["limits", "Profile limits", null],
+  ];
+  box.innerHTML =
+    '<div class="d-head"><h3>' + esc(id) + '</h3><span class="meta">' + esc(human(c.archetype)) + " · risk tier " + esc(c.tier) +
+      " · final state " + stateTag(c.final) + '</span><button class="close" type="button">Close</button></div>' +
+    '<div class="d-stats">' +
+      "<div>Opening NAV<b>" + inr(c.nav0) + "</b></div><div>Closing NAV<b>" + inr(c.nav1) + "</b></div>" +
+      "<div>Deposits<b>" + inr(c.inflow) + "</b></div><div>Withdrawals<b>" + inr(c.outflow) + "</b></div>" +
+      "<div>Gain after flows<b>" + inr(c.gain) + ' <span class="muted" style="font-weight:400;font-size:13px">' + pct(c.gain_pct) + "</span></b></div>" +
+      "<div>Trading cost<b>" + inr(d.cost) + "</b></div><div>Turnover<b>" + inr(d.turnover) + "</b></div></div>" +
+    (d.notes ? '<div class="d-notes">' + esc(d.notes) + "</div>" : "") +
+    '<div class="chart-block" style="border-top:1px solid var(--grid)"><div class="chart-head"><h3>NAV and compliance state</h3>' +
+      '<span class="note">Shaded sessions had a failing or unknown rule</span><div class="legend">' +
+      '<span><i style="border-color:var(--s1)"></i>NAV</span>' +
+      used.map((s) => '<span><i class="sw" style="background:var(' + (STATES[s] || {c: "--neutral"}).c + ')"></i>' + esc((STATES[s] || {l: human(s)}).l) + "</span>").join("") +
+    '</div></div><div class="chart" id="c-client"></div></div>' +
+    '<div class="tabs" role="tablist">' + tabs.map((t, k) => '<button role="tab" data-t="' + t[0] + '" aria-selected="' + (k === 0) + '">' + t[1] +
+      (t[2] != null ? '<span class="c">' + t[2] + "</span>" : "") + "</button>").join("") + "</div>" +
+    '<div class="tab-body" id="tabbody"></div>';
+  const flowAt = {};
+  d.events.forEach((e) => { if (e.amount != null) flowAt[e.session] = (flowAt[e.session] || []).concat(e); });
+  const stateAt = (i) => { const s = d.states.find((x) => x[0] <= i && i <= x[1]); return s ? s[2] : "COMPLIANT"; };
+  const breachAt = (i) => d.episodes.find((e) => e.start <= i && i <= e.end);
+  detailChart = chart($("#c-client"), {
+    height: 240, extraBottom: 10, yFmt: inrAxis, label: "NAV of " + id,
+    series: [{values: d.nav, color: "var(--s1)"}],
+    bands: d.episodes.map((e) => ({start: e.start, end: e.end})),
+    tip: (i) => {
+      const b = breachAt(i), f = flowAt[i];
+      return '<div class="t">' + sessionLabel(i) + '</div><div class="r"><span>NAV</span><span>' + inr(d.nav[i]) + "</span></div>" +
+        '<div class="r"><span>State</span><span>' + stateTag(stateAt(i)) + "</span></div>" +
+        (b ? '<div class="r"><span>Failing</span><span>' + esc(b.keys.join(", ")) + "</span></div>" : "") +
+        (f ? f.map((e) => '<div class="r"><span>' + esc(human(e.type)) + "</span><span>" + inr(e.amount) + "</span></div>").join("") : "");
+    },
+    after: (svg, api, g) => {
+      d.states.forEach((s) => {
+        const x0 = g.X(s[0]), x1 = g.X(s[1]) + (g.iw / Math.max(1, N - 1));
+        el("rect", {x: x0, y: g.m.t + g.ih + 2, width: Math.max(1.5, Math.min(x1, g.m.l + g.iw) - x0 - 1), height: 6, rx: 1,
+          fill: "var(" + (STATES[s[2]] || {c: "--neutral"}).c + ")"}, svg);
+      });
+    },
+  });
+  const body = $("#tabbody");
+  const show = (t) => {
+    box.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.t === t)));
+    if (t === "holdings") {
+      const tot = d.holdings.reduce((a, h) => a + h[3], 0);
+      body.innerHTML = table([["Instrument"], ["Name"], ["Class"], ["Value", 1], ["Share of holdings", 1]],
+        d.holdings.map((h) => [esc(h[0]), esc(h[1]), esc(human(h[2])), inr(h[3]), tot ? (100 * h[3] / tot).toFixed(1) + "%" : "–"]),
+        "No bond or fund positions at the last session; the account holds cash only.");
+    } else if (t === "trades") {
+      body.innerHTML = table([["Session", 1], ["Date"], ["Side"], ["Instrument"], ["Quantity", 1], ["Price", 1], ["Net amount", 1], ["Fee", 1], ["Basket"]],
+        d.trades.map((r) => [r[0], esc(fmtDate(D.dates[r[0]])), r[1] === "BUY" ? "Buy" : "Sell", esc(r[2]), int(r[3]), esc(Number(r[4]).toFixed(4)), inr(r[5]), inr(r[6]), '<span class="mono muted">' + esc(r[7]) + "</span>"]),
+        "No trades were executed for this client.");
+    } else if (t === "breaches") {
+      body.innerHTML = table([["From", 1], ["To", 1], ["Sessions", 1], ["Failing or unknown rule components"]],
+        d.episodes.map((e) => [e.start, e.end, e.end - e.start + 1, esc(e.keys.join(", "))]),
+        "No end-of-session sweep found a failing or unknown rule.");
+    } else if (t === "cases") {
+      body.innerHTML = table([["Case"], ["Type"], ["Opened", 1], ["Status"], ["Components"], ["Notes"]],
+        d.cases.map((k) => ['<span class="mono">' + esc(k.id) + "</span>", esc(human(k.type)), k.opened, esc(human(k.status)), esc(k.components.join(", ")), esc(k.notes.join(" "))]),
+        "No cases were opened for this client.");
+    } else if (t === "events") {
+      body.innerHTML = table([["Session", 1], ["Date"], ["Event"], ["Amount", 1]],
+        d.events.map((e) => [e.session, esc(fmtDate(D.dates[e.session])), esc(human(e.type)), e.amount == null ? "" : inr(e.amount)]),
+        "No client events (deposits, withdrawals, profile updates).");
+    } else {
+      body.innerHTML = table([["Limit"], ["Value", 1]], LIMITS.map((l) => [l[1], esc(l[2](d.profile[l[0]]))]), "") +
+        '<div class="empty">Permitted asset classes: ' + esc(d.classes.map(human).join(", ") || "none") + "</div>";
+    }
+  };
+  box.querySelector(".tabs").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) show(b.dataset.t); });
+  box.querySelector(".close").addEventListener("click", () => { box.hidden = true; selected = null; renderTable(); history.replaceState(null, "", "#clients"); });
+  show("holdings");
+  history.replaceState(null, "", "#client=" + encodeURIComponent(id));
+  if (scroll) box.scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+/* ---------- verification ---------- */
+(function verification() {
+  const checks = V.checks || [];
+  $("#vlede").textContent = checks.length
+    ? "A separate verifier re-read the evidence in this folder and re-derived each claim below. It shares no code with the simulation except the record formats." +
+      (V.records ? " Records checked: " + int(V.records) + "." : "")
+    : "No verification report was found in this folder. Run atlas verify on it.";
+  const name = (n) => { const m = String(n).match(/^(V\d+)_(.*)$/); return m ? '<span class="mono">' + m[1] + "</span> " + esc(human(m[2])) : esc(n); };
+  $("#checks").innerHTML = checks.length ? "<thead><tr><th>Result</th><th>Check</th><th>What was re-derived</th></tr></thead><tbody>" + checks.map((c) => {
+    const ok = c.status === "PASS";
+    return '<tr><td><span class="status ' + (ok ? "ok" : "bad") + '">' + (ok ? ICON.ok : ICON.bad) + esc(ok ? "Pass" : human(c.status)) + "</span></td><td>" + name(c.name) +
+      "</td><td>" + esc(c.detail) + (c.first_failing_seq != null ? ' <span class="muted">(first failing record ' + esc(c.first_failing_seq) + ")</span>" : "") + "</td></tr>";
+  }).join("") + "</tbody>" : "";
+  const ni = V.not_implemented || [];
+  $("#notimpl").innerHTML = ni.length
+    ? '<span class="status na">' + ICON.na + "Not checked</span> " + ni.map((x) => { const m = String(x).match(/^(V\d+)_([A-Z0-9_]+)(.*)$/);
+      return m ? '<span class="mono">' + m[1] + "</span> " + esc(human(m[2]) + m[3]) : esc(x); }).join("; ") + ". These are stated as gaps, not passes."
+    : "Every planned check ran.";
+})();
+
+/* ---------- provenance ---------- */
+(function provenance() {
+  const rows = [
+    ["Logical ledger hash", '<span class="mono">' + esc(R.logical_hash) + "</span>"],
+    ["Evidence hash", '<span class="mono">' + esc(R.evidence_hash) + "</span>"],
+    ["Signing key id", '<span class="mono">' + esc(R.key_id) + "</span>"],
+    ["Code commit", '<span class="mono">' + esc(R.commit) + "</span>"],
+    ["Ledger records", int(R.records)],
+    ["Master seed", esc(R.seed)],
+    ["Workers", esc(R.workers)],
+    ["Run wall time", R.wall_seconds != null ? Number(R.wall_seconds).toFixed(1) + " s" : "–"],
+    ["Run status", esc(R.status)],
+  ];
+  $("#prov").innerHTML = rows.map((r) => "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>").join("");
+})();
+
+const m0 = location.hash.match(/^#client=(.+)$/);
+if (m0 && D.detail[decodeURIComponent(m0[1])]) openDetail(decodeURIComponent(m0[1]), true);
+</script>
+</body>
+</html>

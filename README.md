@@ -38,6 +38,12 @@ golden hash: MATCH <logical ledger hash>
 ```
 
 Without Docker: `make run-local` (needs [uv](https://docs.astral.sh/uv/)).
+
+`results/report.html` is a single offline page built only from the package files: book NAV
+against capital in, accounts in breach and invested share per session, breaches by rule, a
+client table with per-client detail (NAV path, compliance states, holdings, trades, cases),
+the verifier's checks and gaps, and the run's hashes. Open it in any browser; it makes no
+network requests.
 `scripts/run_clean_container.sh` clones a commit into a temporary directory, builds, runs and
 prints the timings.
 
