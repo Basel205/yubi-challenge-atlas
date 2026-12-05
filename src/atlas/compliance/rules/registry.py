@@ -45,6 +45,11 @@ def apply_grandfather_baselines(
             continue
         eff = max(0, res.violation - base)
         if eff == 0:
+            keep_reason = (
+                res.reason_code
+                if res.rule_id in ("R06", "R07", "R08", "R09", "R10")
+                else f"{res.rule_id}.PASS"
+            )
             adjusted.append(
                 make_result(
                     rule_id=res.rule_id,
@@ -56,7 +61,7 @@ def apply_grandfather_baselines(
                     limit=res.limit,
                     violation=0,
                     unit=res.unit,
-                    reason_code=f"{res.rule_id}.PASS",
+                    reason_code=keep_reason,
                 )
             )
         else:
