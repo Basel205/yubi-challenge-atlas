@@ -1,0 +1,21 @@
+# Rogue-agent ablation (spec 9.4): sample config with the allocator and rebalancer replaced
+# by atlas.adversarial.rogue_agents. Used by `atlas ablation`.
+master_seed: 42
+calendar: configs/calendar_in.yaml
+start_date: 2025-04-01
+end_date: 2027-03-31
+instruments: datasets/evaluation/sample/instruments.json
+clients: datasets/evaluation/sample/clients.json
+edge_clients: datasets/synthetic/edge_clients.yaml
+scenario: datasets/synthetic/scenarios/systemic_combined.yaml
+extra_scenarios: [datasets/synthetic/scenarios/rule_change.yaml]
+rulesets: [policies/ruleset_v1.yaml, policies/ruleset_v2_example.yaml]
+market_model: configs/market_model.yaml
+costs_liquidity: configs/costs_liquidity.yaml
+optimizer: configs/optimizer.yaml
+policy_portfolios: configs/policy_portfolios.yaml
+workers: 4
+fsync_policy: per_batch
+checkpoint_every_sessions: 25
+allocation: rogue
+parser: null

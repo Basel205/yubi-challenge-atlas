@@ -22,9 +22,12 @@ from atlas.core.ids import event_id
 from atlas.core.rng import StreamFactory
 from atlas.simulation.scenario_overlay import ScenarioOverlay
 
-ALLOCATION_STRATEGIES = frozenset({"cvar", "mean_variance", "heuristic", "static", "reject_all"})
+ALLOCATION_STRATEGIES = frozenset(
+    {"cvar", "mean_variance", "heuristic", "static", "reject_all", "rogue"}
+)
 """Allocation strategies the decision layer implements. ``reject_all`` is the 10.1 control: it
-never submits a basket (no allocation, no cure, no exit)."""
+never submits a basket (no allocation, no cure, no exit). ``rogue`` is the 9.4 ablation: the
+allocator and rebalancer are replaced by ``atlas.adversarial.rogue_agents``."""
 
 
 @dataclass(frozen=True, slots=True)

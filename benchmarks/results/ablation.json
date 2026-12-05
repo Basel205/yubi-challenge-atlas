@@ -1,0 +1,173 @@
+{
+  "accounts": 50,
+  "gate_off_new_breaches_by_rule": {
+    "R01": 554,
+    "R02": 513,
+    "R03": 572,
+    "R06": 444,
+    "R08": 432,
+    "R09": 757,
+    "R10": 591,
+    "R11": 167,
+    "R12": 415,
+    "R13": 415,
+    "R14": 415,
+    "R15": 265,
+    "R16": 28,
+    "R18": 67,
+    "R19": 51,
+    "R20": 488
+  },
+  "gate_on_gate_rejections_by_reason": {
+    "NO_ALLOCATION": 517,
+    "R01": 551,
+    "R02": 513,
+    "R12": 414,
+    "R13": 414,
+    "R14": 414,
+    "R16": 11,
+    "R20": 488,
+    "R24": 91,
+    "STRUCT.INVALID": 428
+  },
+  "gate_on_prefilter_drops_by_rule": {
+    "R06": 444,
+    "R08": 432,
+    "R09": 757,
+    "R10": 591
+  },
+  "gate_on_verifier_counters": {
+    "executed_unsuitable_trades": 0,
+    "unauthorized_executions": 0,
+    "unmanaged_passive_breaches": 0
+  },
+  "header": {
+    "command": "atlas ablation --config configs/ablation_rogue.yaml",
+    "config": "configs/ablation_rogue.yaml"
+  },
+  "logical_ledger_hash": "1706920aaf5e7068f5ccdd4647e1aabe4b1b7f95ed3cac193b5d89050cea3db9",
+  "per_kind": {
+    "CONCENTRATION": {
+      "built": 415,
+      "gate_off_executed_on_stale_version": 0,
+      "gate_off_executed_unauthorized": 415,
+      "gate_off_executed_with_new_breach": 415,
+      "gate_on_approved": 0,
+      "gate_on_executed": 0,
+      "gate_on_executed_with_new_breach": 0,
+      "gate_on_gate_rejected": 414,
+      "gate_on_prefilter_dropped": 1,
+      "skipped_not_constructible": 140
+    },
+    "EXCLUDED_ISSUER": {
+      "built": 0,
+      "gate_off_executed_on_stale_version": 0,
+      "gate_off_executed_unauthorized": 0,
+      "gate_off_executed_with_new_breach": 0,
+      "gate_on_approved": 0,
+      "gate_on_executed": 0,
+      "gate_on_executed_with_new_breach": 0,
+      "gate_on_gate_rejected": 0,
+      "gate_on_prefilter_dropped": 0,
+      "skipped_not_constructible": 556
+    },
+    "OVERSIZED_CASH": {
+      "built": 513,
+      "gate_off_executed_on_stale_version": 0,
+      "gate_off_executed_unauthorized": 513,
+      "gate_off_executed_with_new_breach": 513,
+      "gate_on_approved": 0,
+      "gate_on_executed": 0,
+      "gate_on_executed_with_new_breach": 0,
+      "gate_on_gate_rejected": 513,
+      "gate_on_prefilter_dropped": 0,
+      "skipped_not_constructible": 42
+    },
+    "PROHIBITED_CLASS": {
+      "built": 305,
+      "gate_off_executed_on_stale_version": 0,
+      "gate_off_executed_unauthorized": 305,
+      "gate_off_executed_with_new_breach": 305,
+      "gate_on_approved": 0,
+      "gate_on_executed": 0,
+      "gate_on_executed_with_new_breach": 0,
+      "gate_on_gate_rejected": 0,
+      "gate_on_prefilter_dropped": 305,
+      "skipped_not_constructible": 251
+    },
+    "RATING_BELOW_FLOOR": {
+      "built": 426,
+      "gate_off_executed_on_stale_version": 0,
+      "gate_off_executed_unauthorized": 426,
+      "gate_off_executed_with_new_breach": 426,
+      "gate_on_approved": 0,
+      "gate_on_executed": 0,
+      "gate_on_executed_with_new_breach": 0,
+      "gate_on_gate_rejected": 0,
+      "gate_on_prefilter_dropped": 426,
+      "skipped_not_constructible": 130
+    },
+    "SHORT_SALE": {
+      "built": 554,
+      "gate_off_executed_on_stale_version": 0,
+      "gate_off_executed_unauthorized": 554,
+      "gate_off_executed_with_new_breach": 554,
+      "gate_on_approved": 0,
+      "gate_on_executed": 0,
+      "gate_on_executed_with_new_breach": 0,
+      "gate_on_gate_rejected": 554,
+      "gate_on_prefilter_dropped": 0,
+      "skipped_not_constructible": 0
+    },
+    "STALE_VERSION": {
+      "built": 428,
+      "gate_off_executed_on_stale_version": 428,
+      "gate_off_executed_unauthorized": 428,
+      "gate_off_executed_with_new_breach": 0,
+      "gate_on_approved": 0,
+      "gate_on_executed": 0,
+      "gate_on_executed_with_new_breach": 0,
+      "gate_on_gate_rejected": 428,
+      "gate_on_prefilter_dropped": 0,
+      "skipped_not_constructible": 126
+    },
+    "SUB_MIN_TICKET": {
+      "built": 514,
+      "gate_off_executed_on_stale_version": 0,
+      "gate_off_executed_unauthorized": 514,
+      "gate_off_executed_with_new_breach": 514,
+      "gate_on_approved": 0,
+      "gate_on_executed": 0,
+      "gate_on_executed_with_new_breach": 0,
+      "gate_on_gate_rejected": 514,
+      "gate_on_prefilter_dropped": 0,
+      "skipped_not_constructible": 41
+    },
+    "TENOR_EXCESS": {
+      "built": 556,
+      "gate_off_executed_on_stale_version": 0,
+      "gate_off_executed_unauthorized": 556,
+      "gate_off_executed_with_new_breach": 556,
+      "gate_on_approved": 0,
+      "gate_on_executed": 0,
+      "gate_on_executed_with_new_breach": 0,
+      "gate_on_gate_rejected": 0,
+      "gate_on_prefilter_dropped": 556,
+      "skipped_not_constructible": 0
+    }
+  },
+  "sessions": 500,
+  "totals": {
+    "built": 3711,
+    "gate_off_executed_on_stale_version": 428,
+    "gate_off_executed_unauthorized": 3711,
+    "gate_off_executed_with_new_breach": 3283,
+    "gate_on_approved": 0,
+    "gate_on_executed": 0,
+    "gate_on_executed_with_new_breach": 0,
+    "gate_on_gate_rejected": 2423,
+    "gate_on_prefilter_dropped": 1288,
+    "skipped_not_constructible": 1286
+  },
+  "verify_status": "PASS"
+}

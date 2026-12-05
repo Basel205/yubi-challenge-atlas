@@ -75,12 +75,13 @@ class AllocationAgent:
                     cur_w_bps[iid] = (val * 10_000) // ctx.nav_paise
         cur_w_bps["CASH"] = max(0, 10_000 - sum(cur_w_bps.values()))
 
-        # reject_all control (10.1) never proposes a target; skip the optimizer entirely
-        if ctx.strategy == "reject_all":
+        # reject_all control (10.1) and the rogue ablation (9.4) never propose a target;
+        # skip the optimizer entirely
+        if ctx.strategy in ("reject_all", "rogue"):
             return AllocationOutput(
                 payload=None,
                 trigger_codes=(),
-                trace=(trace_step("ALLOCATION", "reject_all"),),
+                trace=(trace_step("ALLOCATION", ctx.strategy),),
             )
 
         # Static strategy allocates on session 0 only and holds thereafter (10.1)

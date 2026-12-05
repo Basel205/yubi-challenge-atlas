@@ -427,6 +427,14 @@ def run_simulation(
         b"".join(canonical_bytes(r) + b"\n" for r in all_trade_rows)
     )
 
+    if cfg.strategy == "rogue":
+        # Rogue ablation (9.4): gate-off counterfactual rows; not evidence, not in the manifest.
+        (out_dir / "rogue_sandbox.jsonl").write_text(
+            "".join(json.dumps(r, sort_keys=True) + "\n" for r in rt.rogue_sandbox_rows),
+            encoding="utf-8",
+            newline="\n",
+        )
+
     if resume and completed_sessions > 0:
         all_compliance_rows = _extract_compliance_rows_from_ledger(all_records)
     (out_dir / "compliance_events.jsonl").write_bytes(

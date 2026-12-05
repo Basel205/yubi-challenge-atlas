@@ -4,6 +4,7 @@ from pathlib import Path
 
 import typer
 
+from atlas.evaluation.ablation import run_ablation, write_ablation
 from atlas.evaluation.benchmark import run_benchmark, write_results
 from atlas.orchestration.config import load_run_config
 from atlas.orchestration.runner import run_simulation
@@ -116,6 +117,39 @@ def benchmark(
     typer.echo(f"{json_path}\n{md_path}")
     if any(r.metrics.verify_status != "PASS" for r in runs):
         typer.echo("benchmark: a run failed independent verification", err=True)
+        raise typer.Exit(1)
+
+
+@app.command()
+def ablation(
+    config: Path = typer.Option(Path("configs/ablation_rogue.yaml"), exists=True),
+    sessions: int | None = typer.Option(None, min=1),
+    workers: int | None = typer.Option(None, min=1),
+    run_dir: Path = typer.Option(Path("results/ablation_rogue")),
+    out: Path = typer.Option(Path("benchmarks/results")),
+) -> None:
+    """Rogue-agent ablation (9.4): gate on versus the gate-off sandbox counterfactual."""
+    command = f"atlas ablation --config {config.as_posix()}" + (
+        f" --sessions {sessions}" if sessions else ""
+    )
+    try:
+        report = run_ablation(config=config, run_dir=run_dir, sessions=sessions, workers=workers)
+    except (OSError, ValueError) as exc:
+        typer.echo(f"input error: {exc}", err=True)
+        raise typer.Exit(3) from exc
+    json_path, md_path = write_ablation(
+        report, out_dir=out, header={"command": command, "config": config.as_posix()}
+    )
+    typer.echo(f"{json_path}\n{md_path}")
+    counters = report["gate_on_verifier_counters"]
+    totals = report["totals"]
+    assert isinstance(counters, dict) and isinstance(totals, dict)
+    if (
+        report["verify_status"] != "PASS"
+        or any(counters.values())
+        or totals["gate_on_executed_with_new_breach"]
+    ):
+        typer.echo("ablation: the gate-on run executed a violation", err=True)
         raise typer.Exit(1)
 
 

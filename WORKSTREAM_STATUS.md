@@ -62,12 +62,13 @@ failing lint and type checks. That is no longer true.
 | M5 no-hardcoded-ids, out-of-sample | Done | `tests/test_no_hardcoded_ids.py` scans every string literal in `src/` against the 164 ids in `datasets/` and the id patterns: 0 hits. `configs/out_of_sample.yaml` (seed 7777, OOS universe, clients and scenario, ruleset v1 only, no edge-client events). `tests/out_of_sample/` runs 30 sessions: verify PASS, counters 0, trades only `OOS*` instruments. Full 500-session OOS run recorded below. |
 | M6 quick benchmark | Done | `atlas benchmark` (`src/atlas/evaluation/`), `make benchmark`. `reject_all`, `static_policy`, `atlas_cvar` x seeds 1000 to 1002 x 500 sessions: all 9 packages verify PASS, all safety counters 0. Results: `benchmarks/results/quick_benchmark.{md,json}` (code `6f5b876`). `atlas_mv` is implemented but not run. |
 | M7 delivery | Done (pending candidate review) | Done: `scripts/run_clean_container.sh`, `freeze_commit.sh`, `check_submission_words.py` (committed inside `6f5b876` by mistake, together with the rename fix), audit log (4 real entries), README. `SUBMISSION.md` drafted (605 words, needs candidate approval; commit hash set at freeze). Clean clone via `run_clean_container.sh` at `7c628ee` (idle host, named volume): build 19.6 s, container 120.6 s, total 140.2 s, golden MATCH, exit 0. Total budget 180 s met; container budget 90 s not met. |
+| S1 rogue-agent ablation | Done | `atlas ablation` (`src/atlas/adversarial/rogue_agents.py`, `src/atlas/evaluation/unconstrained_sandbox.py`, `ablation.py`; `configs/ablation_rogue.yaml`). 500 sessions, 50 accounts: 3,711 rogue baskets in 8 attack kinds. Gate on: 1,288 prefilter drops, 2,423 gate rejections, 0 approved, 0 executed; verifier counters 0/0/0. Gate off (per-basket reference counterfactual, not compounded): 3,711 executed without authorization, 3,283 with a new rule breach, 428 on a stale version. `EXCLUDED_ISSUER` was never constructible (no excluded issuer or sector is quoted). Cross-account and replay attacks are not injected (covered by R05 tests). Results: `benchmarks/results/ablation.{md,json}`. Golden hash unchanged (MATCH). |
 
 ## Known gaps (not to be claimed in SUBMISSION.md)
 
 - V7 does not recompute post-trade rule measures (needs V5); V8 checks recorded sweeps and
   does not re-run them. Both limits are stated in `docs/verification_plan.md`.
-- Container timing is not measured yet (M7; Docker Desktop is now running).
+- Container budget of 90 s is not met (120.6 s measured in M7).
 
 ## Candidate inputs (resolved 2026-12-05)
 

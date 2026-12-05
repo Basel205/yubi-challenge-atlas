@@ -14,6 +14,7 @@ from atlas.accounting.postings import (
     post_settlement,
 )
 from atlas.accounting.reconciliation import verify_account_identities
+from atlas.adversarial.rogue_agents import build_rogue_basket, select_attack
 from atlas.compliance.approvals import ApprovedBasket
 from atlas.compliance.engine import ComplianceEngine
 from atlas.compliance.rule_change import compute_account_activation_baselines
@@ -54,6 +55,7 @@ from atlas.data_quality.valuation_policy import apply_valuation_policy
 from atlas.domain.account import AccountState
 from atlas.domain.market import AgentView, MarketSnapshot
 from atlas.escalation.service import EscalationService
+from atlas.evaluation.unconstrained_sandbox import sandbox_execute
 from atlas.execution.executor import BasketExecutionOutcome, Executor
 from atlas.execution.idempotency import IdempotencyRegistry
 from atlas.ledger.projection import apply_record, build_instrument_metadata
@@ -108,6 +110,7 @@ class SessionRuntimeState:
     pending_cash_purpose: set[str] = field(default_factory=set)
     last_attempted_cure_baskets: dict[str, tuple[str, ...]] = field(default_factory=dict)
     seen_events: list[Event] = field(default_factory=list)
+    rogue_sandbox_rows: list[dict[str, object]] = field(default_factory=list)
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,6 +121,69 @@ class SessionArtifacts:
     compliance_rows: tuple[dict[str, object], ...]
     executed_baskets_by_approval: Mapping[str, TradeBasket]
     scenario_matrix: ScenarioMatrix
+
+
+_ROGUE_KEEPS = (Purpose.CURE, Purpose.EXIT)
+
+
+def _inject_rogue(
+    *,
+    proposals: list[tuple[TradeBasket, tuple[str, ...]]],
+    account: AccountState,
+    account_index: int,
+    nav_paise: int,
+    book: InstrumentBook,
+    snapshot: MarketSnapshot,
+    rt: SessionRuntimeState,
+    session: int,
+    session_date: date,
+    costs_config: Mapping[str, object],
+) -> list[tuple[TradeBasket, tuple[str, ...]]]:
+    """Rogue ablation (9.4): replace allocator/rebalancer proposals with an illegal basket.
+
+    Cure and exit proposals are kept so passive-breach handling is unchanged. On a scheduled
+    session with no cure or exit pending, one rogue basket is added and its gate-off
+    counterfactual is recorded in ``rt.rogue_sandbox_rows`` (never in the ledger).
+    """
+    kept = [item for item in proposals if item[0].purpose in _ROGUE_KEEPS]
+    if kept:
+        return kept
+    kind = select_attack(session, account_index)
+    if kind is None:
+        return kept
+    basket = build_rogue_basket(
+        kind=kind,
+        account=account,
+        nav_paise=nav_paise,
+        book=book,
+        snapshot=snapshot,
+        session=session,
+        session_date=session_date,
+    )
+    if basket is None:
+        rt.rogue_sandbox_rows.append(
+            {
+                "session": session,
+                "account_id": account.account_id,
+                "kind": kind,
+                "skipped": True,
+            }
+        )
+        return kept
+    rt.rogue_sandbox_rows.append(
+        sandbox_execute(
+            basket=basket,
+            kind=kind,
+            account=account,
+            book=book,
+            snapshot=snapshot,
+            ruleset=rt.active_ruleset,
+            session=session,
+            session_date=session_date,
+            costs_config=costs_config,
+        )
+    )
+    return [(basket, (f"ROGUE:{kind}",))]
 
 
 def _assert_overlay_and_commit(
@@ -845,6 +911,7 @@ def run_single_session(
     bus = MessageBus()
 
     selected_baskets: list[TradeBasket] = []
+    account_index = {acct_id: i for i, acct_id in enumerate(sorted(rt.accounts))}
     for res in step5_results:
         cid = res.account_id
         for role, mtype, pl_obj, tr in res.bus_records:
@@ -901,9 +968,24 @@ def run_single_session(
         else:
             rt.last_attempted_cure_baskets.pop(cid, None)
 
-        if res.proposals and submit:
+        proposals = list(res.proposals)
+        if strategy == "rogue":
+            proposals = _inject_rogue(
+                proposals=proposals,
+                account=rt.accounts[cid],
+                account_index=account_index[cid],
+                nav_paise=navs_by_acct[cid],
+                book=book,
+                snapshot=snapshot,
+                rt=rt,
+                session=session,
+                session_date=session_date,
+                costs_config=costs_config,
+            )
+
+        if proposals and submit:
             ordered_props = sorted(
-                res.proposals,
+                proposals,
                 key=lambda item: (_PURPOSE_PRIORITY.get(item[0].purpose, 99), item[0].basket_id),
             )
             chosen_basket, chosen_trace = ordered_props[0]
