@@ -30,7 +30,7 @@ def compute_max_ratio_utilization_bps(
     metrics: AccountMetrics,
 ) -> int:
     """Compute highest utilization in bps across upper-bound ratio and duration rules (6.6)."""
-    nav = metrics.valuation.nav_paise
+    nav = metrics.nav_paise
     if nav <= 0:
         return 0
     max_util = 0

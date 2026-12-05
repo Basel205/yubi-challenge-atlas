@@ -121,7 +121,7 @@ def evaluate_exposure_rules(
     """Evaluate R11, R12, R13, R14, R15, and R18 (exact cross-multiplication)."""
     results: list[RuleResult] = []
     profile = account.profile
-    nav = metrics.valuation.nav_paise
+    nav = metrics.nav_paise
 
     # R11: Growth-asset cap
     r11 = rule_enabled(ruleset, "R11")

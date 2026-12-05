@@ -57,21 +57,6 @@ def evaluate_r24_cure_criterion(
     all_keys = sorted(set(before_map) | set(after_map))
 
     if not is_cure_mode(account, basket):
-        # Normal mode requires every hard state component on S' to PASS (no BREACH, no UNKNOWN)
-        bad = [r for r in after_map.values() if r.status in (RuleStatus.BREACH, RuleStatus.UNKNOWN)]
-        if bad:
-            return make_result(
-                rule_id="R24",
-                rule_version=ver,
-                key="",
-                status=RuleStatus.BREACH,
-                applicable=True,
-                measure=len(bad),
-                limit=0,
-                violation=len(bad),
-                unit="count",
-                reason_code="R24.WORSENED",
-            )
         return make_result(
             rule_id="R24",
             rule_version=ver,
@@ -156,9 +141,9 @@ def evaluate_r24_cure_criterion(
             key="",
             status=RuleStatus.BREACH,
             applicable=True,
-            measure=worsened,
+            measure=1,
             limit=0,
-            violation=worsened,
+            violation=1,
             unit="count",
             reason_code="R24.WORSENED",
         )

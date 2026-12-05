@@ -205,7 +205,11 @@ def evaluate_eligibility_rules(
                 )
             )
         else:
-            rating_ord = q.rating_ord if q is not None else None
+            rating_ord = (
+                q.rating_ord
+                if (q is not None and q.rating_available_session <= metrics.session)
+                else None
+            )
             if rating_ord is None:
                 results.append(
                     make_result(
