@@ -1,5 +1,13 @@
 {
   "by_module": {
+    "src/atlas/compliance/cure_validation.py": {
+      "equivalent": 18,
+      "errors": 0,
+      "killed": 108,
+      "score": 1.0,
+      "survived": 0,
+      "total": 126
+    },
     "src/atlas/compliance/rules/eligibility_rules.py": {
       "equivalent": 34,
       "errors": 0,
@@ -63,64 +71,72 @@
       "score": 1.0,
       "survived": 0,
       "total": 49
+    },
+    "src/atlas/liquidity/pro_rata.py": {
+      "equivalent": 8,
+      "errors": 0,
+      "killed": 39,
+      "score": 1.0,
+      "survived": 0,
+      "total": 47
     }
   },
   "by_operator": {
     "ADD_SUB_SWAP": {
       "equivalent": 0,
       "errors": 0,
-      "killed": 12,
+      "killed": 17,
       "score": 1.0,
       "survived": 0,
-      "total": 12
+      "total": 17
     },
     "AND_OR_SWAP": {
       "equivalent": 0,
       "errors": 0,
-      "killed": 38,
+      "killed": 53,
       "score": 1.0,
       "survived": 0,
-      "total": 38
+      "total": 53
     },
     "CMP_SWAP": {
-      "equivalent": 9,
+      "equivalent": 13,
       "errors": 0,
-      "killed": 61,
+      "killed": 84,
       "score": 1.0,
       "survived": 0,
-      "total": 70
+      "total": 97
     },
     "CONST_MINUS_ONE": {
-      "equivalent": 66,
+      "equivalent": 77,
       "errors": 0,
-      "killed": 97,
+      "killed": 128,
       "score": 1.0,
       "survived": 0,
-      "total": 163
+      "total": 205
     },
     "CONST_PLUS_ONE": {
-      "equivalent": 55,
+      "equivalent": 59,
       "errors": 0,
-      "killed": 108,
+      "killed": 146,
       "score": 1.0,
       "survived": 0,
-      "total": 163
+      "total": 205
     },
     "DROP_CONJUNCT": {
-      "equivalent": 6,
+      "equivalent": 13,
       "errors": 0,
-      "killed": 26,
+      "killed": 48,
       "score": 1.0,
       "survived": 0,
-      "total": 32
+      "total": 61
     },
     "RETURN_PASS": {
       "equivalent": 0,
       "errors": 0,
-      "killed": 52,
+      "killed": 65,
       "score": 1.0,
       "survived": 0,
-      "total": 52
+      "total": 65
     }
   },
   "equivalent": [
@@ -1465,6 +1481,266 @@
       "status": "EQUIVALENT"
     },
     {
+      "line": 76,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if basket.purpose not in (Purpose.CURE, Purpose.EXIT) and has_buy: return make_result(rule_id='R24', rule_version=ver, key='', status=RuleStatus.BREACH, applica",
+      "operator": "DROP_CONJUNCT",
+      "original": "account.compliance_state in _BREACH_STATES and basket.purpose not in (Purpose.CURE, Purpose.EXIT) and has_buy",
+      "reason": "outside a breach state is_cure_mode holds only for a CURE or EXIT basket, so the purpose conjunct is already false and dropping the state conjunct changes nothing",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 158,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if va < vb: improved = True break",
+      "operator": "DROP_CONJUNCT",
+      "original": "vb > 0 and va < vb",
+      "reason": "va is a violation (>= 0), so va < vb already implies vb > 0; with vb = 0 the improvement would need va < 0",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 133,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.violation if rb is not None else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "rb is not None and rb.status == RuleStatus.BREACH",
+      "reason": "RuleResult rejects a non-zero violation on a PASS or UNKNOWN result, so reading the violation without the BREACH test gives the same 0",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 134,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "ra is not None and ra.status == RuleStatus.BREACH",
+      "reason": "RuleResult rejects a non-zero violation on a PASS or UNKNOWN result, so reading the violation without the BREACH test gives the same 0",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 134,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None and ra.status == RuleStatus.BREACH else -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "violations are non-negative, so a default of 0 or -1 for a non-breach component gives the same answer in va > vb and in vb > 0 and va < vb",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 136,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "worsened += 2",
+      "operator": "CONST_PLUS_ONE",
+      "original": "1",
+      "reason": "worsened is only tested for > 0 and is not reported, so the step size is unseen",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 156,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.violation if rb is not None else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "rb is not None and rb.status == RuleStatus.BREACH",
+      "reason": "RuleResult rejects a non-zero violation on a PASS or UNKNOWN result, so reading the violation without the BREACH test gives the same 0",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 156,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.violation if rb is not None and rb.status == RuleStatus.BREACH else -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "violations are non-negative, so a default of 0 or -1 for a non-breach component gives the same answer in va > vb and in vb > 0 and va < vb",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 157,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "ra is not None and ra.status == RuleStatus.BREACH",
+      "reason": "RuleResult rejects a non-zero violation on a PASS or UNKNOWN result, so reading the violation without the BREACH test gives the same 0",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 157,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None and ra.status == RuleStatus.BREACH else -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "violations are non-negative, so a default of 0 or -1 for a non-breach component gives the same answer in va > vb and in vb > 0 and va < vb",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 158,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "vb >= 0",
+      "operator": "CMP_SWAP",
+      "original": "vb > 0",
+      "reason": "va is a violation (>= 0), so va < vb already implies vb > 0; with vb = 0 the improvement would need va < 0",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 191,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "make_result forces violation to 0 unless the status is BREACH, so the constant on a PASS or UNKNOWN result is never observed",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 191,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "make_result forces violation to 0 unless the status is BREACH, so the constant on a PASS or UNKNOWN result is never observed",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 50,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "make_result forces violation to 0 unless the status is BREACH, so the constant on a PASS or UNKNOWN result is never observed",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 50,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "make_result forces violation to 0 unless the status is BREACH, so the constant on a PASS or UNKNOWN result is never observed",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 68,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "make_result forces violation to 0 unless the status is BREACH, so the constant on a PASS or UNKNOWN result is never observed",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 68,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "make_result forces violation to 0 unless the status is BREACH, so the constant on a PASS or UNKNOWN result is never observed",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 158,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "vb > -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "va is a violation (>= 0), so va < vb already implies vb > 0; with vb = 0 the improvement would need va < 0",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 19,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "held_quantity: int = -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "the check runs only for qty > 0, so qty == held_quantity already implies held_quantity > 0 (and a default of -1 can never equal qty)",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 40,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "capacity_units < 0",
+      "operator": "CMP_SWAP",
+      "original": "capacity_units <= 0",
+      "reason": "equivalent for demands from TradeLeg quantities (>= 1): at capacity 0 the general path gives every account 0 and keeps the cursor, as the early return does",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 92,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "qty < 0",
+      "operator": "CMP_SWAP",
+      "original": "qty <= 0",
+      "reason": "a zero allocation has value 0; zeroing it below the minimum ticket leaves it 0, as skipping it does",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "is_full_sell = side == Side.SELL and qty == d.held_quantity",
+      "operator": "DROP_CONJUNCT",
+      "original": "side == Side.SELL and qty == d.held_quantity and d.held_quantity > 0",
+      "reason": "the check runs only for qty > 0, so qty == held_quantity already implies held_quantity > 0 (and a default of -1 can never equal qty)",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 40,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "capacity_units <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "equivalent for demands from TradeLeg quantities (>= 1): at capacity 0 the general path gives every account 0 and keeps the cursor, as the early return does",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 92,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "qty <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "a zero allocation has value 0; zeroing it below the minimum ticket leaves it 0, as skipping it does",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "d.held_quantity >= 0",
+      "operator": "CMP_SWAP",
+      "original": "d.held_quantity > 0",
+      "reason": "the check runs only for qty > 0, so qty == held_quantity already implies held_quantity > 0 (and a default of -1 can never equal qty)",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "d.held_quantity > -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "the check runs only for qty > 0, so qty == held_quantity already implies held_quantity > 0 (and a default of -1 can never equal qty)",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
       "line": 91,
       "module": "src/atlas/execution/validation.py",
       "mutated": "if r is not None and r.side == leg.side and reservations.check_unconsumed(session=session, res_id=rid, instrument_id=leg.instrument_id, side=leg.side, account_i",
@@ -1495,7 +1771,7 @@
       "operator": "AND_OR_SWAP",
       "original": "r08 is None or r08_limit is None",
       "reason": "",
-      "seconds": 6.63,
+      "seconds": 6.65,
       "status": "KILLED"
     },
     {
@@ -1505,7 +1781,7 @@
       "operator": "AND_OR_SWAP",
       "original": "r09 is None or r09_limit is None",
       "reason": "",
-      "seconds": 6.73,
+      "seconds": 6.78,
       "status": "KILLED"
     },
     {
@@ -1515,7 +1791,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.31,
+      "seconds": 3.45,
       "status": "KILLED"
     },
     {
@@ -1525,7 +1801,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.37,
+      "seconds": 3.48,
       "status": "KILLED"
     },
     {
@@ -1535,7 +1811,7 @@
       "operator": "AND_OR_SWAP",
       "original": "iid in metrics.position_values and inst.asset_class not in permitted_classes",
       "reason": "",
-      "seconds": 3.26,
+      "seconds": 3.38,
       "status": "KILLED"
     },
     {
@@ -1545,7 +1821,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "iid in metrics.position_values and inst.asset_class not in permitted_classes",
       "reason": "",
-      "seconds": 9.08,
+      "seconds": 9.05,
       "status": "KILLED"
     },
     {
@@ -1555,7 +1831,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "iid in metrics.position_values and inst.asset_class not in permitted_classes",
       "reason": "",
-      "seconds": 3.02,
+      "seconds": 3.15,
       "status": "KILLED"
     },
     {
@@ -1565,7 +1841,7 @@
       "operator": "AND_OR_SWAP",
       "original": "iid in metrics.position_values and inst.issuer_id in excluded_issuers",
       "reason": "",
-      "seconds": 3.11,
+      "seconds": 3.09,
       "status": "KILLED"
     },
     {
@@ -1575,7 +1851,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "iid in metrics.position_values and inst.issuer_id in excluded_issuers",
       "reason": "",
-      "seconds": 12.21,
+      "seconds": 12.11,
       "status": "KILLED"
     },
     {
@@ -1585,7 +1861,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "iid in metrics.position_values and inst.issuer_id in excluded_issuers",
       "reason": "",
-      "seconds": 3.02,
+      "seconds": 3.08,
       "status": "KILLED"
     },
     {
@@ -1595,7 +1871,7 @@
       "operator": "AND_OR_SWAP",
       "original": "inst.risk_level > profile.risk_tier and iid in metrics.position_values",
       "reason": "",
-      "seconds": 3.09,
+      "seconds": 3.14,
       "status": "KILLED"
     },
     {
@@ -1605,7 +1881,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "inst.risk_level > profile.risk_tier and iid in metrics.position_values",
       "reason": "",
-      "seconds": 2.98,
+      "seconds": 3.1,
       "status": "KILLED"
     },
     {
@@ -1615,7 +1891,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "inst.risk_level > profile.risk_tier and iid in metrics.position_values",
       "reason": "",
-      "seconds": 8.81,
+      "seconds": 8.94,
       "status": "KILLED"
     },
     {
@@ -1625,7 +1901,7 @@
       "operator": "AND_OR_SWAP",
       "original": "key_universe or ()",
       "reason": "",
-      "seconds": 3.06,
+      "seconds": 3.04,
       "status": "KILLED"
     },
     {
@@ -1635,7 +1911,7 @@
       "operator": "AND_OR_SWAP",
       "original": "iid in metrics.position_values and inst.sector in excluded_sectors",
       "reason": "",
-      "seconds": 3.06,
+      "seconds": 3.12,
       "status": "KILLED"
     },
     {
@@ -1645,7 +1921,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "iid in metrics.position_values and inst.sector in excluded_sectors",
       "reason": "",
-      "seconds": 9.25,
+      "seconds": 9.24,
       "status": "KILLED"
     },
     {
@@ -1655,7 +1931,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "iid in metrics.position_values and inst.sector in excluded_sectors",
       "reason": "",
-      "seconds": 3.02,
+      "seconds": 3.06,
       "status": "KILLED"
     },
     {
@@ -1665,7 +1941,7 @@
       "operator": "AND_OR_SWAP",
       "original": "inst.maturity_date is None or iid not in metrics.position_values",
       "reason": "",
-      "seconds": 3.16,
+      "seconds": 3.17,
       "status": "KILLED"
     },
     {
@@ -1675,7 +1951,7 @@
       "operator": "CMP_SWAP",
       "original": "inst.risk_level > profile.risk_tier",
       "reason": "",
-      "seconds": 3.26,
+      "seconds": 3.36,
       "status": "KILLED"
     },
     {
@@ -1685,7 +1961,7 @@
       "operator": "AND_OR_SWAP",
       "original": "rem_days > 0 and rem_days * 12 > r09_limit * 365",
       "reason": "",
-      "seconds": 3.1,
+      "seconds": 3.12,
       "status": "KILLED"
     },
     {
@@ -1705,7 +1981,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "rem_days > 0 and rem_days * 12 > r09_limit * 365",
       "reason": "",
-      "seconds": 2.97,
+      "seconds": 3.04,
       "status": "KILLED"
     },
     {
@@ -1775,7 +2051,7 @@
       "operator": "AND_OR_SWAP",
       "original": "q is not None and q.rating_available_session <= metrics.session",
       "reason": "",
-      "seconds": 6.61,
+      "seconds": 6.5,
       "status": "KILLED"
     },
     {
@@ -1785,7 +2061,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "q is not None and q.rating_available_session <= metrics.session",
       "reason": "",
-      "seconds": 6.65,
+      "seconds": 6.67,
       "status": "KILLED"
     },
     {
@@ -1795,7 +2071,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "q is not None and q.rating_available_session <= metrics.session",
       "reason": "",
-      "seconds": 6.52,
+      "seconds": 6.56,
       "status": "KILLED"
     },
     {
@@ -1805,7 +2081,7 @@
       "operator": "CMP_SWAP",
       "original": "rating_ord > r08_limit",
       "reason": "",
-      "seconds": 3.08,
+      "seconds": 3.18,
       "status": "KILLED"
     },
     {
@@ -1835,7 +2111,7 @@
       "operator": "ADD_SUB_SWAP",
       "original": "inst.maturity_date - session_date",
       "reason": "",
-      "seconds": 3.05,
+      "seconds": 3.07,
       "status": "KILLED"
     },
     {
@@ -1855,7 +2131,7 @@
       "operator": "CMP_SWAP",
       "original": "rem_days * 12 > r09_limit * 365",
       "reason": "",
-      "seconds": 6.46,
+      "seconds": 6.61,
       "status": "KILLED"
     },
     {
@@ -1885,7 +2161,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.32,
+      "seconds": 3.49,
       "status": "KILLED"
     },
     {
@@ -1895,7 +2171,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.27,
+      "seconds": 3.36,
       "status": "KILLED"
     },
     {
@@ -1905,7 +2181,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.33,
+      "seconds": 3.34,
       "status": "KILLED"
     },
     {
@@ -1915,7 +2191,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.12,
+      "seconds": 3.19,
       "status": "KILLED"
     },
     {
@@ -1955,7 +2231,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.09,
+      "seconds": 3.13,
       "status": "KILLED"
     },
     {
@@ -1965,7 +2241,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.27,
+      "seconds": 3.37,
       "status": "KILLED"
     },
     {
@@ -1975,7 +2251,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.37,
+      "seconds": 3.38,
       "status": "KILLED"
     },
     {
@@ -1985,7 +2261,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.03,
+      "seconds": 3.24,
       "status": "KILLED"
     },
     {
@@ -1995,7 +2271,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.18,
+      "seconds": 3.21,
       "status": "KILLED"
     },
     {
@@ -2005,7 +2281,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.16,
+      "seconds": 3.17,
       "status": "KILLED"
     },
     {
@@ -2015,7 +2291,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.14,
+      "seconds": 3.16,
       "status": "KILLED"
     },
     {
@@ -2045,7 +2321,7 @@
       "operator": "CMP_SWAP",
       "original": "q.rating_available_session <= metrics.session",
       "reason": "",
-      "seconds": 3.03,
+      "seconds": 3.06,
       "status": "KILLED"
     },
     {
@@ -2055,7 +2331,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.UNKNOWN",
       "reason": "",
-      "seconds": 4.93,
+      "seconds": 5.18,
       "status": "KILLED"
     },
     {
@@ -2065,7 +2341,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 4.93,
+      "seconds": 5.11,
       "status": "KILLED"
     },
     {
@@ -2075,7 +2351,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 4.99,
+      "seconds": 5.03,
       "status": "KILLED"
     },
     {
@@ -2125,7 +2401,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.31,
+      "seconds": 3.32,
       "status": "KILLED"
     },
     {
@@ -2135,7 +2411,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.3,
+      "seconds": 3.34,
       "status": "KILLED"
     },
     {
@@ -2145,7 +2421,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.29,
+      "seconds": 3.42,
       "status": "KILLED"
     },
     {
@@ -2155,7 +2431,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.12,
+      "seconds": 3.21,
       "status": "KILLED"
     },
     {
@@ -2165,7 +2441,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.15,
+      "seconds": 3.25,
       "status": "KILLED"
     },
     {
@@ -2195,7 +2471,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.29,
+      "seconds": 3.49,
       "status": "KILLED"
     },
     {
@@ -2205,7 +2481,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.38,
+      "seconds": 3.44,
       "status": "KILLED"
     },
     {
@@ -2215,7 +2491,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.34,
+      "seconds": 3.45,
       "status": "KILLED"
     },
     {
@@ -2225,7 +2501,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.14,
+      "seconds": 3.21,
       "status": "KILLED"
     },
     {
@@ -2235,7 +2511,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.07,
+      "seconds": 3.09,
       "status": "KILLED"
     },
     {
@@ -2263,22 +2539,22 @@
       "module": "src/atlas/compliance/rules/eligibility_rules.py",
       "mutated": "limit=1",
       "operator": "CONST_PLUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 3.31,
-      "status": "KILLED"
-    },
-    {
-      "line": 201,
-      "module": "src/atlas/compliance/rules/eligibility_rules.py",
-      "mutated": "limit=-1",
-      "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
       "seconds": 3.32,
       "status": "KILLED"
     },
     {
+      "line": 201,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "limit=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.39,
+      "status": "KILLED"
+    },
+    {
       "line": 202,
       "module": "src/atlas/compliance/rules/eligibility_rules.py",
       "mutated": "violation=1",
@@ -2305,7 +2581,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.14,
+      "seconds": 3.12,
       "status": "KILLED"
     },
     {
@@ -2315,7 +2591,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.14,
+      "seconds": 3.18,
       "status": "KILLED"
     },
     {
@@ -2345,7 +2621,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "12",
       "reason": "",
-      "seconds": 3.06,
+      "seconds": 3.16,
       "status": "KILLED"
     },
     {
@@ -2355,7 +2631,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "12",
       "reason": "",
-      "seconds": 6.52,
+      "seconds": 6.58,
       "status": "KILLED"
     },
     {
@@ -2365,7 +2641,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "365",
       "reason": "",
-      "seconds": 6.4,
+      "seconds": 6.56,
       "status": "KILLED"
     },
     {
@@ -2375,7 +2651,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "365",
       "reason": "",
-      "seconds": 6.48,
+      "seconds": 6.47,
       "status": "KILLED"
     },
     {
@@ -2385,7 +2661,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.UNKNOWN",
       "reason": "",
-      "seconds": 3.37,
+      "seconds": 3.43,
       "status": "KILLED"
     },
     {
@@ -2395,7 +2671,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.38,
+      "seconds": 3.43,
       "status": "KILLED"
     },
     {
@@ -2405,7 +2681,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.36,
+      "seconds": 3.45,
       "status": "KILLED"
     },
     {
@@ -2435,7 +2711,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.32,
+      "seconds": 3.5,
       "status": "KILLED"
     },
     {
@@ -2445,7 +2721,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.36,
+      "seconds": 3.37,
       "status": "KILLED"
     },
     {
@@ -2465,7 +2741,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.09,
+      "seconds": 3.17,
       "status": "KILLED"
     },
     {
@@ -2475,7 +2751,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.14,
+      "seconds": 3.12,
       "status": "KILLED"
     },
     {
@@ -2505,7 +2781,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.37,
+      "seconds": 3.47,
       "status": "KILLED"
     },
     {
@@ -2515,7 +2791,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 13.14,
+      "seconds": 13.37,
       "status": "KILLED"
     },
     {
@@ -2525,7 +2801,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 13.34,
+      "seconds": 13.55,
       "status": "KILLED"
     },
     {
@@ -2535,7 +2811,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.04,
+      "seconds": 3.11,
       "status": "KILLED"
     },
     {
@@ -2545,7 +2821,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.07,
+      "seconds": 3.14,
       "status": "KILLED"
     },
     {
@@ -2585,7 +2861,7 @@
       "operator": "CMP_SWAP",
       "original": "lhs > rhs",
       "reason": "",
-      "seconds": 3.01,
+      "seconds": 3.07,
       "status": "KILLED"
     },
     {
@@ -2595,7 +2871,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "10_000",
       "reason": "",
-      "seconds": 3.08,
+      "seconds": 3.18,
       "status": "KILLED"
     },
     {
@@ -2605,7 +2881,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "10_000",
       "reason": "",
-      "seconds": 3.08,
+      "seconds": 3.14,
       "status": "KILLED"
     },
     {
@@ -2615,7 +2891,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 5.86,
+      "seconds": 5.91,
       "status": "KILLED"
     },
     {
@@ -2635,7 +2911,7 @@
       "operator": "CMP_SWAP",
       "original": "exposure_paise > 0",
       "reason": "",
-      "seconds": 3.24,
+      "seconds": 3.3,
       "status": "KILLED"
     },
     {
@@ -2655,7 +2931,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.52,
+      "seconds": 6.62,
       "status": "KILLED"
     },
     {
@@ -2665,7 +2941,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.61,
+      "seconds": 6.65,
       "status": "KILLED"
     },
     {
@@ -2675,7 +2951,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.49,
+      "seconds": 6.69,
       "status": "KILLED"
     },
     {
@@ -2685,7 +2961,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.33,
+      "seconds": 3.45,
       "status": "KILLED"
     },
     {
@@ -2735,7 +3011,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.65,
+      "seconds": 6.8,
       "status": "KILLED"
     },
     {
@@ -2755,7 +3031,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.UNKNOWN",
       "reason": "",
-      "seconds": 3.25,
+      "seconds": 3.38,
       "status": "KILLED"
     },
     {
@@ -2785,7 +3061,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.26,
+      "seconds": 3.42,
       "status": "KILLED"
     },
     {
@@ -2795,7 +3071,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.31,
+      "seconds": 3.48,
       "status": "KILLED"
     },
     {
@@ -2805,7 +3081,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.3,
+      "seconds": 3.52,
       "status": "KILLED"
     },
     {
@@ -2815,7 +3091,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.26,
+      "seconds": 3.44,
       "status": "KILLED"
     },
     {
@@ -2845,7 +3121,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.09,
+      "seconds": 3.24,
       "status": "KILLED"
     },
     {
@@ -2855,7 +3131,7 @@
       "operator": "ADD_SUB_SWAP",
       "original": "lhs - rhs",
       "reason": "",
-      "seconds": 3.22,
+      "seconds": 3.26,
       "status": "KILLED"
     },
     {
@@ -2865,7 +3141,7 @@
       "operator": "AND_OR_SWAP",
       "original": "issuer_universe or ()",
       "reason": "",
-      "seconds": 3.23,
+      "seconds": 3.25,
       "status": "KILLED"
     },
     {
@@ -2875,7 +3151,7 @@
       "operator": "AND_OR_SWAP",
       "original": "sector_universe or ()",
       "reason": "",
-      "seconds": 3.16,
+      "seconds": 3.21,
       "status": "KILLED"
     },
     {
@@ -2885,7 +3161,7 @@
       "operator": "AND_OR_SWAP",
       "original": "instrument_universe or ()",
       "reason": "",
-      "seconds": 3.13,
+      "seconds": 3.17,
       "status": "KILLED"
     },
     {
@@ -2895,7 +3171,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 5.47,
+      "seconds": 5.66,
       "status": "KILLED"
     },
     {
@@ -2905,7 +3181,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 5.55,
+      "seconds": 5.65,
       "status": "KILLED"
     },
     {
@@ -2915,7 +3191,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 5.58,
+      "seconds": 5.64,
       "status": "KILLED"
     },
     {
@@ -2925,7 +3201,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.07,
+      "seconds": 3.17,
       "status": "KILLED"
     },
     {
@@ -2935,7 +3211,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.07,
+      "seconds": 3.11,
       "status": "KILLED"
     },
     {
@@ -2945,7 +3221,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.06,
+      "seconds": 3.1,
       "status": "KILLED"
     },
     {
@@ -2955,7 +3231,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.12,
+      "seconds": 3.15,
       "status": "KILLED"
     },
     {
@@ -2975,7 +3251,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.1,
+      "seconds": 3.22,
       "status": "KILLED"
     },
     {
@@ -2985,7 +3261,7 @@
       "operator": "AND_OR_SWAP",
       "original": "not in_breach_states or account.compliance_state in ( ComplianceState.COMPLIANT, ComplianceState.AT_RISK, )",
       "reason": "",
-      "seconds": 6.56,
+      "seconds": 6.53,
       "status": "KILLED"
     },
     {
@@ -2995,7 +3271,7 @@
       "operator": "CMP_SWAP",
       "original": "elapsed > deadline",
       "reason": "",
-      "seconds": 3.41,
+      "seconds": 3.52,
       "status": "KILLED"
     },
     {
@@ -3005,7 +3281,7 @@
       "operator": "AND_OR_SWAP",
       "original": "rdef.on_change == OnChange.EXIT and ( origin == BreachOrigin.RULE_INDUCED or rid in (\"R06\", \"R07\") )",
       "reason": "",
-      "seconds": 6.43,
+      "seconds": 6.48,
       "status": "KILLED"
     },
     {
@@ -3015,7 +3291,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "rdef.on_change == OnChange.EXIT and ( origin == BreachOrigin.RULE_INDUCED or rid in (\"R06\", \"R07\") )",
       "reason": "",
-      "seconds": 6.52,
+      "seconds": 6.55,
       "status": "KILLED"
     },
     {
@@ -3025,7 +3301,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "rdef.on_change == OnChange.EXIT and ( origin == BreachOrigin.RULE_INDUCED or rid in (\"R06\", \"R07\") )",
       "reason": "",
-      "seconds": 6.54,
+      "seconds": 6.57,
       "status": "KILLED"
     },
     {
@@ -3035,7 +3311,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.36,
+      "seconds": 6.63,
       "status": "KILLED"
     },
     {
@@ -3045,7 +3321,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.66,
+      "seconds": 6.65,
       "status": "KILLED"
     },
     {
@@ -3055,7 +3331,7 @@
       "operator": "ADD_SUB_SWAP",
       "original": "session - since",
       "reason": "",
-      "seconds": 3.38,
+      "seconds": 3.48,
       "status": "KILLED"
     },
     {
@@ -3065,7 +3341,7 @@
       "operator": "CMP_SWAP",
       "original": "rdef.on_change == OnChange.EXIT",
       "reason": "",
-      "seconds": 8.67,
+      "seconds": 8.62,
       "status": "KILLED"
     },
     {
@@ -3075,7 +3351,7 @@
       "operator": "AND_OR_SWAP",
       "original": "origin == BreachOrigin.RULE_INDUCED or rid in (\"R06\", \"R07\")",
       "reason": "",
-      "seconds": 8.62,
+      "seconds": 8.65,
       "status": "KILLED"
     },
     {
@@ -3105,7 +3381,7 @@
       "operator": "CMP_SWAP",
       "original": "origin == BreachOrigin.RULE_INDUCED",
       "reason": "",
-      "seconds": 6.43,
+      "seconds": 6.59,
       "status": "KILLED"
     },
     {
@@ -3135,7 +3411,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.37,
+      "seconds": 6.55,
       "status": "KILLED"
     },
     {
@@ -3145,7 +3421,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.59,
+      "seconds": 6.6,
       "status": "KILLED"
     },
     {
@@ -3175,7 +3451,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.43,
+      "seconds": 3.49,
       "status": "KILLED"
     },
     {
@@ -3185,7 +3461,7 @@
       "operator": "ADD_SUB_SWAP",
       "original": "elapsed - deadline",
       "reason": "",
-      "seconds": 6.5,
+      "seconds": 6.64,
       "status": "KILLED"
     },
     {
@@ -3195,7 +3471,7 @@
       "operator": "AND_OR_SWAP",
       "original": "r16 is None or r16_lim is None",
       "reason": "",
-      "seconds": 6.47,
+      "seconds": 6.71,
       "status": "KILLED"
     },
     {
@@ -3205,7 +3481,7 @@
       "operator": "CMP_SWAP",
       "original": "obl > liquid",
       "reason": "",
-      "seconds": 3.1,
+      "seconds": 3.25,
       "status": "KILLED"
     },
     {
@@ -3225,7 +3501,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 5.88,
+      "seconds": 6.12,
       "status": "KILLED"
     },
     {
@@ -3245,7 +3521,7 @@
       "operator": "CMP_SWAP",
       "original": "lhs < rhs",
       "reason": "",
-      "seconds": 3.38,
+      "seconds": 3.33,
       "status": "KILLED"
     },
     {
@@ -3275,7 +3551,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "10_000",
       "reason": "",
-      "seconds": 3.13,
+      "seconds": 3.11,
       "status": "KILLED"
     },
     {
@@ -3285,7 +3561,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "10_000",
       "reason": "",
-      "seconds": 3.12,
+      "seconds": 3.21,
       "status": "KILLED"
     },
     {
@@ -3315,7 +3591,7 @@
       "operator": "CMP_SWAP",
       "original": "w.available_session <= session < w.session <= session + cov",
       "reason": "",
-      "seconds": 3.35,
+      "seconds": 3.49,
       "status": "KILLED"
     },
     {
@@ -3325,7 +3601,7 @@
       "operator": "CMP_SWAP",
       "original": "w.available_session <= session < w.session <= session + cov",
       "reason": "",
-      "seconds": 3.36,
+      "seconds": 3.51,
       "status": "KILLED"
     },
     {
@@ -3335,7 +3611,7 @@
       "operator": "CMP_SWAP",
       "original": "w.available_session <= session < w.session <= session + cov",
       "reason": "",
-      "seconds": 3.33,
+      "seconds": 3.43,
       "status": "KILLED"
     },
     {
@@ -3345,7 +3621,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.UNKNOWN",
       "reason": "",
-      "seconds": 3.22,
+      "seconds": 3.28,
       "status": "KILLED"
     },
     {
@@ -3375,7 +3651,7 @@
       "operator": "ADD_SUB_SWAP",
       "original": "session + cov",
       "reason": "",
-      "seconds": 3.41,
+      "seconds": 3.5,
       "status": "KILLED"
     },
     {
@@ -3385,7 +3661,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.37,
+      "seconds": 3.55,
       "status": "KILLED"
     },
     {
@@ -3395,7 +3671,7 @@
       "operator": "ADD_SUB_SWAP",
       "original": "obl - liquid",
       "reason": "",
-      "seconds": 3.42,
+      "seconds": 3.57,
       "status": "KILLED"
     },
     {
@@ -3435,7 +3711,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.65,
+      "seconds": 6.75,
       "status": "KILLED"
     },
     {
@@ -3445,7 +3721,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.58,
+      "seconds": 6.77,
       "status": "KILLED"
     },
     {
@@ -3455,7 +3731,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.25,
+      "seconds": 3.38,
       "status": "KILLED"
     },
     {
@@ -3465,7 +3741,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.27,
+      "seconds": 3.45,
       "status": "KILLED"
     },
     {
@@ -3495,7 +3771,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.54,
+      "seconds": 6.81,
       "status": "KILLED"
     },
     {
@@ -3515,7 +3791,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "10_000",
       "reason": "",
-      "seconds": 8.93,
+      "seconds": 8.89,
       "status": "KILLED"
     },
     {
@@ -3525,7 +3801,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "10_000",
       "reason": "",
-      "seconds": 8.94,
+      "seconds": 8.87,
       "status": "KILLED"
     },
     {
@@ -3535,7 +3811,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.08,
+      "seconds": 3.19,
       "status": "KILLED"
     },
     {
@@ -3545,7 +3821,7 @@
       "operator": "ADD_SUB_SWAP",
       "original": "rhs - lhs",
       "reason": "",
-      "seconds": 3.42,
+      "seconds": 3.41,
       "status": "KILLED"
     },
     {
@@ -3575,7 +3851,7 @@
       "operator": "AND_OR_SWAP",
       "original": "r20 is None or lim is None",
       "reason": "",
-      "seconds": 6.51,
+      "seconds": 6.69,
       "status": "KILLED"
     },
     {
@@ -3595,7 +3871,7 @@
       "operator": "CMP_SWAP",
       "original": "durnum > rhs",
       "reason": "",
-      "seconds": 3.32,
+      "seconds": 3.42,
       "status": "KILLED"
     },
     {
@@ -3605,7 +3881,7 @@
       "operator": "AND_OR_SWAP",
       "original": "r21 is None or lim is None",
       "reason": "",
-      "seconds": 6.52,
+      "seconds": 6.63,
       "status": "KILLED"
     },
     {
@@ -3615,7 +3891,7 @@
       "operator": "CMP_SWAP",
       "original": "cvar_bps > lim",
       "reason": "",
-      "seconds": 6.44,
+      "seconds": 6.5,
       "status": "KILLED"
     },
     {
@@ -3625,7 +3901,7 @@
       "operator": "AND_OR_SWAP",
       "original": "r22 is None or budget is None",
       "reason": "",
-      "seconds": 6.57,
+      "seconds": 6.64,
       "status": "KILLED"
     },
     {
@@ -3645,7 +3921,7 @@
       "operator": "CMP_SWAP",
       "original": "lhs > rhs",
       "reason": "",
-      "seconds": 6.52,
+      "seconds": 6.4,
       "status": "KILLED"
     },
     {
@@ -3655,7 +3931,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 5.92,
+      "seconds": 5.95,
       "status": "KILLED"
     },
     {
@@ -3675,7 +3951,7 @@
       "operator": "CMP_SWAP",
       "original": "durnum > 0",
       "reason": "",
-      "seconds": 3.26,
+      "seconds": 3.35,
       "status": "KILLED"
     },
     {
@@ -3685,7 +3961,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "252",
       "reason": "",
-      "seconds": 6.63,
+      "seconds": 6.44,
       "status": "KILLED"
     },
     {
@@ -3695,7 +3971,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "252",
       "reason": "",
-      "seconds": 6.35,
+      "seconds": 6.47,
       "status": "KILLED"
     },
     {
@@ -3705,7 +3981,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.58,
+      "seconds": 6.57,
       "status": "KILLED"
     },
     {
@@ -3725,7 +4001,7 @@
       "operator": "CMP_SWAP",
       "original": "account.cum_cost_paise > 0",
       "reason": "",
-      "seconds": 6.63,
+      "seconds": 6.51,
       "status": "KILLED"
     },
     {
@@ -3735,7 +4011,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.47,
+      "seconds": 6.55,
       "status": "KILLED"
     },
     {
@@ -3745,7 +4021,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.28,
+      "seconds": 3.35,
       "status": "KILLED"
     },
     {
@@ -3795,7 +4071,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "10_000",
       "reason": "",
-      "seconds": 6.46,
+      "seconds": 6.62,
       "status": "KILLED"
     },
     {
@@ -3805,7 +4081,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "10_000",
       "reason": "",
-      "seconds": 6.53,
+      "seconds": 6.48,
       "status": "KILLED"
     },
     {
@@ -3815,7 +4091,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.53,
+      "seconds": 6.5,
       "status": "KILLED"
     },
     {
@@ -3875,7 +4151,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.UNKNOWN",
       "reason": "",
-      "seconds": 3.26,
+      "seconds": 3.25,
       "status": "KILLED"
     },
     {
@@ -3905,7 +4181,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.26,
+      "seconds": 3.37,
       "status": "KILLED"
     },
     {
@@ -3915,7 +4191,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.34,
+      "seconds": 3.38,
       "status": "KILLED"
     },
     {
@@ -3925,7 +4201,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.31,
+      "seconds": 3.37,
       "status": "KILLED"
     },
     {
@@ -3935,7 +4211,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.32,
+      "seconds": 3.36,
       "status": "KILLED"
     },
     {
@@ -3965,7 +4241,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.4,
+      "seconds": 3.39,
       "status": "KILLED"
     },
     {
@@ -3975,7 +4251,7 @@
       "operator": "ADD_SUB_SWAP",
       "original": "durnum - rhs",
       "reason": "",
-      "seconds": 3.39,
+      "seconds": 3.38,
       "status": "KILLED"
     },
     {
@@ -4005,7 +4281,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.UNKNOWN",
       "reason": "",
-      "seconds": 6.44,
+      "seconds": 6.49,
       "status": "KILLED"
     },
     {
@@ -4035,7 +4311,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 6.54,
+      "seconds": 6.52,
       "status": "KILLED"
     },
     {
@@ -4045,7 +4321,7 @@
       "operator": "ADD_SUB_SWAP",
       "original": "cvar_bps - lim",
       "reason": "",
-      "seconds": 6.48,
+      "seconds": 6.56,
       "status": "KILLED"
     },
     {
@@ -4075,7 +4351,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.43,
+      "seconds": 6.45,
       "status": "KILLED"
     },
     {
@@ -4085,7 +4361,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.49,
+      "seconds": 6.59,
       "status": "KILLED"
     },
     {
@@ -4095,7 +4371,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.58,
+      "seconds": 6.7,
       "status": "KILLED"
     },
     {
@@ -4105,7 +4381,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.43,
+      "seconds": 6.7,
       "status": "KILLED"
     },
     {
@@ -4135,7 +4411,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 6.42,
+      "seconds": 6.62,
       "status": "KILLED"
     },
     {
@@ -4145,7 +4421,7 @@
       "operator": "ADD_SUB_SWAP",
       "original": "lhs - rhs",
       "reason": "",
-      "seconds": 6.5,
+      "seconds": 6.68,
       "status": "KILLED"
     },
     {
@@ -4165,7 +4441,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.58,
+      "seconds": 6.65,
       "status": "KILLED"
     },
     {
@@ -4175,7 +4451,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.52,
+      "seconds": 6.57,
       "status": "KILLED"
     },
     {
@@ -4185,7 +4461,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 5.52,
+      "seconds": 5.63,
       "status": "KILLED"
     },
     {
@@ -4195,7 +4471,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 5.46,
+      "seconds": 5.61,
       "status": "KILLED"
     },
     {
@@ -4205,7 +4481,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 5.52,
+      "seconds": 5.63,
       "status": "KILLED"
     },
     {
@@ -4215,7 +4491,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 6.39,
+      "seconds": 6.59,
       "status": "KILLED"
     },
     {
@@ -4225,7 +4501,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.43,
+      "seconds": 6.44,
       "status": "KILLED"
     },
     {
@@ -4235,7 +4511,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.45,
+      "seconds": 6.48,
       "status": "KILLED"
     },
     {
@@ -4245,7 +4521,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.48,
+      "seconds": 6.63,
       "status": "KILLED"
     },
     {
@@ -4265,7 +4541,7 @@
       "operator": "CMP_SWAP",
       "original": "short_legs > 0",
       "reason": "",
-      "seconds": 3.12,
+      "seconds": 3.2,
       "status": "KILLED"
     },
     {
@@ -4275,7 +4551,7 @@
       "operator": "CMP_SWAP",
       "original": "cash < 0",
       "reason": "",
-      "seconds": 3.29,
+      "seconds": 3.33,
       "status": "KILLED"
     },
     {
@@ -4285,7 +4561,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.03,
+      "seconds": 3.2,
       "status": "KILLED"
     },
     {
@@ -4295,7 +4571,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.23,
+      "seconds": 3.24,
       "status": "KILLED"
     },
     {
@@ -4305,7 +4581,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.14,
+      "seconds": 3.11,
       "status": "KILLED"
     },
     {
@@ -4315,7 +4591,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.13,
+      "seconds": 3.28,
       "status": "KILLED"
     },
     {
@@ -4325,7 +4601,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.24,
+      "seconds": 3.29,
       "status": "KILLED"
     },
     {
@@ -4335,7 +4611,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.22,
+      "seconds": 3.28,
       "status": "KILLED"
     },
     {
@@ -4345,7 +4621,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.19,
+      "seconds": 3.34,
       "status": "KILLED"
     },
     {
@@ -4355,7 +4631,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.24,
+      "seconds": 3.33,
       "status": "KILLED"
     },
     {
@@ -4365,7 +4641,7 @@
       "operator": "CMP_SWAP",
       "original": "bad_lot > 0",
       "reason": "",
-      "seconds": 3.11,
+      "seconds": 3.17,
       "status": "KILLED"
     },
     {
@@ -4375,7 +4651,7 @@
       "operator": "CMP_SWAP",
       "original": "bad_ticket_shortfall > 0",
       "reason": "",
-      "seconds": 3.08,
+      "seconds": 3.12,
       "status": "KILLED"
     },
     {
@@ -4385,7 +4661,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.01,
+      "seconds": 3.13,
       "status": "KILLED"
     },
     {
@@ -4405,7 +4681,7 @@
       "operator": "CMP_SWAP",
       "original": "exceed_legs > 0",
       "reason": "",
-      "seconds": 3.02,
+      "seconds": 3.08,
       "status": "KILLED"
     },
     {
@@ -4415,7 +4691,7 @@
       "operator": "AND_OR_SWAP",
       "original": "p.effective_from_session <= session and ( p.valid_until_session is None or session <= p.valid_until_session )",
       "reason": "",
-      "seconds": 3.47,
+      "seconds": 3.52,
       "status": "KILLED"
     },
     {
@@ -4425,7 +4701,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "p.effective_from_session <= session and ( p.valid_until_session is None or session <= p.valid_until_session )",
       "reason": "",
-      "seconds": 7.9,
+      "seconds": 7.98,
       "status": "KILLED"
     },
     {
@@ -4435,7 +4711,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "p.effective_from_session <= session and ( p.valid_until_session is None or session <= p.valid_until_session )",
       "reason": "",
-      "seconds": 3.37,
+      "seconds": 3.54,
       "status": "KILLED"
     },
     {
@@ -4455,7 +4731,7 @@
       "operator": "CMP_SWAP",
       "original": "pos.quantity < 0",
       "reason": "",
-      "seconds": 6.52,
+      "seconds": 6.57,
       "status": "KILLED"
     },
     {
@@ -4465,7 +4741,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 9.15,
+      "seconds": 9.35,
       "status": "KILLED"
     },
     {
@@ -4475,7 +4751,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.14,
+      "seconds": 3.03,
       "status": "KILLED"
     },
     {
@@ -4485,7 +4761,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.27,
+      "seconds": 3.26,
       "status": "KILLED"
     },
     {
@@ -4495,7 +4771,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.51,
+      "seconds": 6.59,
       "status": "KILLED"
     },
     {
@@ -4505,7 +4781,7 @@
       "operator": "CMP_SWAP",
       "original": "leg.side == Side.SELL",
       "reason": "",
-      "seconds": 3.14,
+      "seconds": 3.11,
       "status": "KILLED"
     },
     {
@@ -4515,7 +4791,7 @@
       "operator": "CMP_SWAP",
       "original": "inst.lot_size <= 0",
       "reason": "",
-      "seconds": 6.5,
+      "seconds": 6.68,
       "status": "KILLED"
     },
     {
@@ -4525,7 +4801,7 @@
       "operator": "CMP_SWAP",
       "original": "leg.quantity % inst.lot_size != 0",
       "reason": "",
-      "seconds": 3.03,
+      "seconds": 3.16,
       "status": "KILLED"
     },
     {
@@ -4535,7 +4811,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.15,
+      "seconds": 3.23,
       "status": "KILLED"
     },
     {
@@ -4545,7 +4821,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.07,
+      "seconds": 3.14,
       "status": "KILLED"
     },
     {
@@ -4555,7 +4831,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.53,
+      "seconds": 6.62,
       "status": "KILLED"
     },
     {
@@ -4565,7 +4841,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.05,
+      "seconds": 3.17,
       "status": "KILLED"
     },
     {
@@ -4575,7 +4851,7 @@
       "operator": "AND_OR_SWAP",
       "original": "iid not in book or book.is_quarantined(iid)",
       "reason": "",
-      "seconds": 10.34,
+      "seconds": 10.38,
       "status": "KILLED"
     },
     {
@@ -4585,7 +4861,7 @@
       "operator": "CMP_SWAP",
       "original": "quote.status != InstrumentStatus.ACTIVE",
       "reason": "",
-      "seconds": 3.09,
+      "seconds": 3.21,
       "status": "KILLED"
     },
     {
@@ -4595,7 +4871,7 @@
       "operator": "AND_OR_SWAP",
       "original": "eff_pstate != PriceState.FRESH or quote.dirty_price is None or quote.dirty_price <= 0",
       "reason": "",
-      "seconds": 3.24,
+      "seconds": 3.26,
       "status": "KILLED"
     },
     {
@@ -4605,7 +4881,7 @@
       "operator": "CMP_SWAP",
       "original": "leg.quantity > allowed",
       "reason": "",
-      "seconds": 3.55,
+      "seconds": 3.54,
       "status": "KILLED"
     },
     {
@@ -4615,7 +4891,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.61,
+      "seconds": 3.57,
       "status": "KILLED"
     },
     {
@@ -4625,7 +4901,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.13,
+      "seconds": 3.11,
       "status": "KILLED"
     },
     {
@@ -4635,7 +4911,7 @@
       "operator": "CMP_SWAP",
       "original": "p.effective_from_session <= session",
       "reason": "",
-      "seconds": 3.14,
+      "seconds": 3.16,
       "status": "KILLED"
     },
     {
@@ -4645,7 +4921,7 @@
       "operator": "AND_OR_SWAP",
       "original": "p.valid_until_session is None or session <= p.valid_until_session",
       "reason": "",
-      "seconds": 3.08,
+      "seconds": 3.06,
       "status": "KILLED"
     },
     {
@@ -4655,7 +4931,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "20",
       "reason": "",
-      "seconds": 6.51,
+      "seconds": 6.52,
       "status": "KILLED"
     },
     {
@@ -4665,7 +4941,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "20",
       "reason": "",
-      "seconds": 6.44,
+      "seconds": 6.55,
       "status": "KILLED"
     },
     {
@@ -4675,7 +4951,7 @@
       "operator": "CMP_SWAP",
       "original": "leg.quantity > held_qty",
       "reason": "",
-      "seconds": 3.04,
+      "seconds": 3.14,
       "status": "KILLED"
     },
     {
@@ -4685,7 +4961,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.48,
+      "seconds": 6.64,
       "status": "KILLED"
     },
     {
@@ -4695,7 +4971,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.53,
+      "seconds": 6.55,
       "status": "KILLED"
     },
     {
@@ -4715,7 +4991,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.08,
+      "seconds": 3.18,
       "status": "KILLED"
     },
     {
@@ -4725,7 +5001,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.12,
+      "seconds": 3.19,
       "status": "KILLED"
     },
     {
@@ -4735,7 +5011,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.12,
+      "seconds": 3.16,
       "status": "KILLED"
     },
     {
@@ -4765,7 +5041,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.19,
+      "seconds": 3.15,
       "status": "KILLED"
     },
     {
@@ -4775,7 +5051,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.1,
+      "seconds": 3.2,
       "status": "KILLED"
     },
     {
@@ -4805,7 +5081,7 @@
       "operator": "AND_OR_SWAP",
       "original": "pos is not None and leg.quantity == pos.quantity",
       "reason": "",
-      "seconds": 3.12,
+      "seconds": 3.24,
       "status": "KILLED"
     },
     {
@@ -4815,7 +5091,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "pos is not None and leg.quantity == pos.quantity",
       "reason": "",
-      "seconds": 7.68,
+      "seconds": 7.73,
       "status": "KILLED"
     },
     {
@@ -4825,7 +5101,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "pos is not None and leg.quantity == pos.quantity",
       "reason": "",
-      "seconds": 3.13,
+      "seconds": 3.16,
       "status": "KILLED"
     },
     {
@@ -4835,7 +5111,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.04,
+      "seconds": 3.1,
       "status": "KILLED"
     },
     {
@@ -4845,7 +5121,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.51,
+      "seconds": 6.71,
       "status": "KILLED"
     },
     {
@@ -4855,7 +5131,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.06,
+      "seconds": 3.17,
       "status": "KILLED"
     },
     {
@@ -4865,7 +5141,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.09,
+      "seconds": 3.14,
       "status": "KILLED"
     },
     {
@@ -4875,7 +5151,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 3.09,
+      "seconds": 3.3,
       "status": "KILLED"
     },
     {
@@ -4885,7 +5161,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 3.05,
+      "seconds": 3.2,
       "status": "KILLED"
     },
     {
@@ -4895,7 +5171,7 @@
       "operator": "CMP_SWAP",
       "original": "lval < inst.min_ticket_paise",
       "reason": "",
-      "seconds": 6.64,
+      "seconds": 6.66,
       "status": "KILLED"
     },
     {
@@ -4905,7 +5181,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.12,
+      "seconds": 3.28,
       "status": "KILLED"
     },
     {
@@ -4915,7 +5191,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.21,
+      "seconds": 3.13,
       "status": "KILLED"
     },
     {
@@ -4925,7 +5201,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.14,
+      "seconds": 3.15,
       "status": "KILLED"
     },
     {
@@ -4935,7 +5211,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.11,
+      "seconds": 3.16,
       "status": "KILLED"
     },
     {
@@ -4965,7 +5241,7 @@
       "operator": "CMP_SWAP",
       "original": "eff_pstate != PriceState.FRESH",
       "reason": "",
-      "seconds": 3.14,
+      "seconds": 3.15,
       "status": "KILLED"
     },
     {
@@ -4985,7 +5261,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 3.57,
+      "seconds": 3.5,
       "status": "KILLED"
     },
     {
@@ -4995,7 +5271,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 3.46,
+      "seconds": 3.58,
       "status": "KILLED"
     },
     {
@@ -5005,7 +5281,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.23,
+      "seconds": 3.22,
       "status": "KILLED"
     },
     {
@@ -5015,7 +5291,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.19,
+      "seconds": 3.22,
       "status": "KILLED"
     },
     {
@@ -5025,7 +5301,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.13,
+      "seconds": 3.26,
       "status": "KILLED"
     },
     {
@@ -5035,7 +5311,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.11,
+      "seconds": 3.16,
       "status": "KILLED"
     },
     {
@@ -5065,7 +5341,7 @@
       "operator": "CMP_SWAP",
       "original": "session <= p.valid_until_session",
       "reason": "",
-      "seconds": 6.7,
+      "seconds": 6.72,
       "status": "KILLED"
     },
     {
@@ -5075,7 +5351,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.1,
+      "seconds": 3.17,
       "status": "KILLED"
     },
     {
@@ -5085,7 +5361,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.13,
+      "seconds": 3.23,
       "status": "KILLED"
     },
     {
@@ -5095,7 +5371,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.11,
+      "seconds": 3.25,
       "status": "KILLED"
     },
     {
@@ -5105,7 +5381,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.16,
+      "seconds": 3.24,
       "status": "KILLED"
     },
     {
@@ -5135,7 +5411,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "20",
       "reason": "",
-      "seconds": 6.46,
+      "seconds": 6.5,
       "status": "KILLED"
     },
     {
@@ -5145,7 +5421,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "20",
       "reason": "",
-      "seconds": 6.59,
+      "seconds": 6.63,
       "status": "KILLED"
     },
     {
@@ -5175,7 +5451,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 12.57,
+      "seconds": 12.78,
       "status": "KILLED"
     },
     {
@@ -5195,7 +5471,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 8.54,
+      "seconds": 8.6,
       "status": "KILLED"
     },
     {
@@ -5205,7 +5481,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 8.4,
+      "seconds": 8.35,
       "status": "KILLED"
     },
     {
@@ -5215,7 +5491,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 8.33,
+      "seconds": 8.4,
       "status": "KILLED"
     },
     {
@@ -5255,7 +5531,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.16,
+      "seconds": 3.21,
       "status": "KILLED"
     },
     {
@@ -5265,7 +5541,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.18,
+      "seconds": 3.28,
       "status": "KILLED"
     },
     {
@@ -5305,7 +5581,7 @@
       "operator": "ADD_SUB_SWAP",
       "original": "inst.min_ticket_paise - lval",
       "reason": "",
-      "seconds": 3.17,
+      "seconds": 3.16,
       "status": "KILLED"
     },
     {
@@ -5325,7 +5601,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.53,
+      "seconds": 6.59,
       "status": "KILLED"
     },
     {
@@ -5335,7 +5611,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.54,
+      "seconds": 6.66,
       "status": "KILLED"
     },
     {
@@ -5345,7 +5621,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.53,
+      "seconds": 6.67,
       "status": "KILLED"
     },
     {
@@ -5355,7 +5631,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.61,
+      "seconds": 6.8,
       "status": "KILLED"
     },
     {
@@ -5365,7 +5641,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 6.58,
+      "seconds": 6.78,
       "status": "KILLED"
     },
     {
@@ -5375,7 +5651,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 6.62,
+      "seconds": 6.63,
       "status": "KILLED"
     },
     {
@@ -5385,7 +5661,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.17,
+      "seconds": 3.28,
       "status": "KILLED"
     },
     {
@@ -5395,7 +5671,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.11,
+      "seconds": 3.15,
       "status": "KILLED"
     },
     {
@@ -5405,7 +5681,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.11,
+      "seconds": 3.15,
       "status": "KILLED"
     },
     {
@@ -5415,7 +5691,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.16,
+      "seconds": 3.29,
       "status": "KILLED"
     },
     {
@@ -5425,7 +5701,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.62,
+      "seconds": 6.52,
       "status": "KILLED"
     },
     {
@@ -5465,7 +5741,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.59,
+      "seconds": 6.52,
       "status": "KILLED"
     },
     {
@@ -5485,7 +5761,7 @@
       "operator": "CMP_SWAP",
       "original": "leg.side == Side.BUY",
       "reason": "",
-      "seconds": 23.32,
+      "seconds": 23.22,
       "status": "KILLED"
     },
     {
@@ -5495,7 +5771,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.41,
+      "seconds": 3.49,
       "status": "KILLED"
     },
     {
@@ -5505,7 +5781,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.45,
+      "seconds": 3.56,
       "status": "KILLED"
     },
     {
@@ -5515,7 +5791,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.51,
+      "seconds": 3.48,
       "status": "KILLED"
     },
     {
@@ -5545,7 +5821,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.43,
+      "seconds": 3.45,
       "status": "KILLED"
     },
     {
@@ -5555,7 +5831,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 3.4,
+      "seconds": 3.49,
       "status": "KILLED"
     },
     {
@@ -5565,7 +5841,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 3.35,
+      "seconds": 3.54,
       "status": "KILLED"
     },
     {
@@ -5575,7 +5851,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.41,
+      "seconds": 3.57,
       "status": "KILLED"
     },
     {
@@ -5585,7 +5861,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.45,
+      "seconds": 3.58,
       "status": "KILLED"
     },
     {
@@ -5595,7 +5871,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 3.57,
+      "seconds": 3.59,
       "status": "KILLED"
     },
     {
@@ -5605,7 +5881,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 3.43,
+      "seconds": 3.5,
       "status": "KILLED"
     },
     {
@@ -5615,7 +5891,7 @@
       "operator": "CMP_SWAP",
       "original": "bad_ticket_shortfall > 0",
       "reason": "",
-      "seconds": 14.86,
+      "seconds": 14.95,
       "status": "KILLED"
     },
     {
@@ -5625,7 +5901,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.07,
+      "seconds": 3.19,
       "status": "KILLED"
     },
     {
@@ -5635,7 +5911,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.09,
+      "seconds": 3.18,
       "status": "KILLED"
     },
     {
@@ -5645,7 +5921,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.08,
+      "seconds": 3.11,
       "status": "KILLED"
     },
     {
@@ -5685,7 +5961,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.UNKNOWN",
       "reason": "",
-      "seconds": 6.45,
+      "seconds": 6.46,
       "status": "KILLED"
     },
     {
@@ -5695,7 +5971,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.45,
+      "seconds": 6.54,
       "status": "KILLED"
     },
     {
@@ -5705,7 +5981,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.34,
+      "seconds": 6.46,
       "status": "KILLED"
     },
     {
@@ -5735,7 +6011,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.61,
+      "seconds": 6.47,
       "status": "KILLED"
     },
     {
@@ -5745,7 +6021,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 14.85,
+      "seconds": 14.93,
       "status": "KILLED"
     },
     {
@@ -5775,7 +6051,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 10.31,
+      "seconds": 10.24,
       "status": "KILLED"
     },
     {
@@ -5785,7 +6061,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 12.94,
+      "seconds": 12.86,
       "status": "KILLED"
     },
     {
@@ -5795,7 +6071,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 12.92,
+      "seconds": 13.1,
       "status": "KILLED"
     },
     {
@@ -5825,7 +6101,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 13.06,
+      "seconds": 13.0,
       "status": "KILLED"
     },
     {
@@ -5835,7 +6111,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 12.96,
+      "seconds": 13.18,
       "status": "KILLED"
     },
     {
@@ -5845,7 +6121,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.UNKNOWN",
       "reason": "",
-      "seconds": 6.49,
+      "seconds": 6.75,
       "status": "KILLED"
     },
     {
@@ -5855,7 +6131,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.47,
+      "seconds": 6.63,
       "status": "KILLED"
     },
     {
@@ -5865,7 +6141,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.63,
+      "seconds": 6.68,
       "status": "KILLED"
     },
     {
@@ -5895,7 +6171,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.19,
+      "seconds": 3.28,
       "status": "KILLED"
     },
     {
@@ -5905,7 +6181,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 3.18,
+      "seconds": 3.28,
       "status": "KILLED"
     },
     {
@@ -5915,7 +6191,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 3.23,
+      "seconds": 3.35,
       "status": "KILLED"
     },
     {
@@ -5925,7 +6201,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.2,
+      "seconds": 3.29,
       "status": "KILLED"
     },
     {
@@ -5935,7 +6211,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.29,
+      "seconds": 3.46,
       "status": "KILLED"
     },
     {
@@ -5945,7 +6221,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 3.17,
+      "seconds": 3.3,
       "status": "KILLED"
     },
     {
@@ -5955,7 +6231,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "1",
       "reason": "",
-      "seconds": 3.28,
+      "seconds": 3.36,
       "status": "KILLED"
     },
     {
@@ -5965,7 +6241,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.UNKNOWN",
       "reason": "",
-      "seconds": 3.23,
+      "seconds": 3.33,
       "status": "KILLED"
     },
     {
@@ -5975,7 +6251,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.22,
+      "seconds": 3.38,
       "status": "KILLED"
     },
     {
@@ -5985,7 +6261,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.2,
+      "seconds": 3.34,
       "status": "KILLED"
     },
     {
@@ -6015,7 +6291,7 @@
       "operator": "AND_OR_SWAP",
       "original": "base <= 0 or res.status != RuleStatus.BREACH",
       "reason": "",
-      "seconds": 9.47,
+      "seconds": 9.67,
       "status": "KILLED"
     },
     {
@@ -6025,7 +6301,7 @@
       "operator": "CMP_SWAP",
       "original": "eff == 0",
       "reason": "",
-      "seconds": 3.47,
+      "seconds": 3.56,
       "status": "KILLED"
     },
     {
@@ -6035,7 +6311,7 @@
       "operator": "AND_OR_SWAP",
       "original": "instrument_universe or ()",
       "reason": "",
-      "seconds": 3.08,
+      "seconds": 3.15,
       "status": "KILLED"
     },
     {
@@ -6045,7 +6321,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.21,
+      "seconds": 6.17,
       "status": "KILLED"
     },
     {
@@ -6065,7 +6341,7 @@
       "operator": "CMP_SWAP",
       "original": "base <= 0",
       "reason": "",
-      "seconds": 6.71,
+      "seconds": 6.58,
       "status": "KILLED"
     },
     {
@@ -6075,7 +6351,7 @@
       "operator": "CMP_SWAP",
       "original": "res.status != RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.38,
+      "seconds": 3.53,
       "status": "KILLED"
     },
     {
@@ -6085,7 +6361,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.46,
+      "seconds": 3.38,
       "status": "KILLED"
     },
     {
@@ -6095,7 +6371,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 8.0,
+      "seconds": 8.03,
       "status": "KILLED"
     },
     {
@@ -6105,7 +6381,7 @@
       "operator": "ADD_SUB_SWAP",
       "original": "res.violation - base",
       "reason": "",
-      "seconds": 3.43,
+      "seconds": 3.57,
       "status": "KILLED"
     },
     {
@@ -6125,7 +6401,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 3.5,
+      "seconds": 3.52,
       "status": "KILLED"
     },
     {
@@ -6135,7 +6411,7 @@
       "operator": "AND_OR_SWAP",
       "original": "iid in book and not book[iid].instrument_exempt",
       "reason": "",
-      "seconds": 3.37,
+      "seconds": 3.54,
       "status": "KILLED"
     },
     {
@@ -6155,11 +6431,41 @@
       "operator": "DROP_CONJUNCT",
       "original": "iid in book and not book[iid].instrument_exempt",
       "reason": "",
-      "seconds": 3.42,
+      "seconds": 3.47,
       "status": "KILLED"
     },
     {
       "line": 110,
+      "module": "src/atlas/compliance/rules/registry.py",
+      "mutated": "iid in book or not book[iid].issuer_exempt",
+      "operator": "AND_OR_SWAP",
+      "original": "iid in book and not book[iid].issuer_exempt",
+      "reason": "",
+      "seconds": 3.48,
+      "status": "KILLED"
+    },
+    {
+      "line": 110,
+      "module": "src/atlas/compliance/rules/registry.py",
+      "mutated": "for iid in inst_uni if not book[iid].issuer_exempt",
+      "operator": "DROP_CONJUNCT",
+      "original": "iid in book and not book[iid].issuer_exempt",
+      "reason": "evaluate_eligibility_rules indexes book[iid] for every universe id before this filter runs, so an id outside the book raises first and the guard cannot change the outcome",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 110,
+      "module": "src/atlas/compliance/rules/registry.py",
+      "mutated": "for iid in inst_uni if iid in book",
+      "operator": "DROP_CONJUNCT",
+      "original": "iid in book and not book[iid].issuer_exempt",
+      "reason": "",
+      "seconds": 3.48,
+      "status": "KILLED"
+    },
+    {
+      "line": 113,
       "module": "src/atlas/compliance/rules/registry.py",
       "mutated": "iid in book or not book[iid].issuer_exempt",
       "operator": "AND_OR_SWAP",
@@ -6169,36 +6475,6 @@
       "status": "KILLED"
     },
     {
-      "line": 110,
-      "module": "src/atlas/compliance/rules/registry.py",
-      "mutated": "for iid in inst_uni if not book[iid].issuer_exempt",
-      "operator": "DROP_CONJUNCT",
-      "original": "iid in book and not book[iid].issuer_exempt",
-      "reason": "evaluate_eligibility_rules indexes book[iid] for every universe id before this filter runs, so an id outside the book raises first and the guard cannot change the outcome",
-      "seconds": 0.0,
-      "status": "EQUIVALENT"
-    },
-    {
-      "line": 110,
-      "module": "src/atlas/compliance/rules/registry.py",
-      "mutated": "for iid in inst_uni if iid in book",
-      "operator": "DROP_CONJUNCT",
-      "original": "iid in book and not book[iid].issuer_exempt",
-      "reason": "",
-      "seconds": 3.38,
-      "status": "KILLED"
-    },
-    {
-      "line": 113,
-      "module": "src/atlas/compliance/rules/registry.py",
-      "mutated": "iid in book or not book[iid].issuer_exempt",
-      "operator": "AND_OR_SWAP",
-      "original": "iid in book and not book[iid].issuer_exempt",
-      "reason": "",
-      "seconds": 3.35,
-      "status": "KILLED"
-    },
-    {
       "line": 113,
       "module": "src/atlas/compliance/rules/registry.py",
       "mutated": "for iid in inst_uni if not book[iid].issuer_exempt",
@@ -6215,7 +6491,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "iid in book and not book[iid].issuer_exempt",
       "reason": "",
-      "seconds": 3.44,
+      "seconds": 3.42,
       "status": "KILLED"
     },
     {
@@ -6225,7 +6501,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.5,
+      "seconds": 6.46,
       "status": "KILLED"
     },
     {
@@ -6235,7 +6511,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.7,
+      "seconds": 6.64,
       "status": "KILLED"
     },
     {
@@ -6245,7 +6521,7 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 3.46,
+      "seconds": 3.49,
       "status": "KILLED"
     },
     {
@@ -6255,7 +6531,7 @@
       "operator": "AND_OR_SWAP",
       "original": "issuer_universe or ()",
       "reason": "",
-      "seconds": 3.06,
+      "seconds": 3.15,
       "status": "KILLED"
     },
     {
@@ -6265,7 +6541,7 @@
       "operator": "AND_OR_SWAP",
       "original": "sector_universe or ()",
       "reason": "",
-      "seconds": 3.07,
+      "seconds": 3.11,
       "status": "KILLED"
     },
     {
@@ -6295,7 +6571,1737 @@
       "operator": "RETURN_PASS",
       "original": "RuleStatus.BREACH",
       "reason": "",
-      "seconds": 7.48,
+      "seconds": 7.53,
+      "status": "KILLED"
+    },
+    {
+      "line": 27,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "basket is not None or basket.purpose in (Purpose.CURE, Purpose.EXIT)",
+      "operator": "AND_OR_SWAP",
+      "original": "basket is not None and basket.purpose in (Purpose.CURE, Purpose.EXIT)",
+      "reason": "",
+      "seconds": 3.1,
+      "status": "KILLED"
+    },
+    {
+      "line": 27,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "return basket.purpose in (Purpose.CURE, Purpose.EXIT)",
+      "operator": "DROP_CONJUNCT",
+      "original": "basket is not None and basket.purpose in (Purpose.CURE, Purpose.EXIT)",
+      "reason": "",
+      "seconds": 3.1,
+      "status": "KILLED"
+    },
+    {
+      "line": 27,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "return basket is not None",
+      "operator": "DROP_CONJUNCT",
+      "original": "basket is not None and basket.purpose in (Purpose.CURE, Purpose.EXIT)",
+      "reason": "",
+      "seconds": 3.1,
+      "status": "KILLED"
+    },
+    {
+      "line": 76,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "account.compliance_state in _BREACH_STATES or basket.purpose not in (Purpose.CURE, Purpose.EXIT) or has_buy",
+      "operator": "AND_OR_SWAP",
+      "original": "account.compliance_state in _BREACH_STATES and basket.purpose not in (Purpose.CURE, Purpose.EXIT) and has_buy",
+      "reason": "",
+      "seconds": 3.1,
+      "status": "KILLED"
+    },
+    {
+      "line": 76,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if basket.purpose not in (Purpose.CURE, Purpose.EXIT) and has_buy: return make_result(rule_id='R24', rule_version=ver, key='', status=RuleStatus.BREACH, applica",
+      "operator": "DROP_CONJUNCT",
+      "original": "account.compliance_state in _BREACH_STATES and basket.purpose not in (Purpose.CURE, Purpose.EXIT) and has_buy",
+      "reason": "outside a breach state is_cure_mode holds only for a CURE or EXIT basket, so the purpose conjunct is already false and dropping the state conjunct changes nothing",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 76,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if account.compliance_state in _BREACH_STATES and has_buy: return make_result(rule_id='R24', rule_version=ver, key='', status=RuleStatus.BREACH, applicable=True",
+      "operator": "DROP_CONJUNCT",
+      "original": "account.compliance_state in _BREACH_STATES and basket.purpose not in (Purpose.CURE, Purpose.EXIT) and has_buy",
+      "reason": "",
+      "seconds": 14.97,
+      "status": "KILLED"
+    },
+    {
+      "line": 76,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if account.compliance_state in _BREACH_STATES and basket.purpose not in (Purpose.CURE, Purpose.EXIT): return make_result(rule_id='R24', rule_version=ver, key=''",
+      "operator": "DROP_CONJUNCT",
+      "original": "account.compliance_state in _BREACH_STATES and basket.purpose not in (Purpose.CURE, Purpose.EXIT) and has_buy",
+      "reason": "",
+      "seconds": 17.93,
+      "status": "KILLED"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "before_has_unknown or has_buy",
+      "operator": "AND_OR_SWAP",
+      "original": "before_has_unknown and has_buy",
+      "reason": "",
+      "seconds": 3.49,
+      "status": "KILLED"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if has_buy: return make_result(rule_id='R24', rule_version=ver, key='', status=RuleStatus.BREACH, applicable=True, measure=1, limit=0, violation=1, unit='count'",
+      "operator": "DROP_CONJUNCT",
+      "original": "before_has_unknown and has_buy",
+      "reason": "",
+      "seconds": 14.6,
+      "status": "KILLED"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if before_has_unknown: return make_result(rule_id='R24', rule_version=ver, key='', status=RuleStatus.BREACH, applicable=True, measure=1, limit=0, violation=1, u",
+      "operator": "DROP_CONJUNCT",
+      "original": "before_has_unknown and has_buy",
+      "reason": "",
+      "seconds": 3.52,
+      "status": "KILLED"
+    },
+    {
+      "line": 129,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "worsened = 1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.12,
+      "status": "KILLED"
+    },
+    {
+      "line": 129,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "worsened = -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.11,
+      "status": "KILLED"
+    },
+    {
+      "line": 137,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "worsened >= 0",
+      "operator": "CMP_SWAP",
+      "original": "worsened > 0",
+      "reason": "",
+      "seconds": 3.11,
+      "status": "KILLED"
+    },
+    {
+      "line": 112,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb is not None or rb.status == RuleStatus.UNKNOWN",
+      "operator": "AND_OR_SWAP",
+      "original": "rb is not None and rb.status == RuleStatus.UNKNOWN",
+      "reason": "",
+      "seconds": 6.46,
+      "status": "KILLED"
+    },
+    {
+      "line": 112,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "b_unk = rb.status == RuleStatus.UNKNOWN",
+      "operator": "DROP_CONJUNCT",
+      "original": "rb is not None and rb.status == RuleStatus.UNKNOWN",
+      "reason": "",
+      "seconds": 6.52,
+      "status": "KILLED"
+    },
+    {
+      "line": 112,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "b_unk = rb is not None",
+      "operator": "DROP_CONJUNCT",
+      "original": "rb is not None and rb.status == RuleStatus.UNKNOWN",
+      "reason": "",
+      "seconds": 6.43,
+      "status": "KILLED"
+    },
+    {
+      "line": 113,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra is not None or ra.status == RuleStatus.UNKNOWN",
+      "operator": "AND_OR_SWAP",
+      "original": "ra is not None and ra.status == RuleStatus.UNKNOWN",
+      "reason": "",
+      "seconds": 3.13,
+      "status": "KILLED"
+    },
+    {
+      "line": 113,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "a_unk = ra.status == RuleStatus.UNKNOWN",
+      "operator": "DROP_CONJUNCT",
+      "original": "ra is not None and ra.status == RuleStatus.UNKNOWN",
+      "reason": "",
+      "seconds": 6.76,
+      "status": "KILLED"
+    },
+    {
+      "line": 113,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "a_unk = ra is not None",
+      "operator": "DROP_CONJUNCT",
+      "original": "ra is not None and ra.status == RuleStatus.UNKNOWN",
+      "reason": "",
+      "seconds": 3.19,
+      "status": "KILLED"
+    },
+    {
+      "line": 114,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "a_unk or not b_unk",
+      "operator": "AND_OR_SWAP",
+      "original": "a_unk and not b_unk",
+      "reason": "",
+      "seconds": 3.19,
+      "status": "KILLED"
+    },
+    {
+      "line": 114,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if not b_unk: return make_result(rule_id='R24', rule_version=ver, key='', status=RuleStatus.BREACH, applicable=True, measure=1, limit=0, violation=1, unit='coun",
+      "operator": "DROP_CONJUNCT",
+      "original": "a_unk and not b_unk",
+      "reason": "",
+      "seconds": 3.2,
+      "status": "KILLED"
+    },
+    {
+      "line": 114,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if a_unk: return make_result(rule_id='R24', rule_version=ver, key='', status=RuleStatus.BREACH, applicable=True, measure=1, limit=0, violation=1, unit='count', ",
+      "operator": "DROP_CONJUNCT",
+      "original": "a_unk and not b_unk",
+      "reason": "",
+      "seconds": 18.05,
+      "status": "KILLED"
+    },
+    {
+      "line": 135,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "va >= vb",
+      "operator": "CMP_SWAP",
+      "original": "va > vb",
+      "reason": "",
+      "seconds": 3.16,
+      "status": "KILLED"
+    },
+    {
+      "line": 137,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "worsened > 1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.19,
+      "status": "KILLED"
+    },
+    {
+      "line": 137,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "worsened > -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.18,
+      "status": "KILLED"
+    },
+    {
+      "line": 158,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "vb > 0 or va < vb",
+      "operator": "AND_OR_SWAP",
+      "original": "vb > 0 and va < vb",
+      "reason": "",
+      "seconds": 6.43,
+      "status": "KILLED"
+    },
+    {
+      "line": 158,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if va < vb: improved = True break",
+      "operator": "DROP_CONJUNCT",
+      "original": "vb > 0 and va < vb",
+      "reason": "va is a violation (>= 0), so va < vb already implies vb > 0; with vb = 0 the improvement would need va < 0",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 158,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if vb > 0: improved = True break",
+      "operator": "DROP_CONJUNCT",
+      "original": "vb > 0 and va < vb",
+      "reason": "",
+      "seconds": 6.49,
+      "status": "KILLED"
+    },
+    {
+      "line": 162,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb is not None or rb.status == RuleStatus.UNKNOWN or (ra is None or ra.status == RuleStatus.PASS)",
+      "operator": "AND_OR_SWAP",
+      "original": "rb is not None and rb.status == RuleStatus.UNKNOWN and (ra is None or ra.status == RuleStatus.PASS)",
+      "reason": "",
+      "seconds": 10.96,
+      "status": "KILLED"
+    },
+    {
+      "line": 162,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if rb.status == RuleStatus.UNKNOWN and (ra is None or ra.status == RuleStatus.PASS): improved = True break",
+      "operator": "DROP_CONJUNCT",
+      "original": "rb is not None and rb.status == RuleStatus.UNKNOWN and (ra is None or ra.status == RuleStatus.PASS)",
+      "reason": "",
+      "seconds": 6.46,
+      "status": "KILLED"
+    },
+    {
+      "line": 162,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if rb is not None and (ra is None or ra.status == RuleStatus.PASS): improved = True break",
+      "operator": "DROP_CONJUNCT",
+      "original": "rb is not None and rb.status == RuleStatus.UNKNOWN and (ra is None or ra.status == RuleStatus.PASS)",
+      "reason": "",
+      "seconds": 10.83,
+      "status": "KILLED"
+    },
+    {
+      "line": 162,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if rb is not None and rb.status == RuleStatus.UNKNOWN: improved = True break",
+      "operator": "DROP_CONJUNCT",
+      "original": "rb is not None and rb.status == RuleStatus.UNKNOWN and (ra is None or ra.status == RuleStatus.PASS)",
+      "reason": "",
+      "seconds": 11.78,
+      "status": "KILLED"
+    },
+    {
+      "line": 74,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "leg.side != Side.BUY",
+      "operator": "CMP_SWAP",
+      "original": "leg.side == Side.BUY",
+      "reason": "",
+      "seconds": 3.39,
+      "status": "KILLED"
+    },
+    {
+      "line": 93,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "r.status != RuleStatus.UNKNOWN",
+      "operator": "CMP_SWAP",
+      "original": "r.status == RuleStatus.UNKNOWN",
+      "reason": "",
+      "seconds": 14.87,
+      "status": "KILLED"
+    },
+    {
+      "line": 112,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.status != RuleStatus.UNKNOWN",
+      "operator": "CMP_SWAP",
+      "original": "rb.status == RuleStatus.UNKNOWN",
+      "reason": "",
+      "seconds": 17.92,
+      "status": "KILLED"
+    },
+    {
+      "line": 113,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.status != RuleStatus.UNKNOWN",
+      "operator": "CMP_SWAP",
+      "original": "ra.status == RuleStatus.UNKNOWN",
+      "reason": "",
+      "seconds": 3.2,
+      "status": "KILLED"
+    },
+    {
+      "line": 133,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb is not None or rb.status == RuleStatus.BREACH",
+      "operator": "AND_OR_SWAP",
+      "original": "rb is not None and rb.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.69,
+      "status": "KILLED"
+    },
+    {
+      "line": 133,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.violation if rb.status == RuleStatus.BREACH else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "rb is not None and rb.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.68,
+      "status": "KILLED"
+    },
+    {
+      "line": 133,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.violation if rb is not None else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "rb is not None and rb.status == RuleStatus.BREACH",
+      "reason": "RuleResult rejects a non-zero violation on a PASS or UNKNOWN result, so reading the violation without the BREACH test gives the same 0",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 133,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.violation if rb is not None and rb.status == RuleStatus.BREACH else 1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.7,
+      "status": "KILLED"
+    },
+    {
+      "line": 133,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.violation if rb is not None and rb.status == RuleStatus.BREACH else -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.11,
+      "status": "KILLED"
+    },
+    {
+      "line": 134,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra is not None or ra.status == RuleStatus.BREACH",
+      "operator": "AND_OR_SWAP",
+      "original": "ra is not None and ra.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.78,
+      "status": "KILLED"
+    },
+    {
+      "line": 134,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra.status == RuleStatus.BREACH else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "ra is not None and ra.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.57,
+      "status": "KILLED"
+    },
+    {
+      "line": 134,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "ra is not None and ra.status == RuleStatus.BREACH",
+      "reason": "RuleResult rejects a non-zero violation on a PASS or UNKNOWN result, so reading the violation without the BREACH test gives the same 0",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 134,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None and ra.status == RuleStatus.BREACH else 1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.1,
+      "status": "KILLED"
+    },
+    {
+      "line": 134,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None and ra.status == RuleStatus.BREACH else -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "violations are non-negative, so a default of 0 or -1 for a non-breach component gives the same answer in va > vb and in vb > 0 and va < vb",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 136,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "worsened += 2",
+      "operator": "CONST_PLUS_ONE",
+      "original": "1",
+      "reason": "worsened is only tested for > 0 and is not reported, so the step size is unseen",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 136,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "worsened += 0",
+      "operator": "CONST_MINUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 3.19,
+      "status": "KILLED"
+    },
+    {
+      "line": 156,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb is not None or rb.status == RuleStatus.BREACH",
+      "operator": "AND_OR_SWAP",
+      "original": "rb is not None and rb.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.73,
+      "status": "KILLED"
+    },
+    {
+      "line": 156,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.violation if rb.status == RuleStatus.BREACH else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "rb is not None and rb.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.67,
+      "status": "KILLED"
+    },
+    {
+      "line": 156,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.violation if rb is not None else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "rb is not None and rb.status == RuleStatus.BREACH",
+      "reason": "RuleResult rejects a non-zero violation on a PASS or UNKNOWN result, so reading the violation without the BREACH test gives the same 0",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 156,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.violation if rb is not None and rb.status == RuleStatus.BREACH else 1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 10.91,
+      "status": "KILLED"
+    },
+    {
+      "line": 156,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.violation if rb is not None and rb.status == RuleStatus.BREACH else -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "violations are non-negative, so a default of 0 or -1 for a non-breach component gives the same answer in va > vb and in vb > 0 and va < vb",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 157,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra is not None or ra.status == RuleStatus.BREACH",
+      "operator": "AND_OR_SWAP",
+      "original": "ra is not None and ra.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.6,
+      "status": "KILLED"
+    },
+    {
+      "line": 157,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra.status == RuleStatus.BREACH else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "ra is not None and ra.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.72,
+      "status": "KILLED"
+    },
+    {
+      "line": 157,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "ra is not None and ra.status == RuleStatus.BREACH",
+      "reason": "RuleResult rejects a non-zero violation on a PASS or UNKNOWN result, so reading the violation without the BREACH test gives the same 0",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 157,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None and ra.status == RuleStatus.BREACH else 1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.46,
+      "status": "KILLED"
+    },
+    {
+      "line": 157,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None and ra.status == RuleStatus.BREACH else -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "violations are non-negative, so a default of 0 or -1 for a non-breach component gives the same answer in va > vb and in vb > 0 and va < vb",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 158,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "vb >= 0",
+      "operator": "CMP_SWAP",
+      "original": "vb > 0",
+      "reason": "va is a violation (>= 0), so va < vb already implies vb > 0; with vb = 0 the improvement would need va < 0",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 158,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "va <= vb",
+      "operator": "CMP_SWAP",
+      "original": "va < vb",
+      "reason": "",
+      "seconds": 6.6,
+      "status": "KILLED"
+    },
+    {
+      "line": 163,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.status != RuleStatus.UNKNOWN",
+      "operator": "CMP_SWAP",
+      "original": "rb.status == RuleStatus.UNKNOWN",
+      "reason": "",
+      "seconds": 10.86,
+      "status": "KILLED"
+    },
+    {
+      "line": 164,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra is None and ra.status == RuleStatus.PASS",
+      "operator": "AND_OR_SWAP",
+      "original": "ra is None or ra.status == RuleStatus.PASS",
+      "reason": "",
+      "seconds": 3.54,
+      "status": "KILLED"
+    },
+    {
+      "line": 189,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "measure=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.57,
+      "status": "KILLED"
+    },
+    {
+      "line": 189,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "measure=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.49,
+      "status": "KILLED"
+    },
+    {
+      "line": 190,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "limit=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.46,
+      "status": "KILLED"
+    },
+    {
+      "line": 190,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "limit=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.52,
+      "status": "KILLED"
+    },
+    {
+      "line": 191,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "make_result forces violation to 0 unless the status is BREACH, so the constant on a PASS or UNKNOWN result is never observed",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 191,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "make_result forces violation to 0 unless the status is BREACH, so the constant on a PASS or UNKNOWN result is never observed",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 50,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "make_result forces violation to 0 unless the status is BREACH, so the constant on a PASS or UNKNOWN result is never observed",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 50,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "make_result forces violation to 0 unless the status is BREACH, so the constant on a PASS or UNKNOWN result is never observed",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 66,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "measure=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.24,
+      "status": "KILLED"
+    },
+    {
+      "line": 66,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "measure=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.22,
+      "status": "KILLED"
+    },
+    {
+      "line": 67,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "limit=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.13,
+      "status": "KILLED"
+    },
+    {
+      "line": 67,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "limit=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.18,
+      "status": "KILLED"
+    },
+    {
+      "line": 68,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "make_result forces violation to 0 unless the status is BREACH, so the constant on a PASS or UNKNOWN result is never observed",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 68,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "make_result forces violation to 0 unless the status is BREACH, so the constant on a PASS or UNKNOWN result is never observed",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 84,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "RuleStatus.PASS",
+      "operator": "RETURN_PASS",
+      "original": "RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 3.44,
+      "status": "KILLED"
+    },
+    {
+      "line": 86,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "measure=2",
+      "operator": "CONST_PLUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 3.49,
+      "status": "KILLED"
+    },
+    {
+      "line": 86,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "measure=0",
+      "operator": "CONST_MINUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 3.44,
+      "status": "KILLED"
+    },
+    {
+      "line": 87,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "limit=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.52,
+      "status": "KILLED"
+    },
+    {
+      "line": 87,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "limit=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.5,
+      "status": "KILLED"
+    },
+    {
+      "line": 88,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=2",
+      "operator": "CONST_PLUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 3.48,
+      "status": "KILLED"
+    },
+    {
+      "line": 88,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=0",
+      "operator": "CONST_MINUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 3.45,
+      "status": "KILLED"
+    },
+    {
+      "line": 93,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "RuleStatus.PASS",
+      "operator": "RETURN_PASS",
+      "original": "RuleStatus.UNKNOWN",
+      "reason": "",
+      "seconds": 14.78,
+      "status": "KILLED"
+    },
+    {
+      "line": 99,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "RuleStatus.PASS",
+      "operator": "RETURN_PASS",
+      "original": "RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 3.46,
+      "status": "KILLED"
+    },
+    {
+      "line": 101,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "measure=2",
+      "operator": "CONST_PLUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 3.46,
+      "status": "KILLED"
+    },
+    {
+      "line": 101,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "measure=0",
+      "operator": "CONST_MINUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 3.44,
+      "status": "KILLED"
+    },
+    {
+      "line": 102,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "limit=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.46,
+      "status": "KILLED"
+    },
+    {
+      "line": 102,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "limit=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.47,
+      "status": "KILLED"
+    },
+    {
+      "line": 103,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=2",
+      "operator": "CONST_PLUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 3.49,
+      "status": "KILLED"
+    },
+    {
+      "line": 103,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=0",
+      "operator": "CONST_MINUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 3.47,
+      "status": "KILLED"
+    },
+    {
+      "line": 112,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "RuleStatus.PASS",
+      "operator": "RETURN_PASS",
+      "original": "RuleStatus.UNKNOWN",
+      "reason": "",
+      "seconds": 17.76,
+      "status": "KILLED"
+    },
+    {
+      "line": 113,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "RuleStatus.PASS",
+      "operator": "RETURN_PASS",
+      "original": "RuleStatus.UNKNOWN",
+      "reason": "",
+      "seconds": 3.13,
+      "status": "KILLED"
+    },
+    {
+      "line": 133,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.status != RuleStatus.BREACH",
+      "operator": "CMP_SWAP",
+      "original": "rb.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 3.54,
+      "status": "KILLED"
+    },
+    {
+      "line": 134,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.status != RuleStatus.BREACH",
+      "operator": "CMP_SWAP",
+      "original": "ra.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 3.1,
+      "status": "KILLED"
+    },
+    {
+      "line": 142,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "RuleStatus.PASS",
+      "operator": "RETURN_PASS",
+      "original": "RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 3.15,
+      "status": "KILLED"
+    },
+    {
+      "line": 144,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "measure=2",
+      "operator": "CONST_PLUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 3.44,
+      "status": "KILLED"
+    },
+    {
+      "line": 144,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "measure=0",
+      "operator": "CONST_MINUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 3.36,
+      "status": "KILLED"
+    },
+    {
+      "line": 145,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "limit=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.39,
+      "status": "KILLED"
+    },
+    {
+      "line": 145,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "limit=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.48,
+      "status": "KILLED"
+    },
+    {
+      "line": 146,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=2",
+      "operator": "CONST_PLUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 3.5,
+      "status": "KILLED"
+    },
+    {
+      "line": 146,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=0",
+      "operator": "CONST_MINUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 3.51,
+      "status": "KILLED"
+    },
+    {
+      "line": 156,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.status != RuleStatus.BREACH",
+      "operator": "CMP_SWAP",
+      "original": "rb.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 3.19,
+      "status": "KILLED"
+    },
+    {
+      "line": 157,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.status != RuleStatus.BREACH",
+      "operator": "CMP_SWAP",
+      "original": "ra.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.52,
+      "status": "KILLED"
+    },
+    {
+      "line": 158,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "vb > 1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.55,
+      "status": "KILLED"
+    },
+    {
+      "line": 158,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "vb > -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "va is a violation (>= 0), so va < vb already implies vb > 0; with vb = 0 the improvement would need va < 0",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 163,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "RuleStatus.PASS",
+      "operator": "RETURN_PASS",
+      "original": "RuleStatus.UNKNOWN",
+      "reason": "",
+      "seconds": 10.95,
+      "status": "KILLED"
+    },
+    {
+      "line": 164,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.status != RuleStatus.PASS",
+      "operator": "CMP_SWAP",
+      "original": "ra.status == RuleStatus.PASS",
+      "reason": "",
+      "seconds": 3.42,
+      "status": "KILLED"
+    },
+    {
+      "line": 174,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "RuleStatus.PASS",
+      "operator": "RETURN_PASS",
+      "original": "RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 10.87,
+      "status": "KILLED"
+    },
+    {
+      "line": 176,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "measure=2",
+      "operator": "CONST_PLUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 10.85,
+      "status": "KILLED"
+    },
+    {
+      "line": 176,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "measure=0",
+      "operator": "CONST_MINUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 10.82,
+      "status": "KILLED"
+    },
+    {
+      "line": 177,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "limit=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 10.83,
+      "status": "KILLED"
+    },
+    {
+      "line": 177,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "limit=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 10.93,
+      "status": "KILLED"
+    },
+    {
+      "line": 178,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=2",
+      "operator": "CONST_PLUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 10.88,
+      "status": "KILLED"
+    },
+    {
+      "line": 178,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=0",
+      "operator": "CONST_MINUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 11.0,
+      "status": "KILLED"
+    },
+    {
+      "line": 119,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "RuleStatus.PASS",
+      "operator": "RETURN_PASS",
+      "original": "RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 20.82,
+      "status": "KILLED"
+    },
+    {
+      "line": 121,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "measure=2",
+      "operator": "CONST_PLUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 12.07,
+      "status": "KILLED"
+    },
+    {
+      "line": 121,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "measure=0",
+      "operator": "CONST_MINUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 12.27,
+      "status": "KILLED"
+    },
+    {
+      "line": 122,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "limit=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 12.0,
+      "status": "KILLED"
+    },
+    {
+      "line": 122,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "limit=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 12.36,
+      "status": "KILLED"
+    },
+    {
+      "line": 123,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=2",
+      "operator": "CONST_PLUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 12.48,
+      "status": "KILLED"
+    },
+    {
+      "line": 123,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=0",
+      "operator": "CONST_MINUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 12.38,
+      "status": "KILLED"
+    },
+    {
+      "line": 133,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "RuleStatus.PASS",
+      "operator": "RETURN_PASS",
+      "original": "RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 3.59,
+      "status": "KILLED"
+    },
+    {
+      "line": 134,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "RuleStatus.PASS",
+      "operator": "RETURN_PASS",
+      "original": "RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 3.29,
+      "status": "KILLED"
+    },
+    {
+      "line": 156,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "RuleStatus.PASS",
+      "operator": "RETURN_PASS",
+      "original": "RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 3.37,
+      "status": "KILLED"
+    },
+    {
+      "line": 157,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "RuleStatus.PASS",
+      "operator": "RETURN_PASS",
+      "original": "RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.78,
+      "status": "KILLED"
+    },
+    {
+      "line": 19,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "held_quantity: int = 1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 4.32,
+      "status": "KILLED"
+    },
+    {
+      "line": 19,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "held_quantity: int = -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "the check runs only for qty > 0, so qty == held_quantity already implies held_quantity > 0 (and a default of -1 can never equal qty)",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 40,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "capacity_units <= 0 and dirty_price is None and (dirty_price <= 0)",
+      "operator": "AND_OR_SWAP",
+      "original": "capacity_units <= 0 or dirty_price is None or dirty_price <= 0",
+      "reason": "",
+      "seconds": 4.58,
+      "status": "KILLED"
+    },
+    {
+      "line": 47,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "total_q < capacity_units",
+      "operator": "CMP_SWAP",
+      "original": "total_q <= capacity_units",
+      "reason": "",
+      "seconds": 4.3,
+      "status": "KILLED"
+    },
+    {
+      "line": 40,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "capacity_units < 0",
+      "operator": "CMP_SWAP",
+      "original": "capacity_units <= 0",
+      "reason": "equivalent for demands from TradeLeg quantities (>= 1): at capacity 0 the general path gives every account 0 and keeps the cursor, as the early return does",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 40,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "dirty_price < 0",
+      "operator": "CMP_SWAP",
+      "original": "dirty_price <= 0",
+      "reason": "",
+      "seconds": 4.64,
+      "status": "KILLED"
+    },
+    {
+      "line": 43,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "max(2, instrument.lot_size)",
+      "operator": "CONST_PLUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 3.9,
+      "status": "KILLED"
+    },
+    {
+      "line": 43,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "max(0, instrument.lot_size)",
+      "operator": "CONST_MINUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 4.56,
+      "status": "KILLED"
+    },
+    {
+      "line": 57,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "capacity_units + allocated_sum",
+      "operator": "ADD_SUB_SWAP",
+      "original": "capacity_units - allocated_sum",
+      "reason": "",
+      "seconds": 3.93,
+      "status": "KILLED"
+    },
+    {
+      "line": 62,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "start_idx = 1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.89,
+      "status": "KILLED"
+    },
+    {
+      "line": 62,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "start_idx = -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 4.26,
+      "status": "KILLED"
+    },
+    {
+      "line": 68,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "ids[start_idx:] - ids[:start_idx]",
+      "operator": "ADD_SUB_SWAP",
+      "original": "ids[start_idx:] + ids[:start_idx]",
+      "reason": "",
+      "seconds": 3.97,
+      "status": "KILLED"
+    },
+    {
+      "line": 71,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "leftover > lot",
+      "operator": "CMP_SWAP",
+      "original": "leftover >= lot",
+      "reason": "",
+      "seconds": 3.91,
+      "status": "KILLED"
+    },
+    {
+      "line": 87,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "side != Side.BUY",
+      "operator": "CMP_SWAP",
+      "original": "side == Side.BUY",
+      "reason": "",
+      "seconds": 3.87,
+      "status": "KILLED"
+    },
+    {
+      "line": 92,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "qty < 0",
+      "operator": "CMP_SWAP",
+      "original": "qty <= 0",
+      "reason": "a zero allocation has value 0; zeroing it below the minimum ticket leaves it 0, as skipping it does",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "side == Side.SELL or qty == d.held_quantity or d.held_quantity > 0",
+      "operator": "AND_OR_SWAP",
+      "original": "side == Side.SELL and qty == d.held_quantity and d.held_quantity > 0",
+      "reason": "",
+      "seconds": 4.13,
+      "status": "KILLED"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "is_full_sell = qty == d.held_quantity and d.held_quantity > 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "side == Side.SELL and qty == d.held_quantity and d.held_quantity > 0",
+      "reason": "",
+      "seconds": 4.22,
+      "status": "KILLED"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "is_full_sell = side == Side.SELL and d.held_quantity > 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "side == Side.SELL and qty == d.held_quantity and d.held_quantity > 0",
+      "reason": "",
+      "seconds": 4.16,
+      "status": "KILLED"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "is_full_sell = side == Side.SELL and qty == d.held_quantity",
+      "operator": "DROP_CONJUNCT",
+      "original": "side == Side.SELL and qty == d.held_quantity and d.held_quantity > 0",
+      "reason": "the check runs only for qty > 0, so qty == held_quantity already implies held_quantity > 0 (and a default of -1 can never equal qty)",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 98,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "val <= instrument.min_ticket_paise",
+      "operator": "CMP_SWAP",
+      "original": "val < instrument.min_ticket_paise",
+      "reason": "",
+      "seconds": 4.25,
+      "status": "KILLED"
+    },
+    {
+      "line": 40,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "capacity_units <= 1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 4.03,
+      "status": "KILLED"
+    },
+    {
+      "line": 40,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "capacity_units <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "equivalent for demands from TradeLeg quantities (>= 1): at capacity 0 the general path gives every account 0 and keeps the cursor, as the early return does",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 40,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "dirty_price <= 1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 4.25,
+      "status": "KILLED"
+    },
+    {
+      "line": 40,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "dirty_price <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 4.2,
+      "status": "KILLED"
+    },
+    {
+      "line": 87,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "10000 - half_spread_bps",
+      "operator": "ADD_SUB_SWAP",
+      "original": "10_000 + half_spread_bps",
+      "reason": "",
+      "seconds": 3.89,
+      "status": "KILLED"
+    },
+    {
+      "line": 87,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "10000 + half_spread_bps",
+      "operator": "ADD_SUB_SWAP",
+      "original": "10_000 - half_spread_bps",
+      "reason": "",
+      "seconds": 4.22,
+      "status": "KILLED"
+    },
+    {
+      "line": 92,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "qty <= 1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 4.23,
+      "status": "KILLED"
+    },
+    {
+      "line": 92,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "qty <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "a zero allocation has value 0; zeroing it below the minimum ticket leaves it 0, as skipping it does",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "side != Side.SELL",
+      "operator": "CMP_SWAP",
+      "original": "side == Side.SELL",
+      "reason": "",
+      "seconds": 4.2,
+      "status": "KILLED"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "qty != d.held_quantity",
+      "operator": "CMP_SWAP",
+      "original": "qty == d.held_quantity",
+      "reason": "",
+      "seconds": 4.24,
+      "status": "KILLED"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "d.held_quantity >= 0",
+      "operator": "CMP_SWAP",
+      "original": "d.held_quantity > 0",
+      "reason": "the check runs only for qty > 0, so qty == held_quantity already implies held_quantity > 0 (and a default of -1 can never equal qty)",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 99,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "allocs[d.account_id] = 1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.92,
+      "status": "KILLED"
+    },
+    {
+      "line": 99,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "allocs[d.account_id] = -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.92,
+      "status": "KILLED"
+    },
+    {
+      "line": 41,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "{d.account_id: 1 for d in ordered}",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.9,
+      "status": "KILLED"
+    },
+    {
+      "line": 41,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "{d.account_id: -1 for d in ordered}",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.93,
+      "status": "KILLED"
+    },
+    {
+      "line": 65,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "aid >= cursor_before",
+      "operator": "CMP_SWAP",
+      "original": "aid > cursor_before",
+      "reason": "",
+      "seconds": 3.91,
+      "status": "KILLED"
+    },
+    {
+      "line": 74,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "leftover <= lot",
+      "operator": "CMP_SWAP",
+      "original": "leftover < lot",
+      "reason": "",
+      "seconds": 3.97,
+      "status": "KILLED"
+    },
+    {
+      "line": 76,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "allocs[aid] + lot < req_map[aid]",
+      "operator": "CMP_SWAP",
+      "original": "allocs[aid] + lot <= req_map[aid]",
+      "reason": "",
+      "seconds": 3.95,
+      "status": "KILLED"
+    },
+    {
+      "line": 87,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "10001 + half_spread_bps",
+      "operator": "CONST_PLUS_ONE",
+      "original": "10_000",
+      "reason": "",
+      "seconds": 4.28,
+      "status": "KILLED"
+    },
+    {
+      "line": 87,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "9999 + half_spread_bps",
+      "operator": "CONST_MINUS_ONE",
+      "original": "10_000",
+      "reason": "",
+      "seconds": 4.21,
+      "status": "KILLED"
+    },
+    {
+      "line": 87,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "10001 - half_spread_bps",
+      "operator": "CONST_PLUS_ONE",
+      "original": "10_000",
+      "reason": "",
+      "seconds": 4.2,
+      "status": "KILLED"
+    },
+    {
+      "line": 87,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "9999 - half_spread_bps",
+      "operator": "CONST_MINUS_ONE",
+      "original": "10_000",
+      "reason": "",
+      "seconds": 4.26,
+      "status": "KILLED"
+    },
+    {
+      "line": 89,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "Decimal(10001)",
+      "operator": "CONST_PLUS_ONE",
+      "original": "10_000",
+      "reason": "",
+      "seconds": 4.3,
+      "status": "KILLED"
+    },
+    {
+      "line": 89,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "Decimal(9999)",
+      "operator": "CONST_MINUS_ONE",
+      "original": "10_000",
+      "reason": "",
+      "seconds": 4.17,
+      "status": "KILLED"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "d.held_quantity > 1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 4.28,
+      "status": "KILLED"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "d.held_quantity > -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "the check runs only for qty > 0, so qty == held_quantity already implies held_quantity > 0 (and a default of -1 can never equal qty)",
+      "seconds": 0.0,
+      "status": "EQUIVALENT"
+    },
+    {
+      "line": 76,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "allocs[aid] - lot",
+      "operator": "ADD_SUB_SWAP",
+      "original": "allocs[aid] + lot",
+      "reason": "",
+      "seconds": 4.2,
       "status": "KILLED"
     },
     {
@@ -6305,7 +8311,7 @@
       "operator": "RETURN_PASS",
       "original": "return \"R05.SIGNATURE_INVALID\"",
       "reason": "",
-      "seconds": 2.72,
+      "seconds": 2.55,
       "status": "KILLED"
     },
     {
@@ -6315,7 +8321,7 @@
       "operator": "CMP_SWAP",
       "original": "envelope.payload_hash != approval_payload_hash(payload)",
       "reason": "",
-      "seconds": 2.62,
+      "seconds": 2.58,
       "status": "KILLED"
     },
     {
@@ -6325,7 +8331,7 @@
       "operator": "RETURN_PASS",
       "original": "return \"R05.PAYLOAD_HASH_MISMATCH\"",
       "reason": "",
-      "seconds": 2.57,
+      "seconds": 2.51,
       "status": "KILLED"
     },
     {
@@ -6335,7 +8341,7 @@
       "operator": "RETURN_PASS",
       "original": "return \"R05.SIGNATURE_INVALID\"",
       "reason": "",
-      "seconds": 2.54,
+      "seconds": 2.53,
       "status": "KILLED"
     },
     {
@@ -6345,7 +8351,7 @@
       "operator": "AND_OR_SWAP",
       "original": "payload.account_id != allocated_basket.account_id or payload.basket_id != allocated_basket.basket_id",
       "reason": "",
-      "seconds": 2.6,
+      "seconds": 2.61,
       "status": "KILLED"
     },
     {
@@ -6355,7 +8361,7 @@
       "operator": "RETURN_PASS",
       "original": "return \"R05.LEGS_MISMATCH\"",
       "reason": "",
-      "seconds": 2.54,
+      "seconds": 2.62,
       "status": "KILLED"
     },
     {
@@ -6365,7 +8371,7 @@
       "operator": "CMP_SWAP",
       "original": "len(payload.legs) != len(allocated_basket.legs)",
       "reason": "",
-      "seconds": 2.54,
+      "seconds": 2.56,
       "status": "KILLED"
     },
     {
@@ -6375,7 +8381,7 @@
       "operator": "RETURN_PASS",
       "original": "return \"R05.LEGS_MISMATCH\"",
       "reason": "",
-      "seconds": 2.51,
+      "seconds": 2.6,
       "status": "KILLED"
     },
     {
@@ -6385,7 +8391,7 @@
       "operator": "RETURN_PASS",
       "original": "return \"R05.NONCE_REUSED\"",
       "reason": "",
-      "seconds": 2.53,
+      "seconds": 2.55,
       "status": "KILLED"
     },
     {
@@ -6395,7 +8401,7 @@
       "operator": "AND_OR_SWAP",
       "original": "payload.account_id != account.account_id or payload.account_version != account.version",
       "reason": "",
-      "seconds": 2.55,
+      "seconds": 2.53,
       "status": "KILLED"
     },
     {
@@ -6405,7 +8411,7 @@
       "operator": "RETURN_PASS",
       "original": "return \"R05.ACCOUNT_VERSION_MISMATCH\"",
       "reason": "",
-      "seconds": 2.57,
+      "seconds": 2.58,
       "status": "KILLED"
     },
     {
@@ -6415,7 +8421,7 @@
       "operator": "CMP_SWAP",
       "original": "payload.ruleset_hash != active_ruleset_hash",
       "reason": "",
-      "seconds": 2.58,
+      "seconds": 2.56,
       "status": "KILLED"
     },
     {
@@ -6425,7 +8431,7 @@
       "operator": "RETURN_PASS",
       "original": "return \"R05.RULESET_HASH_MISMATCH\"",
       "reason": "",
-      "seconds": 2.54,
+      "seconds": 2.55,
       "status": "KILLED"
     },
     {
@@ -6435,7 +8441,7 @@
       "operator": "CMP_SWAP",
       "original": "payload.market_snapshot_id != snapshot.snapshot_id",
       "reason": "",
-      "seconds": 2.52,
+      "seconds": 2.56,
       "status": "KILLED"
     },
     {
@@ -6445,7 +8451,7 @@
       "operator": "RETURN_PASS",
       "original": "return \"R05.SNAPSHOT_MISMATCH\"",
       "reason": "",
-      "seconds": 2.55,
+      "seconds": 2.56,
       "status": "KILLED"
     },
     {
@@ -6455,7 +8461,7 @@
       "operator": "RETURN_PASS",
       "original": "return \"R05.EXPIRED_OR_NOT_YET_VALID\"",
       "reason": "",
-      "seconds": 2.6,
+      "seconds": 2.59,
       "status": "KILLED"
     },
     {
@@ -6465,7 +8471,7 @@
       "operator": "CMP_SWAP",
       "original": "len(payload.legs) > len(payload.reservation_ids)",
       "reason": "",
-      "seconds": 2.56,
+      "seconds": 2.6,
       "status": "KILLED"
     },
     {
@@ -6475,7 +8481,7 @@
       "operator": "RETURN_PASS",
       "original": "return \"R05.RESERVATION_INVALID\"",
       "reason": "",
-      "seconds": 2.61,
+      "seconds": 2.62,
       "status": "KILLED"
     },
     {
@@ -6495,7 +8501,7 @@
       "operator": "CMP_SWAP",
       "original": "payload.basket_id != allocated_basket.basket_id",
       "reason": "",
-      "seconds": 2.55,
+      "seconds": 2.57,
       "status": "KILLED"
     },
     {
@@ -6505,7 +8511,7 @@
       "operator": "AND_OR_SWAP",
       "original": "bleg is None or bleg.side != aleg.side or bleg.quantity != aleg.quantity",
       "reason": "",
-      "seconds": 2.6,
+      "seconds": 2.55,
       "status": "KILLED"
     },
     {
@@ -6515,7 +8521,7 @@
       "operator": "RETURN_PASS",
       "original": "return \"R05.LEGS_MISMATCH\"",
       "reason": "",
-      "seconds": 2.53,
+      "seconds": 2.59,
       "status": "KILLED"
     },
     {
@@ -6525,7 +8531,7 @@
       "operator": "CMP_SWAP",
       "original": "payload.account_id != account.account_id",
       "reason": "",
-      "seconds": 2.55,
+      "seconds": 2.5,
       "status": "KILLED"
     },
     {
@@ -6545,7 +8551,7 @@
       "operator": "CMP_SWAP",
       "original": "payload.issued_session <= session <= payload.expires_session",
       "reason": "",
-      "seconds": 2.53,
+      "seconds": 2.57,
       "status": "KILLED"
     },
     {
@@ -6555,7 +8561,7 @@
       "operator": "CMP_SWAP",
       "original": "payload.issued_session <= session <= payload.expires_session",
       "reason": "",
-      "seconds": 2.5,
+      "seconds": 2.57,
       "status": "KILLED"
     },
     {
@@ -6565,7 +8571,7 @@
       "operator": "RETURN_PASS",
       "original": "return \"R05.RESERVATION_INVALID\"",
       "reason": "",
-      "seconds": 2.52,
+      "seconds": 2.57,
       "status": "KILLED"
     },
     {
@@ -6585,7 +8591,7 @@
       "operator": "AND_OR_SWAP",
       "original": "leg.side == Side.BUY and exec_p > leg.limit_price",
       "reason": "",
-      "seconds": 2.47,
+      "seconds": 2.6,
       "status": "KILLED"
     },
     {
@@ -6595,7 +8601,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "leg.side == Side.BUY and exec_p > leg.limit_price",
       "reason": "",
-      "seconds": 2.58,
+      "seconds": 2.63,
       "status": "KILLED"
     },
     {
@@ -6605,7 +8611,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "leg.side == Side.BUY and exec_p > leg.limit_price",
       "reason": "",
-      "seconds": 2.52,
+      "seconds": 2.56,
       "status": "KILLED"
     },
     {
@@ -6615,7 +8621,7 @@
       "operator": "RETURN_PASS",
       "original": "return \"R05.LIMIT_PRICE_BREACHED\"",
       "reason": "",
-      "seconds": 2.54,
+      "seconds": 2.55,
       "status": "KILLED"
     },
     {
@@ -6625,7 +8631,7 @@
       "operator": "AND_OR_SWAP",
       "original": "leg.side == Side.SELL and exec_p < leg.limit_price",
       "reason": "",
-      "seconds": 2.58,
+      "seconds": 2.61,
       "status": "KILLED"
     },
     {
@@ -6635,7 +8641,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "leg.side == Side.SELL and exec_p < leg.limit_price",
       "reason": "",
-      "seconds": 2.55,
+      "seconds": 2.6,
       "status": "KILLED"
     },
     {
@@ -6645,7 +8651,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "leg.side == Side.SELL and exec_p < leg.limit_price",
       "reason": "",
-      "seconds": 2.64,
+      "seconds": 2.59,
       "status": "KILLED"
     },
     {
@@ -6655,7 +8661,7 @@
       "operator": "RETURN_PASS",
       "original": "return \"R05.LIMIT_PRICE_BREACHED\"",
       "reason": "",
-      "seconds": 2.64,
+      "seconds": 2.58,
       "status": "KILLED"
     },
     {
@@ -6665,7 +8671,7 @@
       "operator": "CMP_SWAP",
       "original": "bleg.side != aleg.side",
       "reason": "",
-      "seconds": 2.53,
+      "seconds": 2.58,
       "status": "KILLED"
     },
     {
@@ -6675,7 +8681,7 @@
       "operator": "CMP_SWAP",
       "original": "bleg.quantity != aleg.quantity",
       "reason": "",
-      "seconds": 2.57,
+      "seconds": 2.58,
       "status": "KILLED"
     },
     {
@@ -6685,7 +8691,7 @@
       "operator": "AND_OR_SWAP",
       "original": "r is not None and r.instrument_id == leg.instrument_id and r.side == leg.side and reservations.check_unconsumed( session=session, res_id=rid, instrument_id=leg.",
       "reason": "",
-      "seconds": 2.53,
+      "seconds": 2.65,
       "status": "KILLED"
     },
     {
@@ -6695,7 +8701,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "r is not None and r.instrument_id == leg.instrument_id and r.side == leg.side and reservations.check_unconsumed( session=session, res_id=rid, instrument_id=leg.",
       "reason": "",
-      "seconds": 2.57,
+      "seconds": 2.61,
       "status": "KILLED"
     },
     {
@@ -6725,7 +8731,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "r is not None and r.instrument_id == leg.instrument_id and r.side == leg.side and reservations.check_unconsumed( session=session, res_id=rid, instrument_id=leg.",
       "reason": "",
-      "seconds": 2.61,
+      "seconds": 2.65,
       "status": "KILLED"
     },
     {
@@ -6735,7 +8741,7 @@
       "operator": "CMP_SWAP",
       "original": "leg.side == Side.BUY",
       "reason": "",
-      "seconds": 2.58,
+      "seconds": 2.6,
       "status": "KILLED"
     },
     {
@@ -6745,7 +8751,7 @@
       "operator": "CMP_SWAP",
       "original": "exec_p > leg.limit_price",
       "reason": "",
-      "seconds": 2.55,
+      "seconds": 2.58,
       "status": "KILLED"
     },
     {
@@ -6755,7 +8761,7 @@
       "operator": "CMP_SWAP",
       "original": "leg.side == Side.SELL",
       "reason": "",
-      "seconds": 2.59,
+      "seconds": 2.52,
       "status": "KILLED"
     },
     {
@@ -6765,7 +8771,7 @@
       "operator": "CMP_SWAP",
       "original": "exec_p < leg.limit_price",
       "reason": "",
-      "seconds": 2.46,
+      "seconds": 2.49,
       "status": "KILLED"
     },
     {
@@ -6775,7 +8781,7 @@
       "operator": "CMP_SWAP",
       "original": "r.instrument_id == leg.instrument_id",
       "reason": "",
-      "seconds": 2.21,
+      "seconds": 2.32,
       "status": "KILLED"
     },
     {
@@ -6785,28 +8791,38 @@
       "operator": "CMP_SWAP",
       "original": "r.side == leg.side",
       "reason": "",
-      "seconds": 2.16,
+      "seconds": 2.31,
       "status": "KILLED"
     }
   ],
   "overall": {
-    "equivalent": 136,
+    "equivalent": 162,
     "errors": 0,
-    "killed": 394,
+    "killed": 541,
     "score": 1.0,
     "survived": 0,
-    "total": 530
+    "total": 703
   },
   "score_formula": "killed / (total - equivalent - errors); TIMEOUT counts as killed",
   "survivors": [],
   "targets": {
+    "src/atlas/compliance/cure_validation.py": [
+      "tests/unit/test_compliance_rules.py",
+      "tests/differential/test_compliance_differential.py",
+      "tests/data_quality/test_compliance_data_quality.py",
+      "tests/rule_changes/test_rule_change_grandfather.py",
+      "tests/mutation/test_rule_boundaries.py",
+      "tests/mutation/test_rule_edges.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
+    ],
     "src/atlas/compliance/rules/eligibility_rules.py": [
       "tests/unit/test_compliance_rules.py",
       "tests/differential/test_compliance_differential.py",
       "tests/data_quality/test_compliance_data_quality.py",
       "tests/rule_changes/test_rule_change_grandfather.py",
       "tests/mutation/test_rule_boundaries.py",
-      "tests/mutation/test_rule_edges.py"
+      "tests/mutation/test_rule_edges.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
     ],
     "src/atlas/compliance/rules/exposure_rules.py": [
       "tests/unit/test_compliance_rules.py",
@@ -6814,7 +8830,8 @@
       "tests/data_quality/test_compliance_data_quality.py",
       "tests/rule_changes/test_rule_change_grandfather.py",
       "tests/mutation/test_rule_boundaries.py",
-      "tests/mutation/test_rule_edges.py"
+      "tests/mutation/test_rule_edges.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
     ],
     "src/atlas/compliance/rules/lifecycle_rules.py": [
       "tests/unit/test_compliance_rules.py",
@@ -6822,7 +8839,8 @@
       "tests/data_quality/test_compliance_data_quality.py",
       "tests/rule_changes/test_rule_change_grandfather.py",
       "tests/mutation/test_rule_boundaries.py",
-      "tests/mutation/test_rule_edges.py"
+      "tests/mutation/test_rule_edges.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
     ],
     "src/atlas/compliance/rules/liquidity_rules.py": [
       "tests/unit/test_compliance_rules.py",
@@ -6830,7 +8848,8 @@
       "tests/data_quality/test_compliance_data_quality.py",
       "tests/rule_changes/test_rule_change_grandfather.py",
       "tests/mutation/test_rule_boundaries.py",
-      "tests/mutation/test_rule_edges.py"
+      "tests/mutation/test_rule_edges.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
     ],
     "src/atlas/compliance/rules/registry.py": [
       "tests/unit/test_compliance_rules.py",
@@ -6838,7 +8857,8 @@
       "tests/data_quality/test_compliance_data_quality.py",
       "tests/rule_changes/test_rule_change_grandfather.py",
       "tests/mutation/test_rule_boundaries.py",
-      "tests/mutation/test_rule_edges.py"
+      "tests/mutation/test_rule_edges.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
     ],
     "src/atlas/compliance/rules/risk_rules.py": [
       "tests/unit/test_compliance_rules.py",
@@ -6846,7 +8866,8 @@
       "tests/data_quality/test_compliance_data_quality.py",
       "tests/rule_changes/test_rule_change_grandfather.py",
       "tests/mutation/test_rule_boundaries.py",
-      "tests/mutation/test_rule_edges.py"
+      "tests/mutation/test_rule_edges.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
     ],
     "src/atlas/compliance/rules/trade_rules.py": [
       "tests/unit/test_compliance_rules.py",
@@ -6854,18 +8875,27 @@
       "tests/data_quality/test_compliance_data_quality.py",
       "tests/rule_changes/test_rule_change_grandfather.py",
       "tests/mutation/test_rule_boundaries.py",
-      "tests/mutation/test_rule_edges.py"
+      "tests/mutation/test_rule_edges.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
     ],
     "src/atlas/execution/validation.py": [
       "tests/invariants/test_toctou_and_r05.py",
       "tests/unit/test_crypto_approvals.py",
       "tests/mutation/test_r05_order.py"
+    ],
+    "src/atlas/liquidity/pro_rata.py": [
+      "tests/multi_account/test_liquidity_clearing.py",
+      "tests/independent_verification/test_v9_differential.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
     ]
   },
   "test_files_sha256": {
     "tests/data_quality/test_compliance_data_quality.py": "5527a6acf0f092781fcf84b14dfe30f0d58b3d8051190b487da030d2286559d9",
     "tests/differential/test_compliance_differential.py": "45693324a54108214f4ec576c355376dbc061bf1c1b80482f548d3cc772edc24",
+    "tests/independent_verification/test_v9_differential.py": "950def02317a09fac3bdfc81c88ee85cae35b497db41bf2974e0ea0d3eafced5",
     "tests/invariants/test_toctou_and_r05.py": "eeed5681e6216f3fa4245e794d0de57107bda44e39a83e272fa302bd20f9f7dd",
+    "tests/multi_account/test_liquidity_clearing.py": "c6b0c026a0d446cd3358532073256af43776712947d3fc4127ec5777478f3dc4",
+    "tests/mutation/test_cure_and_pro_rata.py": "3a7ae1c55a8f19dd4ba7c2dd852654ddb384a04de5f2cb9135951850b8bf887a",
     "tests/mutation/test_r05_order.py": "554f1b45a20d7689dfeed7d57ad6410664a3dc6be54f852e9919a198dcef9b66",
     "tests/mutation/test_rule_boundaries.py": "ee2d824d9d8bcbab98f84721a42adb8c49e1b3c5ebeb0c5730153a9f8e996ed6",
     "tests/mutation/test_rule_edges.py": "9d9afdefab3ad4899e648894911d97852825eccb09785eac486831b5c1763fdc",
@@ -6873,5 +8903,5 @@
     "tests/unit/test_compliance_rules.py": "9a6487a01fcd9527e364caebff6f0eca652598e0007e2eac65742afffb4fbd1b",
     "tests/unit/test_crypto_approvals.py": "a1b191f02199bd9e780a8b8cb0f78dd7f985dbfba1cac5c10f18149815aff2ca"
   },
-  "wall_seconds": 351.5
+  "wall_seconds": 512.8
 }

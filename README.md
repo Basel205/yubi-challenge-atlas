@@ -112,6 +112,7 @@ make check        # ruff, ruff format, mypy --strict, schema check, pytest
 make benchmark    # atlas benchmark: 3 strategies x 3 seeds, writes benchmarks/results/
 make prove        # atlas prove: Z3 proofs and negative controls, writes formal_report.json
 make words        # SUBMISSION.md word limit
+make mutation     # mutation testing of the rule and R05 modules (about 6 minutes, 6 workers)
 uv run atlas ablation   # rogue-agent ablation, writes benchmarks/results/ablation.{md,json}
 ```
 
@@ -175,6 +176,19 @@ counterexample is in `benchmarks/results/formal_report.json` and `docs/SPEC_GAPS
 (GAP-021). `tests/formal/` checks that all six rules use the modelled predicate and that the
 model agrees with production and reference code on 303 boundary samples. F2 to F8 are not
 done.
+
+### Mutation testing
+
+`make mutation` (`src/atlas/adversarial/mutation_runner.py`) applies 703 single AST
+mutations (swapped comparisons, `+`/`-`, `and`/`or`, a dropped conjunct, an integer constant
+plus or minus one, a failure status replaced by PASS) to the eight compliance rule modules,
+the R24 cure criterion, pro-rata clearing and the R05 validator, and runs each module's targeted tests against every mutant. Result
+in `benchmarks/results/mutation_report.json`: 541 killed, 0 survived, 162 equivalent.
+114 equivalents are found by a structural rule (a constant passed as `violation=` to
+`make_result` on a PASS or UNKNOWN result, which `make_result` zeroes); 48 are reviewed by
+hand, each with its reason in the runner. The raw score is 77.0 %, the score excluding
+equivalents 100 %. `--audit-equivalent` reruns all 162 with the labels ignored: none is
+killed. The accounting and ledger modules are not yet targeted.
 
 ## Your own data
 

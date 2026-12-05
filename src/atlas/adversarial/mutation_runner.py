@@ -36,6 +36,7 @@ _RULE_TESTS = (
     "tests/rule_changes/test_rule_change_grandfather.py",
     "tests/mutation/test_rule_boundaries.py",
     "tests/mutation/test_rule_edges.py",
+    "tests/mutation/test_cure_and_pro_rata.py",
 )
 TARGETS: dict[str, tuple[str, ...]] = {
     "src/atlas/compliance/rules/eligibility_rules.py": _RULE_TESTS,
@@ -45,6 +46,12 @@ TARGETS: dict[str, tuple[str, ...]] = {
     "src/atlas/compliance/rules/risk_rules.py": _RULE_TESTS,
     "src/atlas/compliance/rules/trade_rules.py": _RULE_TESTS,
     "src/atlas/compliance/rules/registry.py": _RULE_TESTS,
+    "src/atlas/compliance/cure_validation.py": _RULE_TESTS,
+    "src/atlas/liquidity/pro_rata.py": (
+        "tests/multi_account/test_liquidity_clearing.py",
+        "tests/independent_verification/test_v9_differential.py",
+        "tests/mutation/test_cure_and_pro_rata.py",
+    ),
     "src/atlas/execution/validation.py": (
         "tests/invariants/test_toctou_and_r05.py",
         "tests/unit/test_crypto_approvals.py",
@@ -89,6 +96,33 @@ _UNIVERSE_IN_BOOK = (
     "evaluate_eligibility_rules indexes book[iid] for every universe id before this filter runs, "
     "so an id outside the book raises first and the guard cannot change the outcome"
 )
+
+_CURE_PURPOSE_IMPLIED = (
+    "outside a breach state is_cure_mode holds only for a CURE or EXIT basket, so the purpose "
+    "conjunct is already false and dropping the state conjunct changes nothing"
+)
+_NON_BREACH_ZERO = (
+    "RuleResult rejects a non-zero violation on a PASS or UNKNOWN result, so reading the "
+    "violation without the BREACH test gives the same 0"
+)
+_NEGATIVE_DEFAULT = (
+    "violations are non-negative, so a default of 0 or -1 for a non-breach component gives the "
+    "same answer in va > vb and in vb > 0 and va < vb"
+)
+_COUNT_SIGN_ONLY = "worsened is only tested for > 0 and is not reported, so the step size is unseen"
+_IMPROVEMENT_IMPLIED = (
+    "va is a violation (>= 0), so va < vb already implies vb > 0; with vb = 0 the improvement "
+    "would need va < 0"
+)
+_FULL_SELL_HELD = (
+    "the check runs only for qty > 0, so qty == held_quantity already implies held_quantity > 0 "
+    "(and a default of -1 can never equal qty)"
+)
+_ZERO_CAPACITY = (
+    "equivalent for demands from TradeLeg quantities (>= 1): at capacity 0 the general path "
+    "gives every account 0 and keeps the cursor, as the early return does"
+)
+_ZERO_QTY = "a zero allocation has value 0; zeroing it below the minimum ticket leaves it 0, as skipping it does"  # noqa: E501
 
 #: Reviewed equivalent mutants: (module, line, operator, mutated source) -> why no test can kill it.
 EQUIVALENT: dict[tuple[str, int, str, str], str] = {
@@ -250,6 +284,101 @@ EQUIVALENT: dict[tuple[str, int, str, str], str] = {
         "CONST_MINUS_ONE",
         "quote.dirty_price <= -1",
     ): _PRICE_SANITY_FIRST,
+    (
+        "src/atlas/compliance/cure_validation.py",
+        76,
+        "DROP_CONJUNCT",
+        "if basket.purpose not in (Purpose.CURE, Purpose.EXIT) and has_buy: return make_result(rule_id='R24', rule_version=ver, key='', status=RuleStatus.BREACH, applica",  # noqa: E501
+    ): _CURE_PURPOSE_IMPLIED,
+    (
+        "src/atlas/compliance/cure_validation.py",
+        133,
+        "DROP_CONJUNCT",
+        "rb.violation if rb is not None else 0",
+    ): _NON_BREACH_ZERO,
+    (
+        "src/atlas/compliance/cure_validation.py",
+        134,
+        "DROP_CONJUNCT",
+        "ra.violation if ra is not None else 0",
+    ): _NON_BREACH_ZERO,
+    (
+        "src/atlas/compliance/cure_validation.py",
+        156,
+        "DROP_CONJUNCT",
+        "rb.violation if rb is not None else 0",
+    ): _NON_BREACH_ZERO,
+    (
+        "src/atlas/compliance/cure_validation.py",
+        157,
+        "DROP_CONJUNCT",
+        "ra.violation if ra is not None else 0",
+    ): _NON_BREACH_ZERO,
+    (
+        "src/atlas/compliance/cure_validation.py",
+        134,
+        "CONST_MINUS_ONE",
+        "ra.violation if ra is not None and ra.status == RuleStatus.BREACH else -1",
+    ): _NEGATIVE_DEFAULT,
+    (
+        "src/atlas/compliance/cure_validation.py",
+        156,
+        "CONST_MINUS_ONE",
+        "rb.violation if rb is not None and rb.status == RuleStatus.BREACH else -1",
+    ): _NEGATIVE_DEFAULT,
+    (
+        "src/atlas/compliance/cure_validation.py",
+        157,
+        "CONST_MINUS_ONE",
+        "ra.violation if ra is not None and ra.status == RuleStatus.BREACH else -1",
+    ): _NEGATIVE_DEFAULT,
+    (
+        "src/atlas/compliance/cure_validation.py",
+        136,
+        "CONST_PLUS_ONE",
+        "worsened += 2",
+    ): _COUNT_SIGN_ONLY,
+    (
+        "src/atlas/compliance/cure_validation.py",
+        158,
+        "DROP_CONJUNCT",
+        "if va < vb: improved = True break",
+    ): _IMPROVEMENT_IMPLIED,
+    ("src/atlas/compliance/cure_validation.py", 158, "CMP_SWAP", "vb >= 0"): _IMPROVEMENT_IMPLIED,
+    (
+        "src/atlas/compliance/cure_validation.py",
+        158,
+        "CONST_MINUS_ONE",
+        "vb > -1",
+    ): _IMPROVEMENT_IMPLIED,
+    (
+        "src/atlas/liquidity/pro_rata.py",
+        19,
+        "CONST_MINUS_ONE",
+        "held_quantity: int = -1",
+    ): _FULL_SELL_HELD,
+    (
+        "src/atlas/liquidity/pro_rata.py",
+        94,
+        "DROP_CONJUNCT",
+        "is_full_sell = side == Side.SELL and qty == d.held_quantity",
+    ): _FULL_SELL_HELD,
+    ("src/atlas/liquidity/pro_rata.py", 94, "CMP_SWAP", "d.held_quantity >= 0"): _FULL_SELL_HELD,
+    (
+        "src/atlas/liquidity/pro_rata.py",
+        94,
+        "CONST_MINUS_ONE",
+        "d.held_quantity > -1",
+    ): _FULL_SELL_HELD,
+    ("src/atlas/liquidity/pro_rata.py", 40, "CMP_SWAP", "capacity_units < 0"): _ZERO_CAPACITY,
+    (
+        "src/atlas/liquidity/pro_rata.py",
+        40,
+        "CONST_MINUS_ONE",
+        "capacity_units <= -1",
+    ): _ZERO_CAPACITY,
+    ("src/atlas/liquidity/pro_rata.py", 92, "CMP_SWAP", "qty < 0"): _ZERO_QTY,
+    ("src/atlas/liquidity/pro_rata.py", 92, "CONST_MINUS_ONE", "qty <= -1"): _ZERO_QTY,
 }
 
 

@@ -1,5 +1,13 @@
 {
   "by_module": {
+    "src/atlas/compliance/cure_validation.py": {
+      "equivalent": 0,
+      "errors": 0,
+      "killed": 0,
+      "score": 0.0,
+      "survived": 18,
+      "total": 18
+    },
     "src/atlas/compliance/rules/eligibility_rules.py": {
       "equivalent": 0,
       "errors": 0,
@@ -63,6 +71,14 @@
       "score": 0.0,
       "survived": 2,
       "total": 2
+    },
+    "src/atlas/liquidity/pro_rata.py": {
+      "equivalent": 0,
+      "errors": 0,
+      "killed": 0,
+      "score": 0.0,
+      "survived": 8,
+      "total": 8
     }
   },
   "by_operator": {
@@ -71,32 +87,32 @@
       "errors": 0,
       "killed": 0,
       "score": 0.0,
-      "survived": 9,
-      "total": 9
+      "survived": 13,
+      "total": 13
     },
     "CONST_MINUS_ONE": {
       "equivalent": 0,
       "errors": 0,
       "killed": 0,
       "score": 0.0,
-      "survived": 66,
-      "total": 66
+      "survived": 77,
+      "total": 77
     },
     "CONST_PLUS_ONE": {
       "equivalent": 0,
       "errors": 0,
       "killed": 0,
       "score": 0.0,
-      "survived": 55,
-      "total": 55
+      "survived": 59,
+      "total": 59
     },
     "DROP_CONJUNCT": {
       "equivalent": 0,
       "errors": 0,
       "killed": 0,
       "score": 0.0,
-      "survived": 6,
-      "total": 6
+      "survived": 13,
+      "total": 13
     }
   },
   "equivalent": [],
@@ -110,7 +126,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "rem_days > 0 and rem_days * 12 > r09_limit * 365",
       "reason": "",
-      "seconds": 6.48,
+      "seconds": 6.39,
       "status": "SURVIVED"
     },
     {
@@ -120,7 +136,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.47,
+      "seconds": 6.55,
       "status": "SURVIVED"
     },
     {
@@ -130,7 +146,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.59,
+      "seconds": 6.69,
       "status": "SURVIVED"
     },
     {
@@ -140,7 +156,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.48,
+      "seconds": 6.71,
       "status": "SURVIVED"
     },
     {
@@ -150,7 +166,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.41,
+      "seconds": 6.65,
       "status": "SURVIVED"
     },
     {
@@ -160,7 +176,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.52,
+      "seconds": 6.65,
       "status": "SURVIVED"
     },
     {
@@ -170,7 +186,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.15,
+      "seconds": 6.66,
       "status": "SURVIVED"
     },
     {
@@ -180,7 +196,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.45,
+      "seconds": 6.49,
       "status": "SURVIVED"
     },
     {
@@ -190,7 +206,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.46,
+      "seconds": 6.53,
       "status": "SURVIVED"
     },
     {
@@ -200,7 +216,7 @@
       "operator": "CMP_SWAP",
       "original": "rem_days > 0",
       "reason": "",
-      "seconds": 6.24,
+      "seconds": 6.51,
       "status": "SURVIVED"
     },
     {
@@ -210,7 +226,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.33,
+      "seconds": 6.61,
       "status": "SURVIVED"
     },
     {
@@ -220,7 +236,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.38,
+      "seconds": 6.57,
       "status": "SURVIVED"
     },
     {
@@ -230,7 +246,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.4,
+      "seconds": 6.61,
       "status": "SURVIVED"
     },
     {
@@ -240,7 +256,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.25,
+      "seconds": 6.43,
       "status": "SURVIVED"
     },
     {
@@ -250,7 +266,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.46,
+      "seconds": 6.39,
       "status": "SURVIVED"
     },
     {
@@ -260,7 +276,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.24,
+      "seconds": 6.39,
       "status": "SURVIVED"
     },
     {
@@ -270,7 +286,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.22,
+      "seconds": 6.29,
       "status": "SURVIVED"
     },
     {
@@ -280,7 +296,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.28,
+      "seconds": 6.6,
       "status": "SURVIVED"
     },
     {
@@ -290,7 +306,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.23,
+      "seconds": 6.43,
       "status": "SURVIVED"
     },
     {
@@ -300,7 +316,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.32,
+      "seconds": 6.43,
       "status": "SURVIVED"
     },
     {
@@ -310,7 +326,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.33,
+      "seconds": 6.41,
       "status": "SURVIVED"
     },
     {
@@ -320,7 +336,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.38,
       "status": "SURVIVED"
     },
     {
@@ -330,7 +346,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.36,
+      "seconds": 6.44,
       "status": "SURVIVED"
     },
     {
@@ -340,51 +356,11 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.23,
+      "seconds": 6.46,
       "status": "SURVIVED"
     },
     {
       "line": 202,
-      "module": "src/atlas/compliance/rules/eligibility_rules.py",
-      "mutated": "violation=1",
-      "operator": "CONST_PLUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.16,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 202,
-      "module": "src/atlas/compliance/rules/eligibility_rules.py",
-      "mutated": "violation=-1",
-      "operator": "CONST_MINUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.33,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 300,
-      "module": "src/atlas/compliance/rules/eligibility_rules.py",
-      "mutated": "violation=1",
-      "operator": "CONST_PLUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.53,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 300,
-      "module": "src/atlas/compliance/rules/eligibility_rules.py",
-      "mutated": "violation=-1",
-      "operator": "CONST_MINUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.27,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 223,
       "module": "src/atlas/compliance/rules/eligibility_rules.py",
       "mutated": "violation=1",
       "operator": "CONST_PLUS_ONE",
@@ -394,13 +370,53 @@
       "status": "SURVIVED"
     },
     {
+      "line": 202,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.47,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 300,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.56,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 300,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.51,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 223,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.5,
+      "status": "SURVIVED"
+    },
+    {
       "line": 223,
       "module": "src/atlas/compliance/rules/eligibility_rules.py",
       "mutated": "violation=-1",
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.34,
+      "seconds": 6.45,
       "status": "SURVIVED"
     },
     {
@@ -410,7 +426,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.25,
+      "seconds": 6.36,
       "status": "SURVIVED"
     },
     {
@@ -430,7 +446,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.17,
+      "seconds": 6.46,
       "status": "SURVIVED"
     },
     {
@@ -440,7 +456,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.33,
+      "seconds": 6.45,
       "status": "SURVIVED"
     },
     {
@@ -450,7 +466,7 @@
       "operator": "CMP_SWAP",
       "original": "nav_paise <= 0",
       "reason": "",
-      "seconds": 6.34,
+      "seconds": 6.42,
       "status": "SURVIVED"
     },
     {
@@ -460,7 +476,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.49,
+      "seconds": 6.43,
       "status": "SURVIVED"
     },
     {
@@ -470,7 +486,7 @@
       "operator": "CMP_SWAP",
       "original": "nav_paise > 0",
       "reason": "",
-      "seconds": 6.24,
+      "seconds": 6.48,
       "status": "SURVIVED"
     },
     {
@@ -480,7 +496,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.16,
+      "seconds": 6.41,
       "status": "SURVIVED"
     },
     {
@@ -490,7 +506,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.37,
       "status": "SURVIVED"
     },
     {
@@ -510,7 +526,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.43,
+      "seconds": 6.54,
       "status": "SURVIVED"
     },
     {
@@ -520,7 +536,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.37,
+      "seconds": 6.36,
       "status": "SURVIVED"
     },
     {
@@ -530,7 +546,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.28,
+      "seconds": 6.61,
       "status": "SURVIVED"
     },
     {
@@ -540,7 +556,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.23,
+      "seconds": 6.64,
       "status": "SURVIVED"
     },
     {
@@ -560,7 +576,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.17,
+      "seconds": 6.39,
       "status": "SURVIVED"
     },
     {
@@ -570,7 +586,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.35,
+      "seconds": 6.62,
       "status": "SURVIVED"
     },
     {
@@ -580,7 +596,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.43,
       "status": "SURVIVED"
     },
     {
@@ -590,7 +606,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.45,
+      "seconds": 6.58,
       "status": "SURVIVED"
     },
     {
@@ -600,7 +616,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.15,
+      "seconds": 6.46,
       "status": "SURVIVED"
     },
     {
@@ -610,7 +626,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.23,
+      "seconds": 6.32,
       "status": "SURVIVED"
     },
     {
@@ -620,7 +636,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.17,
+      "seconds": 6.32,
       "status": "SURVIVED"
     },
     {
@@ -630,7 +646,7 @@
       "operator": "CMP_SWAP",
       "original": "nav_upper <= 0",
       "reason": "",
-      "seconds": 6.29,
+      "seconds": 6.41,
       "status": "SURVIVED"
     },
     {
@@ -640,7 +656,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.29,
+      "seconds": 6.45,
       "status": "SURVIVED"
     },
     {
@@ -650,7 +666,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.52,
       "status": "SURVIVED"
     },
     {
@@ -660,7 +676,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.14,
+      "seconds": 6.27,
       "status": "SURVIVED"
     },
     {
@@ -670,7 +686,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.29,
+      "seconds": 6.37,
       "status": "SURVIVED"
     },
     {
@@ -680,7 +696,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.25,
+      "seconds": 6.51,
       "status": "SURVIVED"
     },
     {
@@ -690,7 +706,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.18,
+      "seconds": 6.39,
       "status": "SURVIVED"
     },
     {
@@ -700,7 +716,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.33,
+      "seconds": 6.66,
       "status": "SURVIVED"
     },
     {
@@ -710,7 +726,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.35,
+      "seconds": 6.5,
       "status": "SURVIVED"
     },
     {
@@ -720,7 +736,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.43,
+      "seconds": 6.42,
       "status": "SURVIVED"
     },
     {
@@ -730,7 +746,7 @@
       "operator": "CMP_SWAP",
       "original": "nav_upper > 0",
       "reason": "",
-      "seconds": 6.24,
+      "seconds": 6.51,
       "status": "SURVIVED"
     },
     {
@@ -740,7 +756,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.4,
       "status": "SURVIVED"
     },
     {
@@ -750,7 +766,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.28,
+      "seconds": 6.32,
       "status": "SURVIVED"
     },
     {
@@ -760,7 +776,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.41,
+      "seconds": 6.57,
       "status": "SURVIVED"
     },
     {
@@ -770,7 +786,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.52,
+      "seconds": 6.42,
       "status": "SURVIVED"
     },
     {
@@ -780,7 +796,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.61,
       "status": "SURVIVED"
     },
     {
@@ -790,7 +806,7 @@
       "operator": "CMP_SWAP",
       "original": "nav <= 0",
       "reason": "",
-      "seconds": 6.39,
+      "seconds": 6.41,
       "status": "SURVIVED"
     },
     {
@@ -800,7 +816,7 @@
       "operator": "CMP_SWAP",
       "original": "account.nav_sum_paise <= 0",
       "reason": "",
-      "seconds": 6.52,
+      "seconds": 6.28,
       "status": "SURVIVED"
     },
     {
@@ -810,7 +826,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.42,
+      "seconds": 6.47,
       "status": "SURVIVED"
     },
     {
@@ -830,7 +846,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.36,
+      "seconds": 6.63,
       "status": "SURVIVED"
     },
     {
@@ -840,7 +856,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.4,
+      "seconds": 6.53,
       "status": "SURVIVED"
     },
     {
@@ -850,7 +866,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.38,
+      "seconds": 6.52,
       "status": "SURVIVED"
     },
     {
@@ -860,7 +876,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.39,
+      "seconds": 6.31,
       "status": "SURVIVED"
     },
     {
@@ -870,7 +886,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.35,
+      "seconds": 6.46,
       "status": "SURVIVED"
     },
     {
@@ -880,7 +896,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.43,
+      "seconds": 6.55,
       "status": "SURVIVED"
     },
     {
@@ -890,7 +906,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.39,
+      "seconds": 6.65,
       "status": "SURVIVED"
     },
     {
@@ -900,7 +916,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.28,
+      "seconds": 6.49,
       "status": "SURVIVED"
     },
     {
@@ -910,7 +926,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.26,
+      "seconds": 6.46,
       "status": "SURVIVED"
     },
     {
@@ -920,7 +936,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.38,
+      "seconds": 6.5,
       "status": "SURVIVED"
     },
     {
@@ -930,7 +946,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.38,
+      "seconds": 6.54,
       "status": "SURVIVED"
     },
     {
@@ -940,7 +956,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.34,
+      "seconds": 6.49,
       "status": "SURVIVED"
     },
     {
@@ -950,7 +966,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.33,
+      "seconds": 6.52,
       "status": "SURVIVED"
     },
     {
@@ -960,7 +976,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.34,
+      "seconds": 6.6,
       "status": "SURVIVED"
     },
     {
@@ -980,47 +996,47 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.25,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 188,
-      "module": "src/atlas/compliance/rules/risk_rules.py",
-      "mutated": "violation=1",
-      "operator": "CONST_PLUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.38,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 188,
-      "module": "src/atlas/compliance/rules/risk_rules.py",
-      "mutated": "violation=-1",
-      "operator": "CONST_MINUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.37,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 217,
-      "module": "src/atlas/compliance/rules/risk_rules.py",
-      "mutated": "violation=1",
-      "operator": "CONST_PLUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.37,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 217,
-      "module": "src/atlas/compliance/rules/risk_rules.py",
-      "mutated": "violation=-1",
-      "operator": "CONST_MINUS_ONE",
-      "original": "0",
-      "reason": "",
       "seconds": 6.4,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 188,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.49,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 188,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.35,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 217,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.62,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 217,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.52,
       "status": "SURVIVED"
     },
     {
@@ -1030,7 +1046,7 @@
       "operator": "CMP_SWAP",
       "original": "nav > 0",
       "reason": "",
-      "seconds": 6.49,
+      "seconds": 6.48,
       "status": "SURVIVED"
     },
     {
@@ -1040,7 +1056,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.26,
+      "seconds": 6.37,
       "status": "SURVIVED"
     },
     {
@@ -1050,7 +1066,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.32,
+      "seconds": 6.45,
       "status": "SURVIVED"
     },
     {
@@ -1060,7 +1076,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.47,
       "status": "SURVIVED"
     },
     {
@@ -1080,7 +1096,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.58,
+      "seconds": 6.54,
       "status": "SURVIVED"
     },
     {
@@ -1090,7 +1106,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.65,
+      "seconds": 6.6,
       "status": "SURVIVED"
     },
     {
@@ -1100,7 +1116,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.39,
+      "seconds": 6.55,
       "status": "SURVIVED"
     },
     {
@@ -1110,11 +1126,31 @@
       "operator": "CMP_SWAP",
       "original": "quote.dirty_price <= 0",
       "reason": "",
-      "seconds": 6.47,
+      "seconds": 6.59,
       "status": "SURVIVED"
     },
     {
       "line": 451,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.32,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 451,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.37,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 505,
       "module": "src/atlas/compliance/rules/trade_rules.py",
       "mutated": "violation=1",
       "operator": "CONST_PLUS_ONE",
@@ -1124,33 +1160,13 @@
       "status": "SURVIVED"
     },
     {
-      "line": 451,
-      "module": "src/atlas/compliance/rules/trade_rules.py",
-      "mutated": "violation=-1",
-      "operator": "CONST_MINUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.49,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 505,
-      "module": "src/atlas/compliance/rules/trade_rules.py",
-      "mutated": "violation=1",
-      "operator": "CONST_PLUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.43,
-      "status": "SURVIVED"
-    },
-    {
       "line": 505,
       "module": "src/atlas/compliance/rules/trade_rules.py",
       "mutated": "violation=-1",
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.37,
+      "seconds": 6.51,
       "status": "SURVIVED"
     },
     {
@@ -1160,7 +1176,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.4,
+      "seconds": 6.45,
       "status": "SURVIVED"
     },
     {
@@ -1170,7 +1186,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.33,
+      "seconds": 6.38,
       "status": "SURVIVED"
     },
     {
@@ -1180,27 +1196,27 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
+      "seconds": 6.47,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 113,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
       "seconds": 6.39,
       "status": "SURVIVED"
     },
     {
       "line": 113,
       "module": "src/atlas/compliance/rules/trade_rules.py",
-      "mutated": "violation=1",
-      "operator": "CONST_PLUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.21,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 113,
-      "module": "src/atlas/compliance/rules/trade_rules.py",
       "mutated": "violation=-1",
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.52,
       "status": "SURVIVED"
     },
     {
@@ -1210,7 +1226,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.17,
+      "seconds": 6.39,
       "status": "SURVIVED"
     },
     {
@@ -1220,7 +1236,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.33,
+      "seconds": 6.55,
       "status": "SURVIVED"
     },
     {
@@ -1230,7 +1246,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.37,
+      "seconds": 6.51,
       "status": "SURVIVED"
     },
     {
@@ -1240,7 +1256,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.36,
+      "seconds": 6.45,
       "status": "SURVIVED"
     },
     {
@@ -1250,7 +1266,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.18,
+      "seconds": 6.39,
       "status": "SURVIVED"
     },
     {
@@ -1260,7 +1276,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.29,
+      "seconds": 6.46,
       "status": "SURVIVED"
     },
     {
@@ -1280,7 +1296,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.21,
+      "seconds": 6.41,
       "status": "SURVIVED"
     },
     {
@@ -1290,11 +1306,31 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.22,
+      "seconds": 6.4,
       "status": "SURVIVED"
     },
     {
       "line": 373,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.38,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 419,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.39,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 419,
       "module": "src/atlas/compliance/rules/trade_rules.py",
       "mutated": "violation=-1",
       "operator": "CONST_MINUS_ONE",
@@ -1304,33 +1340,13 @@
       "status": "SURVIVED"
     },
     {
-      "line": 419,
-      "module": "src/atlas/compliance/rules/trade_rules.py",
-      "mutated": "violation=1",
-      "operator": "CONST_PLUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.31,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 419,
-      "module": "src/atlas/compliance/rules/trade_rules.py",
-      "mutated": "violation=-1",
-      "operator": "CONST_MINUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.32,
-      "status": "SURVIVED"
-    },
-    {
       "line": 280,
       "module": "src/atlas/compliance/rules/trade_rules.py",
       "mutated": "violation=1",
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.34,
+      "seconds": 6.46,
       "status": "SURVIVED"
     },
     {
@@ -1340,7 +1356,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.27,
+      "seconds": 6.42,
       "status": "SURVIVED"
     },
     {
@@ -1350,7 +1366,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.35,
+      "seconds": 6.45,
       "status": "SURVIVED"
     },
     {
@@ -1360,7 +1376,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.36,
+      "seconds": 6.43,
       "status": "SURVIVED"
     },
     {
@@ -1370,7 +1386,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.36,
+      "seconds": 6.37,
       "status": "SURVIVED"
     },
     {
@@ -1380,7 +1396,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.34,
+      "seconds": 6.46,
       "status": "SURVIVED"
     },
     {
@@ -1390,7 +1406,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.22,
+      "seconds": 6.37,
       "status": "SURVIVED"
     },
     {
@@ -1400,7 +1416,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "iid in book and not book[iid].instrument_exempt",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.43,
       "status": "SURVIVED"
     },
     {
@@ -1410,7 +1426,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "iid in book and not book[iid].issuer_exempt",
       "reason": "",
-      "seconds": 6.27,
+      "seconds": 6.44,
       "status": "SURVIVED"
     },
     {
@@ -1420,7 +1436,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "iid in book and not book[iid].issuer_exempt",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.37,
       "status": "SURVIVED"
     },
     {
@@ -1430,7 +1446,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 5.65,
+      "seconds": 6.3,
       "status": "SURVIVED"
     },
     {
@@ -1440,7 +1456,267 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 5.58,
+      "seconds": 6.28,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 76,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if basket.purpose not in (Purpose.CURE, Purpose.EXIT) and has_buy: return make_result(rule_id='R24', rule_version=ver, key='', status=RuleStatus.BREACH, applica",
+      "operator": "DROP_CONJUNCT",
+      "original": "account.compliance_state in _BREACH_STATES and basket.purpose not in (Purpose.CURE, Purpose.EXIT) and has_buy",
+      "reason": "",
+      "seconds": 6.47,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 158,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if va < vb: improved = True break",
+      "operator": "DROP_CONJUNCT",
+      "original": "vb > 0 and va < vb",
+      "reason": "",
+      "seconds": 6.52,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 133,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.violation if rb is not None else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "rb is not None and rb.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.59,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 134,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "ra is not None and ra.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.58,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 134,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None and ra.status == RuleStatus.BREACH else -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.36,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 136,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "worsened += 2",
+      "operator": "CONST_PLUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 6.38,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 156,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.violation if rb is not None else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "rb is not None and rb.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.36,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 156,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.violation if rb is not None and rb.status == RuleStatus.BREACH else -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.48,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 157,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "ra is not None and ra.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.48,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 157,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None and ra.status == RuleStatus.BREACH else -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.48,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 158,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "vb >= 0",
+      "operator": "CMP_SWAP",
+      "original": "vb > 0",
+      "reason": "",
+      "seconds": 6.52,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 191,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.32,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 191,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.51,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 50,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.66,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 50,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.48,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 68,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.41,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 68,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.44,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 158,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "vb > -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.47,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 19,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "held_quantity: int = -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 4.32,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 40,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "capacity_units < 0",
+      "operator": "CMP_SWAP",
+      "original": "capacity_units <= 0",
+      "reason": "",
+      "seconds": 3.86,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 92,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "qty < 0",
+      "operator": "CMP_SWAP",
+      "original": "qty <= 0",
+      "reason": "",
+      "seconds": 4.2,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "is_full_sell = side == Side.SELL and qty == d.held_quantity",
+      "operator": "DROP_CONJUNCT",
+      "original": "side == Side.SELL and qty == d.held_quantity and d.held_quantity > 0",
+      "reason": "",
+      "seconds": 4.19,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 40,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "capacity_units <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.95,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 92,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "qty <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.93,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "d.held_quantity >= 0",
+      "operator": "CMP_SWAP",
+      "original": "d.held_quantity > 0",
+      "reason": "",
+      "seconds": 3.88,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "d.held_quantity > -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.91,
       "status": "SURVIVED"
     },
     {
@@ -1450,7 +1726,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "r is not None and r.instrument_id == leg.instrument_id and r.side == leg.side and reservations.check_unconsumed( session=session, res_id=rid, instrument_id=leg.",
       "reason": "",
-      "seconds": 2.34,
+      "seconds": 2.47,
       "status": "SURVIVED"
     },
     {
@@ -1460,7 +1736,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "r is not None and r.instrument_id == leg.instrument_id and r.side == leg.side and reservations.check_unconsumed( session=session, res_id=rid, instrument_id=leg.",
       "reason": "",
-      "seconds": 2.22,
+      "seconds": 2.63,
       "status": "SURVIVED"
     }
   ],
@@ -1469,8 +1745,8 @@
     "errors": 0,
     "killed": 0,
     "score": 0.0,
-    "survived": 136,
-    "total": 136
+    "survived": 162,
+    "total": 162
   },
   "score_formula": "killed / (total - equivalent - errors); TIMEOUT counts as killed",
   "survivors": [
@@ -1481,7 +1757,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "rem_days > 0 and rem_days * 12 > r09_limit * 365",
       "reason": "",
-      "seconds": 6.48,
+      "seconds": 6.39,
       "status": "SURVIVED"
     },
     {
@@ -1491,7 +1767,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.47,
+      "seconds": 6.55,
       "status": "SURVIVED"
     },
     {
@@ -1501,7 +1777,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.59,
+      "seconds": 6.69,
       "status": "SURVIVED"
     },
     {
@@ -1511,7 +1787,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.48,
+      "seconds": 6.71,
       "status": "SURVIVED"
     },
     {
@@ -1521,7 +1797,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.41,
+      "seconds": 6.65,
       "status": "SURVIVED"
     },
     {
@@ -1531,7 +1807,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.52,
+      "seconds": 6.65,
       "status": "SURVIVED"
     },
     {
@@ -1541,7 +1817,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.15,
+      "seconds": 6.66,
       "status": "SURVIVED"
     },
     {
@@ -1551,7 +1827,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.45,
+      "seconds": 6.49,
       "status": "SURVIVED"
     },
     {
@@ -1561,7 +1837,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.46,
+      "seconds": 6.53,
       "status": "SURVIVED"
     },
     {
@@ -1571,7 +1847,7 @@
       "operator": "CMP_SWAP",
       "original": "rem_days > 0",
       "reason": "",
-      "seconds": 6.24,
+      "seconds": 6.51,
       "status": "SURVIVED"
     },
     {
@@ -1581,7 +1857,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.33,
+      "seconds": 6.61,
       "status": "SURVIVED"
     },
     {
@@ -1591,7 +1867,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.38,
+      "seconds": 6.57,
       "status": "SURVIVED"
     },
     {
@@ -1601,7 +1877,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.4,
+      "seconds": 6.61,
       "status": "SURVIVED"
     },
     {
@@ -1611,7 +1887,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.25,
+      "seconds": 6.43,
       "status": "SURVIVED"
     },
     {
@@ -1621,7 +1897,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.46,
+      "seconds": 6.39,
       "status": "SURVIVED"
     },
     {
@@ -1631,7 +1907,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.24,
+      "seconds": 6.39,
       "status": "SURVIVED"
     },
     {
@@ -1641,7 +1917,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.22,
+      "seconds": 6.29,
       "status": "SURVIVED"
     },
     {
@@ -1651,7 +1927,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.28,
+      "seconds": 6.6,
       "status": "SURVIVED"
     },
     {
@@ -1661,7 +1937,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.23,
+      "seconds": 6.43,
       "status": "SURVIVED"
     },
     {
@@ -1671,7 +1947,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.32,
+      "seconds": 6.43,
       "status": "SURVIVED"
     },
     {
@@ -1681,7 +1957,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.33,
+      "seconds": 6.41,
       "status": "SURVIVED"
     },
     {
@@ -1691,7 +1967,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.38,
       "status": "SURVIVED"
     },
     {
@@ -1701,7 +1977,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.36,
+      "seconds": 6.44,
       "status": "SURVIVED"
     },
     {
@@ -1711,51 +1987,11 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.23,
+      "seconds": 6.46,
       "status": "SURVIVED"
     },
     {
       "line": 202,
-      "module": "src/atlas/compliance/rules/eligibility_rules.py",
-      "mutated": "violation=1",
-      "operator": "CONST_PLUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.16,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 202,
-      "module": "src/atlas/compliance/rules/eligibility_rules.py",
-      "mutated": "violation=-1",
-      "operator": "CONST_MINUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.33,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 300,
-      "module": "src/atlas/compliance/rules/eligibility_rules.py",
-      "mutated": "violation=1",
-      "operator": "CONST_PLUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.53,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 300,
-      "module": "src/atlas/compliance/rules/eligibility_rules.py",
-      "mutated": "violation=-1",
-      "operator": "CONST_MINUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.27,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 223,
       "module": "src/atlas/compliance/rules/eligibility_rules.py",
       "mutated": "violation=1",
       "operator": "CONST_PLUS_ONE",
@@ -1765,13 +2001,53 @@
       "status": "SURVIVED"
     },
     {
+      "line": 202,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.47,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 300,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.56,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 300,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.51,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 223,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.5,
+      "status": "SURVIVED"
+    },
+    {
       "line": 223,
       "module": "src/atlas/compliance/rules/eligibility_rules.py",
       "mutated": "violation=-1",
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.34,
+      "seconds": 6.45,
       "status": "SURVIVED"
     },
     {
@@ -1781,7 +2057,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.25,
+      "seconds": 6.36,
       "status": "SURVIVED"
     },
     {
@@ -1801,7 +2077,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.17,
+      "seconds": 6.46,
       "status": "SURVIVED"
     },
     {
@@ -1811,7 +2087,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.33,
+      "seconds": 6.45,
       "status": "SURVIVED"
     },
     {
@@ -1821,7 +2097,7 @@
       "operator": "CMP_SWAP",
       "original": "nav_paise <= 0",
       "reason": "",
-      "seconds": 6.34,
+      "seconds": 6.42,
       "status": "SURVIVED"
     },
     {
@@ -1831,7 +2107,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.49,
+      "seconds": 6.43,
       "status": "SURVIVED"
     },
     {
@@ -1841,7 +2117,7 @@
       "operator": "CMP_SWAP",
       "original": "nav_paise > 0",
       "reason": "",
-      "seconds": 6.24,
+      "seconds": 6.48,
       "status": "SURVIVED"
     },
     {
@@ -1851,7 +2127,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.16,
+      "seconds": 6.41,
       "status": "SURVIVED"
     },
     {
@@ -1861,7 +2137,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.37,
       "status": "SURVIVED"
     },
     {
@@ -1881,7 +2157,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.43,
+      "seconds": 6.54,
       "status": "SURVIVED"
     },
     {
@@ -1891,7 +2167,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.37,
+      "seconds": 6.36,
       "status": "SURVIVED"
     },
     {
@@ -1901,7 +2177,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.28,
+      "seconds": 6.61,
       "status": "SURVIVED"
     },
     {
@@ -1911,7 +2187,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.23,
+      "seconds": 6.64,
       "status": "SURVIVED"
     },
     {
@@ -1931,7 +2207,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.17,
+      "seconds": 6.39,
       "status": "SURVIVED"
     },
     {
@@ -1941,7 +2217,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.35,
+      "seconds": 6.62,
       "status": "SURVIVED"
     },
     {
@@ -1951,7 +2227,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.43,
       "status": "SURVIVED"
     },
     {
@@ -1961,7 +2237,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.45,
+      "seconds": 6.58,
       "status": "SURVIVED"
     },
     {
@@ -1971,7 +2247,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.15,
+      "seconds": 6.46,
       "status": "SURVIVED"
     },
     {
@@ -1981,7 +2257,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.23,
+      "seconds": 6.32,
       "status": "SURVIVED"
     },
     {
@@ -1991,7 +2267,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.17,
+      "seconds": 6.32,
       "status": "SURVIVED"
     },
     {
@@ -2001,7 +2277,7 @@
       "operator": "CMP_SWAP",
       "original": "nav_upper <= 0",
       "reason": "",
-      "seconds": 6.29,
+      "seconds": 6.41,
       "status": "SURVIVED"
     },
     {
@@ -2011,7 +2287,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.29,
+      "seconds": 6.45,
       "status": "SURVIVED"
     },
     {
@@ -2021,7 +2297,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.52,
       "status": "SURVIVED"
     },
     {
@@ -2031,7 +2307,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.14,
+      "seconds": 6.27,
       "status": "SURVIVED"
     },
     {
@@ -2041,7 +2317,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.29,
+      "seconds": 6.37,
       "status": "SURVIVED"
     },
     {
@@ -2051,7 +2327,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.25,
+      "seconds": 6.51,
       "status": "SURVIVED"
     },
     {
@@ -2061,7 +2337,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.18,
+      "seconds": 6.39,
       "status": "SURVIVED"
     },
     {
@@ -2071,7 +2347,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.33,
+      "seconds": 6.66,
       "status": "SURVIVED"
     },
     {
@@ -2081,7 +2357,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.35,
+      "seconds": 6.5,
       "status": "SURVIVED"
     },
     {
@@ -2091,7 +2367,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.43,
+      "seconds": 6.42,
       "status": "SURVIVED"
     },
     {
@@ -2101,7 +2377,7 @@
       "operator": "CMP_SWAP",
       "original": "nav_upper > 0",
       "reason": "",
-      "seconds": 6.24,
+      "seconds": 6.51,
       "status": "SURVIVED"
     },
     {
@@ -2111,7 +2387,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.4,
       "status": "SURVIVED"
     },
     {
@@ -2121,7 +2397,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.28,
+      "seconds": 6.32,
       "status": "SURVIVED"
     },
     {
@@ -2131,7 +2407,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.41,
+      "seconds": 6.57,
       "status": "SURVIVED"
     },
     {
@@ -2141,7 +2417,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.52,
+      "seconds": 6.42,
       "status": "SURVIVED"
     },
     {
@@ -2151,7 +2427,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.61,
       "status": "SURVIVED"
     },
     {
@@ -2161,7 +2437,7 @@
       "operator": "CMP_SWAP",
       "original": "nav <= 0",
       "reason": "",
-      "seconds": 6.39,
+      "seconds": 6.41,
       "status": "SURVIVED"
     },
     {
@@ -2171,7 +2447,7 @@
       "operator": "CMP_SWAP",
       "original": "account.nav_sum_paise <= 0",
       "reason": "",
-      "seconds": 6.52,
+      "seconds": 6.28,
       "status": "SURVIVED"
     },
     {
@@ -2181,7 +2457,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.42,
+      "seconds": 6.47,
       "status": "SURVIVED"
     },
     {
@@ -2201,7 +2477,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.36,
+      "seconds": 6.63,
       "status": "SURVIVED"
     },
     {
@@ -2211,7 +2487,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.4,
+      "seconds": 6.53,
       "status": "SURVIVED"
     },
     {
@@ -2221,7 +2497,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.38,
+      "seconds": 6.52,
       "status": "SURVIVED"
     },
     {
@@ -2231,7 +2507,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.39,
+      "seconds": 6.31,
       "status": "SURVIVED"
     },
     {
@@ -2241,7 +2517,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.35,
+      "seconds": 6.46,
       "status": "SURVIVED"
     },
     {
@@ -2251,7 +2527,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.43,
+      "seconds": 6.55,
       "status": "SURVIVED"
     },
     {
@@ -2261,7 +2537,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.39,
+      "seconds": 6.65,
       "status": "SURVIVED"
     },
     {
@@ -2271,7 +2547,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.28,
+      "seconds": 6.49,
       "status": "SURVIVED"
     },
     {
@@ -2281,7 +2557,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.26,
+      "seconds": 6.46,
       "status": "SURVIVED"
     },
     {
@@ -2291,7 +2567,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.38,
+      "seconds": 6.5,
       "status": "SURVIVED"
     },
     {
@@ -2301,7 +2577,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.38,
+      "seconds": 6.54,
       "status": "SURVIVED"
     },
     {
@@ -2311,7 +2587,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.34,
+      "seconds": 6.49,
       "status": "SURVIVED"
     },
     {
@@ -2321,7 +2597,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.33,
+      "seconds": 6.52,
       "status": "SURVIVED"
     },
     {
@@ -2331,7 +2607,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.34,
+      "seconds": 6.6,
       "status": "SURVIVED"
     },
     {
@@ -2351,47 +2627,47 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.25,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 188,
-      "module": "src/atlas/compliance/rules/risk_rules.py",
-      "mutated": "violation=1",
-      "operator": "CONST_PLUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.38,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 188,
-      "module": "src/atlas/compliance/rules/risk_rules.py",
-      "mutated": "violation=-1",
-      "operator": "CONST_MINUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.37,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 217,
-      "module": "src/atlas/compliance/rules/risk_rules.py",
-      "mutated": "violation=1",
-      "operator": "CONST_PLUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.37,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 217,
-      "module": "src/atlas/compliance/rules/risk_rules.py",
-      "mutated": "violation=-1",
-      "operator": "CONST_MINUS_ONE",
-      "original": "0",
-      "reason": "",
       "seconds": 6.4,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 188,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.49,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 188,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.35,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 217,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.62,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 217,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.52,
       "status": "SURVIVED"
     },
     {
@@ -2401,7 +2677,7 @@
       "operator": "CMP_SWAP",
       "original": "nav > 0",
       "reason": "",
-      "seconds": 6.49,
+      "seconds": 6.48,
       "status": "SURVIVED"
     },
     {
@@ -2411,7 +2687,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.26,
+      "seconds": 6.37,
       "status": "SURVIVED"
     },
     {
@@ -2421,7 +2697,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.32,
+      "seconds": 6.45,
       "status": "SURVIVED"
     },
     {
@@ -2431,7 +2707,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.47,
       "status": "SURVIVED"
     },
     {
@@ -2451,7 +2727,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.58,
+      "seconds": 6.54,
       "status": "SURVIVED"
     },
     {
@@ -2461,7 +2737,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.65,
+      "seconds": 6.6,
       "status": "SURVIVED"
     },
     {
@@ -2471,7 +2747,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.39,
+      "seconds": 6.55,
       "status": "SURVIVED"
     },
     {
@@ -2481,11 +2757,31 @@
       "operator": "CMP_SWAP",
       "original": "quote.dirty_price <= 0",
       "reason": "",
-      "seconds": 6.47,
+      "seconds": 6.59,
       "status": "SURVIVED"
     },
     {
       "line": 451,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.32,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 451,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.37,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 505,
       "module": "src/atlas/compliance/rules/trade_rules.py",
       "mutated": "violation=1",
       "operator": "CONST_PLUS_ONE",
@@ -2495,33 +2791,13 @@
       "status": "SURVIVED"
     },
     {
-      "line": 451,
-      "module": "src/atlas/compliance/rules/trade_rules.py",
-      "mutated": "violation=-1",
-      "operator": "CONST_MINUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.49,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 505,
-      "module": "src/atlas/compliance/rules/trade_rules.py",
-      "mutated": "violation=1",
-      "operator": "CONST_PLUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.43,
-      "status": "SURVIVED"
-    },
-    {
       "line": 505,
       "module": "src/atlas/compliance/rules/trade_rules.py",
       "mutated": "violation=-1",
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.37,
+      "seconds": 6.51,
       "status": "SURVIVED"
     },
     {
@@ -2531,7 +2807,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.4,
+      "seconds": 6.45,
       "status": "SURVIVED"
     },
     {
@@ -2541,7 +2817,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.33,
+      "seconds": 6.38,
       "status": "SURVIVED"
     },
     {
@@ -2551,27 +2827,27 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
+      "seconds": 6.47,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 113,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
       "seconds": 6.39,
       "status": "SURVIVED"
     },
     {
       "line": 113,
       "module": "src/atlas/compliance/rules/trade_rules.py",
-      "mutated": "violation=1",
-      "operator": "CONST_PLUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.21,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 113,
-      "module": "src/atlas/compliance/rules/trade_rules.py",
       "mutated": "violation=-1",
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.52,
       "status": "SURVIVED"
     },
     {
@@ -2581,7 +2857,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.17,
+      "seconds": 6.39,
       "status": "SURVIVED"
     },
     {
@@ -2591,7 +2867,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.33,
+      "seconds": 6.55,
       "status": "SURVIVED"
     },
     {
@@ -2601,7 +2877,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.37,
+      "seconds": 6.51,
       "status": "SURVIVED"
     },
     {
@@ -2611,7 +2887,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.36,
+      "seconds": 6.45,
       "status": "SURVIVED"
     },
     {
@@ -2621,7 +2897,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.18,
+      "seconds": 6.39,
       "status": "SURVIVED"
     },
     {
@@ -2631,7 +2907,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.29,
+      "seconds": 6.46,
       "status": "SURVIVED"
     },
     {
@@ -2651,7 +2927,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.21,
+      "seconds": 6.41,
       "status": "SURVIVED"
     },
     {
@@ -2661,11 +2937,31 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.22,
+      "seconds": 6.4,
       "status": "SURVIVED"
     },
     {
       "line": 373,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.38,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 419,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.39,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 419,
       "module": "src/atlas/compliance/rules/trade_rules.py",
       "mutated": "violation=-1",
       "operator": "CONST_MINUS_ONE",
@@ -2675,33 +2971,13 @@
       "status": "SURVIVED"
     },
     {
-      "line": 419,
-      "module": "src/atlas/compliance/rules/trade_rules.py",
-      "mutated": "violation=1",
-      "operator": "CONST_PLUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.31,
-      "status": "SURVIVED"
-    },
-    {
-      "line": 419,
-      "module": "src/atlas/compliance/rules/trade_rules.py",
-      "mutated": "violation=-1",
-      "operator": "CONST_MINUS_ONE",
-      "original": "0",
-      "reason": "",
-      "seconds": 6.32,
-      "status": "SURVIVED"
-    },
-    {
       "line": 280,
       "module": "src/atlas/compliance/rules/trade_rules.py",
       "mutated": "violation=1",
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.34,
+      "seconds": 6.46,
       "status": "SURVIVED"
     },
     {
@@ -2711,7 +2987,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.27,
+      "seconds": 6.42,
       "status": "SURVIVED"
     },
     {
@@ -2721,7 +2997,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.35,
+      "seconds": 6.45,
       "status": "SURVIVED"
     },
     {
@@ -2731,7 +3007,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.36,
+      "seconds": 6.43,
       "status": "SURVIVED"
     },
     {
@@ -2741,7 +3017,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.36,
+      "seconds": 6.37,
       "status": "SURVIVED"
     },
     {
@@ -2751,7 +3027,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.34,
+      "seconds": 6.46,
       "status": "SURVIVED"
     },
     {
@@ -2761,7 +3037,7 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 6.22,
+      "seconds": 6.37,
       "status": "SURVIVED"
     },
     {
@@ -2771,7 +3047,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "iid in book and not book[iid].instrument_exempt",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.43,
       "status": "SURVIVED"
     },
     {
@@ -2781,7 +3057,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "iid in book and not book[iid].issuer_exempt",
       "reason": "",
-      "seconds": 6.27,
+      "seconds": 6.44,
       "status": "SURVIVED"
     },
     {
@@ -2791,7 +3067,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "iid in book and not book[iid].issuer_exempt",
       "reason": "",
-      "seconds": 6.31,
+      "seconds": 6.37,
       "status": "SURVIVED"
     },
     {
@@ -2801,7 +3077,7 @@
       "operator": "CONST_PLUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 5.65,
+      "seconds": 6.3,
       "status": "SURVIVED"
     },
     {
@@ -2811,7 +3087,267 @@
       "operator": "CONST_MINUS_ONE",
       "original": "0",
       "reason": "",
-      "seconds": 5.58,
+      "seconds": 6.28,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 76,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if basket.purpose not in (Purpose.CURE, Purpose.EXIT) and has_buy: return make_result(rule_id='R24', rule_version=ver, key='', status=RuleStatus.BREACH, applica",
+      "operator": "DROP_CONJUNCT",
+      "original": "account.compliance_state in _BREACH_STATES and basket.purpose not in (Purpose.CURE, Purpose.EXIT) and has_buy",
+      "reason": "",
+      "seconds": 6.47,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 158,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "if va < vb: improved = True break",
+      "operator": "DROP_CONJUNCT",
+      "original": "vb > 0 and va < vb",
+      "reason": "",
+      "seconds": 6.52,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 133,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.violation if rb is not None else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "rb is not None and rb.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.59,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 134,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "ra is not None and ra.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.58,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 134,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None and ra.status == RuleStatus.BREACH else -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.36,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 136,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "worsened += 2",
+      "operator": "CONST_PLUS_ONE",
+      "original": "1",
+      "reason": "",
+      "seconds": 6.38,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 156,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.violation if rb is not None else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "rb is not None and rb.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.36,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 156,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "rb.violation if rb is not None and rb.status == RuleStatus.BREACH else -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.48,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 157,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None else 0",
+      "operator": "DROP_CONJUNCT",
+      "original": "ra is not None and ra.status == RuleStatus.BREACH",
+      "reason": "",
+      "seconds": 6.48,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 157,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "ra.violation if ra is not None and ra.status == RuleStatus.BREACH else -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.48,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 158,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "vb >= 0",
+      "operator": "CMP_SWAP",
+      "original": "vb > 0",
+      "reason": "",
+      "seconds": 6.52,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 191,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.32,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 191,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.51,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 50,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.66,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 50,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.48,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 68,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.41,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 68,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.44,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 158,
+      "module": "src/atlas/compliance/cure_validation.py",
+      "mutated": "vb > -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.47,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 19,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "held_quantity: int = -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 4.32,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 40,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "capacity_units < 0",
+      "operator": "CMP_SWAP",
+      "original": "capacity_units <= 0",
+      "reason": "",
+      "seconds": 3.86,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 92,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "qty < 0",
+      "operator": "CMP_SWAP",
+      "original": "qty <= 0",
+      "reason": "",
+      "seconds": 4.2,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "is_full_sell = side == Side.SELL and qty == d.held_quantity",
+      "operator": "DROP_CONJUNCT",
+      "original": "side == Side.SELL and qty == d.held_quantity and d.held_quantity > 0",
+      "reason": "",
+      "seconds": 4.19,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 40,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "capacity_units <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.95,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 92,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "qty <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.93,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "d.held_quantity >= 0",
+      "operator": "CMP_SWAP",
+      "original": "d.held_quantity > 0",
+      "reason": "",
+      "seconds": 3.88,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 94,
+      "module": "src/atlas/liquidity/pro_rata.py",
+      "mutated": "d.held_quantity > -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 3.91,
       "status": "SURVIVED"
     },
     {
@@ -2821,7 +3357,7 @@
       "operator": "DROP_CONJUNCT",
       "original": "r is not None and r.instrument_id == leg.instrument_id and r.side == leg.side and reservations.check_unconsumed( session=session, res_id=rid, instrument_id=leg.",
       "reason": "",
-      "seconds": 2.34,
+      "seconds": 2.47,
       "status": "SURVIVED"
     },
     {
@@ -2831,18 +3367,28 @@
       "operator": "DROP_CONJUNCT",
       "original": "r is not None and r.instrument_id == leg.instrument_id and r.side == leg.side and reservations.check_unconsumed( session=session, res_id=rid, instrument_id=leg.",
       "reason": "",
-      "seconds": 2.22,
+      "seconds": 2.63,
       "status": "SURVIVED"
     }
   ],
   "targets": {
+    "src/atlas/compliance/cure_validation.py": [
+      "tests/unit/test_compliance_rules.py",
+      "tests/differential/test_compliance_differential.py",
+      "tests/data_quality/test_compliance_data_quality.py",
+      "tests/rule_changes/test_rule_change_grandfather.py",
+      "tests/mutation/test_rule_boundaries.py",
+      "tests/mutation/test_rule_edges.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
+    ],
     "src/atlas/compliance/rules/eligibility_rules.py": [
       "tests/unit/test_compliance_rules.py",
       "tests/differential/test_compliance_differential.py",
       "tests/data_quality/test_compliance_data_quality.py",
       "tests/rule_changes/test_rule_change_grandfather.py",
       "tests/mutation/test_rule_boundaries.py",
-      "tests/mutation/test_rule_edges.py"
+      "tests/mutation/test_rule_edges.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
     ],
     "src/atlas/compliance/rules/exposure_rules.py": [
       "tests/unit/test_compliance_rules.py",
@@ -2850,7 +3396,8 @@
       "tests/data_quality/test_compliance_data_quality.py",
       "tests/rule_changes/test_rule_change_grandfather.py",
       "tests/mutation/test_rule_boundaries.py",
-      "tests/mutation/test_rule_edges.py"
+      "tests/mutation/test_rule_edges.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
     ],
     "src/atlas/compliance/rules/lifecycle_rules.py": [
       "tests/unit/test_compliance_rules.py",
@@ -2858,7 +3405,8 @@
       "tests/data_quality/test_compliance_data_quality.py",
       "tests/rule_changes/test_rule_change_grandfather.py",
       "tests/mutation/test_rule_boundaries.py",
-      "tests/mutation/test_rule_edges.py"
+      "tests/mutation/test_rule_edges.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
     ],
     "src/atlas/compliance/rules/liquidity_rules.py": [
       "tests/unit/test_compliance_rules.py",
@@ -2866,7 +3414,8 @@
       "tests/data_quality/test_compliance_data_quality.py",
       "tests/rule_changes/test_rule_change_grandfather.py",
       "tests/mutation/test_rule_boundaries.py",
-      "tests/mutation/test_rule_edges.py"
+      "tests/mutation/test_rule_edges.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
     ],
     "src/atlas/compliance/rules/registry.py": [
       "tests/unit/test_compliance_rules.py",
@@ -2874,7 +3423,8 @@
       "tests/data_quality/test_compliance_data_quality.py",
       "tests/rule_changes/test_rule_change_grandfather.py",
       "tests/mutation/test_rule_boundaries.py",
-      "tests/mutation/test_rule_edges.py"
+      "tests/mutation/test_rule_edges.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
     ],
     "src/atlas/compliance/rules/risk_rules.py": [
       "tests/unit/test_compliance_rules.py",
@@ -2882,7 +3432,8 @@
       "tests/data_quality/test_compliance_data_quality.py",
       "tests/rule_changes/test_rule_change_grandfather.py",
       "tests/mutation/test_rule_boundaries.py",
-      "tests/mutation/test_rule_edges.py"
+      "tests/mutation/test_rule_edges.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
     ],
     "src/atlas/compliance/rules/trade_rules.py": [
       "tests/unit/test_compliance_rules.py",
@@ -2890,18 +3441,27 @@
       "tests/data_quality/test_compliance_data_quality.py",
       "tests/rule_changes/test_rule_change_grandfather.py",
       "tests/mutation/test_rule_boundaries.py",
-      "tests/mutation/test_rule_edges.py"
+      "tests/mutation/test_rule_edges.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
     ],
     "src/atlas/execution/validation.py": [
       "tests/invariants/test_toctou_and_r05.py",
       "tests/unit/test_crypto_approvals.py",
       "tests/mutation/test_r05_order.py"
+    ],
+    "src/atlas/liquidity/pro_rata.py": [
+      "tests/multi_account/test_liquidity_clearing.py",
+      "tests/independent_verification/test_v9_differential.py",
+      "tests/mutation/test_cure_and_pro_rata.py"
     ]
   },
   "test_files_sha256": {
     "tests/data_quality/test_compliance_data_quality.py": "5527a6acf0f092781fcf84b14dfe30f0d58b3d8051190b487da030d2286559d9",
     "tests/differential/test_compliance_differential.py": "45693324a54108214f4ec576c355376dbc061bf1c1b80482f548d3cc772edc24",
+    "tests/independent_verification/test_v9_differential.py": "950def02317a09fac3bdfc81c88ee85cae35b497db41bf2974e0ea0d3eafced5",
     "tests/invariants/test_toctou_and_r05.py": "eeed5681e6216f3fa4245e794d0de57107bda44e39a83e272fa302bd20f9f7dd",
+    "tests/multi_account/test_liquidity_clearing.py": "c6b0c026a0d446cd3358532073256af43776712947d3fc4127ec5777478f3dc4",
+    "tests/mutation/test_cure_and_pro_rata.py": "3a7ae1c55a8f19dd4ba7c2dd852654ddb384a04de5f2cb9135951850b8bf887a",
     "tests/mutation/test_r05_order.py": "554f1b45a20d7689dfeed7d57ad6410664a3dc6be54f852e9919a198dcef9b66",
     "tests/mutation/test_rule_boundaries.py": "ee2d824d9d8bcbab98f84721a42adb8c49e1b3c5ebeb0c5730153a9f8e996ed6",
     "tests/mutation/test_rule_edges.py": "9d9afdefab3ad4899e648894911d97852825eccb09785eac486831b5c1763fdc",
@@ -2909,5 +3469,5 @@
     "tests/unit/test_compliance_rules.py": "9a6487a01fcd9527e364caebff6f0eca652598e0007e2eac65742afffb4fbd1b",
     "tests/unit/test_crypto_approvals.py": "a1b191f02199bd9e780a8b8cb0f78dd7f985dbfba1cac5c10f18149815aff2ca"
   },
-  "wall_seconds": 194.9
+  "wall_seconds": 233.8
 }
