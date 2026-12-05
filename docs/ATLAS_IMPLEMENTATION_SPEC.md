@@ -5,7 +5,7 @@ Yubi Engineering Campus Challenge — Problem 5
 
 | Field | Value |
 |---|---|
-| Document | `ATLAS_IMPLEMENTATION_SPEC.md`, version 1.0 |
+| Document | `ATLAS_IMPLEMENTATION_SPEC.md`, version 1.1 (supersedes 1.0; see section 19) |
 | Date | 2026-12-05 |
 | Primary audience | Coding agents that will write the code |
 | Secondary audience | The candidate (Basel Ali Khan), who reviews critical modules and defends the design live |
@@ -258,7 +258,7 @@ Ledger integers must be strictly below 2^53 so the in-browser verifier (JavaScri
 - `core/canonical.py` provides `canonical_bytes(obj) -> bytes`: UTF-8 JSON, keys sorted, separators `(",", ":")`, no whitespace, `Decimal` as string, `date` as `YYYY-MM-DD`, `bool` and `None` as JSON literals.
 - It **raises** on `float`, on `NaN`/`Infinity`, and on integers with absolute value at or above 2^53 (callers must pre-encode such values as decimal strings).
 - Hashing: SHA-256. Domain separation prefixes: `b"ATLAS-LEDGER-v1\x00"`, `b"ATLAS-APPROVAL-v1\x00"`, `b"ATLAS-CHECKPOINT-v1\x00"`, `b"ATLAS-STATE-v1\x00"`.
-- Chain: `hash_n = sha256(PREFIX_LEDGER || hash_{n-1}_bytes || canonical_bytes(record_without_hash))`. The genesis `hash_0 = sha256(PREFIX_LEDGER || b"GENESIS" || canonical_bytes(run_header))`.
+- Chain: `hash_n = sha256(PREFIX_LEDGER || hash_{n-1}_bytes || canonical_bytes(record_without_hash))`, where `hash_{n-1}_bytes` is the **raw 32-byte digest** of the previous record (not its 64-character hex string); files store hashes as lowercase hex. The genesis `hash_0 = sha256(PREFIX_LEDGER || b"GENESIS" || canonical_bytes(run_header))`.
 
 ### 3.6 Identifiers
 
@@ -266,13 +266,15 @@ Readable, deterministic, derived from stable inputs:
 
 | Entity | Format |
 |---|---|
-| Account | `C001`..`C050` (generated), fixtures `EDGE01`..`EDGE08` |
+| Account | `C{n:0Wd}` with width `W = max(3, digits of the generated-account count)`: `C001`.. for the sample set, `C0001`..`C5000` in the 5,000-account scale run; fixtures `EDGE01`..`EDGE08` |
 | Basket | `B-{session:04d}-{account}-{agent}-{n:03d}`, `n` increments per (session, account, agent) |
 | Approval | `A-{session:04d}-{account}-{n:03d}` assigned by the gate in sorted basket order |
-| Nonce | first 32 hex chars of `sha256(master_seed || approval_id)` (uniqueness only; authenticity comes from the signature) |
+| Nonce | first 32 hex chars of `sha256(canonical_bytes([master_seed, approval_id]))` (uniqueness only; authenticity comes from the signature) |
 | Reservation | `R-{session:04d}-{instrument}-{side}-{account}` |
 | Market snapshot | `M-{session:04d}` |
 | Case | `CASE-{session:04d}-{account}-{n:02d}` |
+| Receivable | `RCV-{session:04d}-{account}-{n:03d}`, `n` increments per (session, account) in creation order |
+| Agent message | `MSG-{session:04d}-{role}-{n:05d}`, `n` assigned per (session, role) in publication order |
 | Ledger sequence | integer, monotonic, gap-free, starting at 1 |
 
 ### 3.7 Errors and fail-closed behavior
@@ -593,79 +595,16 @@ All models in `src/atlas/contracts/` are immutable pydantic v2 models (`model_co
 ### 5.1 Enumerations
 
 ```python
-class AssetClass(StrEnum):
-    GSEC
-    TBILL
-    CORP_BOND
-    NCD
-    FD
-    DEBT_FUND
-    LIQUID_FUND
-    EQUITY
-    GOLD
-
-
-class Side(StrEnum):
-    BUY
-    SELL
-
-
-class Purpose(StrEnum):
-    REBALANCE
-    DEPLOY_CASH
-    RAISE_CASH
-    CURE
-    EXIT
-
-
-class InstrumentStatus(StrEnum):
-    ACTIVE
-    SUSPENDED
-    GATED
-    DEFAULTED
-    MATURED  # GATED = fund gate: no trades on either side
-
-
-class PriceState(StrEnum):
-    FRESH
-    STALE
-    MISSING
-    INVALID
-
-
-class RuleStatus(StrEnum):
-    PASS
-    BREACH
-    UNKNOWN
-
-
-class ComplianceState(StrEnum):
-    COMPLIANT
-    AT_RISK
-    BREACH_DETECTED
-    CURING
-    INFEASIBLE
-    ESCALATED
-
-
-class BreachOrigin(StrEnum):
-    TRADE_INDUCED
-    MARKET_INDUCED
-    PROFILE_INDUCED
-    FLOW_INDUCED
-    RULE_INDUCED
-    OPERATIONAL
-
-
-class OnChange(StrEnum):
-    GRANDFATHER
-    CURE
-    EXIT
-
-
-class PriceBasis(StrEnum):
-    PER_100_FACE
-    PER_UNIT_PAISE
+class AssetClass(StrEnum):  GSEC; TBILL; CORP_BOND; NCD; FD; DEBT_FUND; LIQUID_FUND; EQUITY; GOLD
+class Side(StrEnum):        BUY; SELL
+class Purpose(StrEnum):     REBALANCE; DEPLOY_CASH; RAISE_CASH; CURE; EXIT
+class InstrumentStatus(StrEnum): ACTIVE; SUSPENDED; GATED; DEFAULTED; MATURED   # GATED = fund gate: no trades on either side
+class PriceState(StrEnum):  FRESH; STALE; MISSING; INVALID
+class RuleStatus(StrEnum):  PASS; BREACH; UNKNOWN
+class ComplianceState(StrEnum): COMPLIANT; AT_RISK; BREACH_DETECTED; CURING; INFEASIBLE; ESCALATED
+class BreachOrigin(StrEnum): TRADE_INDUCED; MARKET_INDUCED; PROFILE_INDUCED; FLOW_INDUCED; RULE_INDUCED; OPERATIONAL
+class OnChange(StrEnum):    GRANDFATHER; CURE; EXIT
+class PriceBasis(StrEnum):  PER_100_FACE; PER_UNIT_PAISE
 ```
 
 `PriceBasis` is derived from class: `GSEC, TBILL, CORP_BOND, NCD, FD` use `PER_100_FACE`; `DEBT_FUND, LIQUID_FUND, EQUITY, GOLD` use `PER_UNIT_PAISE` (their `face_value_paise` is `0`).
@@ -679,57 +618,49 @@ class Instrument(Frozen):
     asset_class: AssetClass
     issuer_id: str
     sector: str
-    rating_applicable: bool  # False for EQUITY, GOLD
-    initial_rating_ord: int | None  # None means unrated
-    risk_level: int  # 1..6
-    liquidity_tier: int  # 1 (same-day) .. 4 (illiquid)
-    is_growth: bool  # EQUITY, GOLD
-    issuer_exempt: bool  # exempt from R12/R13 (default True for GSEC, TBILL)
-    instrument_exempt: bool  # exempt from R14 and R15 (default True for GSEC, TBILL)
-    face_value_paise: int  # 0 for PER_UNIT_PAISE instruments
-    lot_size: int  # units
+    rating_applicable: bool            # False for EQUITY, GOLD
+    initial_rating_ord: int | None     # None means unrated
+    risk_level: int                    # 1..6
+    liquidity_tier: int                # 1 (same-day) .. 4 (illiquid)
+    is_growth: bool                    # EQUITY, GOLD
+    issuer_exempt: bool                # exempt from R12/R13 (default True for GSEC, TBILL)
+    instrument_exempt: bool            # exempt from R14 and R15 (default True for GSEC, TBILL)
+    face_value_paise: int              # 0 for PER_UNIT_PAISE instruments
+    lot_size: int                      # units
     min_ticket_paise: int
     issue_date: date | None
-    maturity_date: date | None  # None for funds, equity, gold
-    coupon_rate: Decimal | None  # annual, 8 dp
-    coupon_frequency: int  # 0 (zero or discount), 1, 2, 4, 12
+    maturity_date: date | None         # None for funds, equity, gold
+    coupon_rate: Decimal | None        # annual, 8 dp
+    coupon_frequency: int              # 0 (zero or discount), 1, 2, 4, 12
     day_count: Literal["30/360", "ACT/365F"] | None
-    fd_rate: (
-        Decimal | None
-    )  # FD receipt model: value per 100 face = 100 * (1 + fd_rate * days_since_issue / 365)
-    fd_premature_penalty_bps: int | None  # haircut on proceeds when an FD is sold
-    fund_model: (
-        FundModel | None
-    )  # modeled_duration_milli, modeled_spread_duration_milli, credit_quality_ord
+    fd_rate: Decimal | None            # FD receipt model: value per 100 face = 100 * (1 + fd_rate * days_since_issue / 365)
+    fd_premature_penalty_bps: int | None   # haircut on proceeds when an FD is sold
+    fund_model: FundModel | None       # modeled_duration_milli, modeled_spread_duration_milli, credit_quality_ord (int | None)
 ```
 
-An `InstrumentBook` is a mapping `instrument_id -> Instrument`, loaded and validated once; iteration order is sorted by id.
+An `InstrumentBook` is a mapping `instrument_id -> Instrument`, loaded and validated once; iteration order is sorted by id. Instruments with inconsistent data (for example `maturity_date < issue_date`) are **not** rejected by the `Instrument` model: the book places them in `InstrumentBook.quarantined` (a sorted tuple of ids), they are not tradable, and a `DATA_QUALITY` case is opened (6.9).
 
 Valuation by class: bonds and T-bills from yield (section 7.4); FD by the accreted-value formula above (a deterministic receipt model, not a retail FD simulation); funds, equity and gold from simulated NAV or price per unit.
 
 ### 5.3 Client profile
 
 ```python
-class ScheduledWithdrawal(Frozen):
-    session: int
-    amount_paise: int
-    available_session: int  # known to the system from available_session (<= session)
-
+class ScheduledWithdrawal(Frozen):  session: int; amount_paise: int; available_session: int   # known to the system from available_session (<= session)
 
 class ClientProfile(Frozen):
     client_id: str
     profile_version: int
-    archetype: str
+    archetype: str                          # free string; the eight generator archetypes (7.7) are constants in clients/archetypes.py, not a contract enum
     effective_from_session: int
     valid_until_session: int | None
-    risk_tier: int  # 1..6 (internal riskometer-style scale)
+    risk_tier: int                          # 1..6 (internal riskometer-style scale)
     horizon_months: int
     initial_cash_paise: int
-    initial_holdings: tuple[tuple[str, int], ...]  # (instrument_id, quantity) legacy positions
+    initial_holdings: tuple[tuple[str, int], ...]   # (instrument_id, quantity) legacy positions
     permitted_asset_classes: tuple[AssetClass, ...]
     excluded_issuers: tuple[str, ...]
     excluded_sectors: tuple[str, ...]
-    min_rating_ord: int | None  # stricter = smaller number. None = no client floor
+    min_rating_ord: int | None              # stricter = smaller number. None = no client floor
     max_tenor_months: int | None
     max_issuer_bps: int | None
     max_sector_bps: int | None
@@ -739,14 +670,14 @@ class ClientProfile(Frozen):
     max_illiquid_bps: int | None
     min_liquid_bps: int | None
     max_duration_milli: int | None
-    liquidity_coverage_sessions: int  # horizon N for R17
+    liquidity_coverage_sessions: int        # horizon N for R17
     scheduled_withdrawals: tuple[ScheduledWithdrawal, ...]
-    monthly_income_target_paise: int  # objective (soft); converted to scheduled withdrawals by the generator when the client takes income
-    cvar_limit_bps: int | None  # soft (R21)
-    cost_budget_bps_per_year: int | None  # soft (R22)
+    monthly_income_target_paise: int        # objective (soft); converted to scheduled withdrawals by the generator when the client takes income
+    cvar_limit_bps: int | None              # soft (R21)
+    cost_budget_bps_per_year: int | None    # soft (R22)
     cure_window_sessions: int
     exit_deadline_sessions: int
-    notes: str  # free text for the optional LLM parser; never trusted
+    notes: str                              # free text for the optional LLM parser; never trusted
 ```
 
 `None` for a limit means "no client-specific limit"; the effective limit is then the global limit from the ruleset (or the rule is not applicable if both are `None`).
@@ -755,76 +686,88 @@ class ClientProfile(Frozen):
 
 ```python
 class EventType(StrEnum):
-    CLIENT_DEPOSIT
-    CLIENT_WITHDRAWAL
-    PROFILE_UPDATED
-    RULESET_ANNOUNCED
-    RULESET_EFFECTIVE
-    RATING_CHANGED
-    INSTRUMENT_SUSPENDED
-    INSTRUMENT_RESUMED
-    INSTRUMENT_GATED
-    INSTRUMENT_UNGATED
-    DEFAULT_DECLARED
-    RECOVERY_PAID
-    SETTLEMENT_DELAYED
-    PRICE_MISSING
-    PRICE_INVALID
-
+    CLIENT_DEPOSIT; CLIENT_WITHDRAWAL; PROFILE_UPDATED; RULESET_ANNOUNCED; RULESET_EFFECTIVE
+    RATING_CHANGED; INSTRUMENT_SUSPENDED; INSTRUMENT_RESUMED; INSTRUMENT_GATED; INSTRUMENT_UNGATED
+    DEFAULT_DECLARED; RECOVERY_PAID; SETTLEMENT_DELAYED; PRICE_MISSING; PRICE_INVALID
 
 class Event(Frozen):
-    event_id: str  # "E-{event_session:04d}-{type}-{n:03d}", deterministic
+    event_id: str                # "E-{event_session:04d}-{type}-{n:03d}", deterministic
     type: EventType
-    event_session: int  # when it happened (applied at step 1 of this session)
-    available_session: int  # when the system may know it; <= event_session for known events, == event_session for surprises, < event_session for announcements
-    account_id: str | None  # None for market-wide events
+    event_session: int           # when it happened (applied at step 1 of this session)
+    available_session: int       # when the system may know it; <= event_session for known events, == event_session for surprises, < event_session for announcements
+    account_id: str | None       # None for market-wide events
     instrument_id: str | None
-    payload: dict[str, int | str]  # typed per event type in contracts/events.py
+    payload: dict[str, int | str]   # typed per event type in contracts/events.py
 ```
 
-Payload highlights: `CLIENT_DEPOSIT/WITHDRAWAL {amount_paise}`, `PROFILE_UPDATED {profile_version}` (the new profile is carried in the input data keyed by version), `RULESET_ANNOUNCED {version, effective_session}`, `RATING_CHANGED {new_rating_ord}`, `SETTLEMENT_DELAYED {receivable_filter, extra_sessions}`.
+Typed payloads (`contracts/events.py`; values are `int` or `str`; the instrument is carried in `Event.instrument_id`, the account in `Event.account_id`):
+
+| Event type | Payload |
+|---|---|
+| `CLIENT_DEPOSIT` | `amount_paise:int` |
+| `CLIENT_WITHDRAWAL` | `amount_paise:int` (scheduled withdrawals are materialized by the event generator at their session) |
+| `PROFILE_UPDATED` | `profile_version:int`, `source:str` (`INPUT` or `LLM_TIGHTEN`), and for `LLM_TIGHTEN` also `parser_id:str`, `input_hash:str`, `result_hash:str`; the new profile is carried in the input data keyed by version |
+| `RULESET_ANNOUNCED` | `ruleset_version:int`, `effective_session:int` |
+| `RULESET_EFFECTIVE` | `ruleset_version:int` |
+| `RATING_CHANGED` | `new_rating_ord:int` (`-1` means unrated) |
+| `INSTRUMENT_SUSPENDED`, `INSTRUMENT_RESUMED`, `INSTRUMENT_GATED`, `INSTRUMENT_UNGATED` | none |
+| `DEFAULT_DECLARED` | `recovery_bps:int`, `recovery_session:int` |
+| `RECOVERY_PAID` | `recovery_bps:int` (pays `recovery_bps / 10000` of face per unit held) |
+| `SETTLEMENT_DELAYED` | `extra_sessions:int`; applies to unsettled `SALE_PROCEEDS` receivables of `Event.instrument_id` (all instruments if `None`) due on or after the event session |
+| `PRICE_MISSING`, `PRICE_INVALID` | `duration_sessions:int` |
 
 ### 5.5 Account state (runtime, `domain/account.py`)
 
 ```python
 @dataclass(slots=True)
-class Position:
-    instrument_id: str
-    quantity: int
-    carrying_value_paise: int
-    acquired_session: int
-
-
+class Position:    instrument_id: str; quantity: int; carrying_value_paise: int; acquired_session: int
 @dataclass(slots=True)
-class Receivable:
-    receivable_id: str
-    kind: str
-    amount_paise: int
-    due_session: int
-    instrument_id: str | None
-
+class Receivable:  receivable_id: str; kind: str; amount_paise: int; due_session: int; instrument_id: str | None
 
 @dataclass(slots=True)
 class AccountState:
     account_id: str
-    version: int  # +1 on every state-changing record (below)
-    profile: ClientProfile  # active profile
+    version: int                              # +1 on every state-changing record (below)
+    profile: ClientProfile                    # active profile
     cash_paise: int
-    positions: dict[str, Position]  # sorted by instrument_id when hashed
-    receivables: list[Receivable]  # sorted by (due_session, receivable_id) when hashed
-    journal: dict[str, int]  # account name -> signed balance in paise (section 8.8)
+    positions: dict[str, Position]            # sorted by instrument_id when hashed
+    receivables: list[Receivable]             # sorted by (due_session, receivable_id) when hashed
+    journal: dict[str, int]                   # account name -> signed balance in paise (section 8.8)
     compliance_state: ComplianceState
     breach_origin: BreachOrigin | None
     breach_since_session: int | None
-    grandfather_baseline: dict[str, int]  # key "R12|ISSUER_X" -> baseline violation (6.7)
+    grandfather_baseline: dict[str, int]      # key "R12|ISSUER_X" -> baseline violation (6.7)
     last_cure_attempt_session: int | None
     infeasible_streak: int
-    cum_cost_paise: int  # for R22
+    cum_cost_paise: int                       # for R22
+    nav_sum_paise: int                        # BigInt: sum of session-close NAVs so far, for R22 (updated at VALUATION)
 ```
 
 `version` increments on: executed basket (`TXN`), deposit, withdrawal, profile change, coupon, maturity, recovery, settlement posting, ruleset activation affecting baselines. It does **not** increment on mark-to-market or compliance state classification.
 
-`state_hash = sha256(PREFIX_STATE || canonical_bytes(state_for_hash))` where `state_for_hash` contains every field above in canonical form (profile referenced by `(client_id, profile_version)`).
+`state_hash = sha256(PREFIX_STATE || canonical_bytes(state_for_hash))`, with `state_for_hash` exactly this object (keys sorted by the canonical encoder; lists in the order stated):
+
+```json
+{
+  "account_id": "C001",
+  "version": 12,
+  "profile": {"client_id": "C001", "profile_version": 1},
+  "cash_paise": 1000000,
+  "positions": [{"instrument_id": "...", "quantity": 0, "carrying_value_paise": 0, "acquired_session": 0}],
+  "receivables": [{"receivable_id": "...", "kind": "SALE_PROCEEDS", "amount_paise": 0, "due_session": 0, "instrument_id": null}],
+  "journal": {"CASH": 0, "HOLDINGS_MV": 0, "RECEIVABLES": 0, "FEES_EXPENSE": 0, "CLIENT_CAPITAL": 0, "PNL": 0},
+  "compliance_state": "COMPLIANT",
+  "breach_origin": null,
+  "breach_since_session": null,
+  "grandfather_baseline": {"R12|ISSUER_X": "0"},
+  "last_cure_attempt_session": null,
+  "infeasible_streak": 0,
+  "cum_cost_paise": 0,
+  "nav_sum_paise": "0"
+}
+```
+
+`positions` is sorted by `instrument_id`; `receivables` by `(due_session, receivable_id)`; `grandfather_baseline` values and `nav_sum_paise` are `BigInt` decimal strings; all other integers stay below 2^53. `state_hash` intentionally covers **every** field, including the compliance fields and the journal, so it changes at `VALUATION` and `SWEEP` even though `version` does not; approvals bind `account_version` plus the snapshot id and are valid for one session (5.9).
 
 ### 5.6 Market snapshot and agent view (`domain/market.py`)
 
@@ -834,24 +777,23 @@ class InstrumentQuote(Frozen):
     status: InstrumentStatus
     price_state: PriceState
     price_as_of_session: int
-    dirty_price: Decimal | None  # per 100 face (PER_100_FACE) or per unit in paise (PER_UNIT_PAISE)
+    dirty_price: Decimal | None             # per 100 face (PER_100_FACE) or per unit in paise (PER_UNIT_PAISE)
     clean_price: Decimal | None
     accrued_per_100: Decimal | None
-    yield_: Decimal | None
+    yield_: Decimal | None                  # JSON key is "yield" (alias)
     mod_duration_milli: int
-    rating_ord: int | None
-    rating_available_session: int
+    rating_ord: int | None                  # last PUBLISHED rating (agencies lag the market, 7.5); None = unrated
+    rating_available_session: int           # session in which `rating_ord` was published
     half_spread_bps: int
     capacity_buy_units: int
     capacity_sell_units: int
 
-
 class MarketSnapshot(Frozen):
-    snapshot_id: str  # "M-{session:04d}"
+    snapshot_id: str                        # "M-{session:04d}"
     session: int
     date: date
-    quotes: tuple[InstrumentQuote, ...]  # sorted by instrument_id
-    snapshot_hash: str  # sha256 of canonical public part
+    quotes: tuple[InstrumentQuote, ...]     # sorted by instrument_id
+    snapshot_hash: str                      # sha256 over canonical_bytes({snapshot_id, session, date, quotes}); excludes snapshot_hash itself and everything hidden
 ```
 
 The **hidden** part (true regime label, scheduled-but-unannounced shocks) is written to `market_hidden.jsonl` for analysis only. It is never part of `snapshot_hash`, never given to agents, and a test asserts `AgentView` contains no field derived from it.
@@ -864,20 +806,19 @@ The **hidden** part (true regime label, scheduled-but-unannounced shocks) is wri
 class TradeLeg(Frozen):
     instrument_id: str
     side: Side
-    quantity: int  # > 0
-    limit_price: Decimal  # BUY: maximum execution price; SELL: minimum
-
+    quantity: int                           # > 0
+    limit_price: Decimal                    # BUY: maximum execution price; SELL: minimum
 
 class TradeBasket(Frozen):
     basket_id: str
     account_id: str
     agent_id: str
     purpose: Purpose
-    legs: tuple[TradeLeg, ...]  # 1..20 legs
+    legs: tuple[TradeLeg, ...]              # 1..20 legs
     based_on_account_version: int
     based_on_snapshot_id: str
-    idempotency_key: str  # == basket_id
-    trigger_codes: tuple[str, ...]  # structured reasons, for example ("DRIFT", "DOWNGRADE")
+    idempotency_key: str                    # == basket_id
+    trigger_codes: tuple[str, ...]          # structured reasons, for example ("DRIFT", "DOWNGRADE")
 ```
 
 A basket is the unit of approval and execution: all legs execute atomically or none do. Structural rules: legs unique per `(instrument_id, side)`, no instrument on both sides, quantities positive integers.
@@ -888,26 +829,23 @@ A basket is the unit of approval and execution: all legs execute atomically or n
 class RuleResult(Frozen):
     rule_id: str
     rule_version: int
-    key: str  # component key: issuer id, sector, instrument id, or ""
+    key: str                                # component key: issuer id, sector, instrument id, or ""
     status: RuleStatus
-    applicable: bool  # False when the threshold is None; status is then PASS
-    measure: int | None  # exact integer in `unit`
-    limit: int | None
-    violation: int  # >= 0, same unit family as measure; 0 for PASS and UNKNOWN
-    unit: str  # "paise", "paise_bps", "paise_milli_years", "count"
-    reason_code: str  # "{rule_id}.{CODE}", for example "R12.ISSUER_EXCEEDED"
-
+    applicable: bool                        # False when the threshold is None; status is then PASS
+    measure: BigInt | None                  # exact integer in `unit` (decimal string in JSON)
+    limit: BigInt | None
+    violation: BigInt                       # >= 0, same unit family as measure; 0 for PASS and UNKNOWN
+    unit: str                               # "paise", "paise_bps", "paise_milli_years", "bps", "count"
+    reason_code: str                        # "{rule_id}.{CODE}", for example "R12.ISSUER_EXCEEDED"
 
 class BasketVerdict(Frozen):
     basket_id: str
     decision: Literal["APPROVE", "REJECT"]
     cure_mode: bool
-    before: tuple[RuleResult, ...]  # sorted by (rule_id, key)
-    after: tuple[RuleResult, ...]  # sorted by (rule_id, key)
-    failed: tuple[str, ...]  # failing "rule_id|key" components
-    evidence_hash: (
-        str  # sha256(canonical(before, after, ruleset_hash, account_version, snapshot_id))
-    )
+    before: tuple[RuleResult, ...]          # sorted by (rule_id, key)
+    after: tuple[RuleResult, ...]           # sorted by (rule_id, key)
+    failed: tuple[str, ...]                 # failing "rule_id|key" components
+    evidence_hash: str                      # sha256(canonical(before, after, ruleset_hash, account_version, snapshot_id))
 ```
 
 ### 5.9 Approval payload (signed)
@@ -922,20 +860,17 @@ class ApprovalPayload(Frozen):
     ruleset_version: int
     ruleset_hash: str
     market_snapshot_id: str
-    legs: tuple[
-        ApprovedLeg, ...
-    ]  # instrument_id, side, quantity, limit_price (exactly as evaluated)
+    legs: tuple[ApprovedLeg, ...]           # instrument_id, side, quantity, limit_price (exactly as evaluated)
     reservation_ids: tuple[str, ...]
     nonce: str
     issued_session: int
-    expires_session: int  # == issued_session by default
-    evidence_hash: str  # links to the verdict
-
+    expires_session: int                    # == issued_session by default
+    evidence_hash: str                      # links to the verdict
 
 class SignatureEnvelope(Frozen):
     approval_id: str
-    payload_hash: str  # sha256(PREFIX_APPROVAL || canonical_bytes(payload))
-    signature_b64: str  # Ed25519 over the same bytes
+    payload_hash: str                       # sha256(PREFIX_APPROVAL || canonical_bytes(payload))
+    signature_b64: str                      # Ed25519 over the same bytes
     key_id: str
 ```
 
@@ -945,16 +880,13 @@ class SignatureEnvelope(Frozen):
 
 ```python
 class AgentMessage(Frozen):
-    message_id: str
-    causation_id: str | None
-    account_id: str | None
-    account_version: int | None
-    session: int
-    sender_role: Role  # PROFILING, ALLOCATION, RISK, REBALANCING, CURE_PLANNER, GATE, EXECUTOR, ESCALATION, ORCHESTRATOR
+    message_id: str; causation_id: str | None; account_id: str | None
+    account_version: int | None; session: int
+    sender_role: Role                       # PROFILING, ALLOCATION, RISK, REBALANCING, CURE_PLANNER, GATE, EXECUTOR, ESCALATION, ORCHESTRATOR
     type: MessageType
     schema_version: int
     payload: dict
-    trace: tuple[str, ...]  # decision rationale codes
+    trace: tuple[str, ...]                  # decision rationale codes
 ```
 
 | Message type | Allowed senders |
@@ -978,7 +910,7 @@ Every record has the envelope `{seq, session, type, payload, prev_hash, hash}`. 
 |---|---|
 | `RUN_HEADER` | schema versions, master seed, config hash, ruleset hashes, instrument book hash, client set hash, calendar hash, key id and public key, fsync policy |
 | `SESSION_OPEN` | session, date, snapshot id and hash |
-| `EVENT_APPLIED` | the applied `Event`, resulting account version |
+| `EVENT_APPLIED` | the applied `Event`, `applied_paise` (for deposits and withdrawals), resulting account version |
 | `RULESET_ACTIVATED` | ruleset id, version, hash, effective session, per-account baseline changes |
 | `VALUATION` | per account: NAV, holdings value, cash, receivables, `valuation_uncertain`, MARK posting |
 | `SWEEP` | per account: compliance state, origin, failing components, UNKNOWN components |
@@ -991,11 +923,12 @@ Every record has the envelope `{seq, session, type, payload, prev_hash, hash}`. 
 | `TXN` | approval id, executed legs with execution price, value, fee, postings, `state_hash_after`, version after |
 | `EXEC_REJECTED` | approval id, failed validation check |
 | `CASE_OPENED`, `CASE_UPDATED` | case file |
-| `SETTLEMENT`, `COUPON`, `MATURITY`, `RECOVERY` | postings and receivable ids |
+| `SETTLEMENT`, `COUPON`, `MATURITY`, `RECOVERY_PAYMENT` | postings and receivable ids |
+| `SOFT_ALERT` | account, soft rule id (R21 or R22), measure, limit, unit |
 | `SESSION_CLOSE` | per-account `state_hash`, trial balance totals, record count |
 | `CHECKPOINT` | seq, hash, key id (signature in the checkpoint file) |
 | `INCIDENT` | kind, details |
-| `RECOVERY` | torn-tail truncation details |
+| `WAL_RECOVERY` | torn-tail truncation details |
 
 ### 5.12 Evidence package (files written to `results/`)
 
@@ -1032,13 +965,15 @@ For an account at a valuation snapshot:
 - Duration numerator: `DURNUM = sum(V_i * mod_duration_milli_i)`.
 - Ratio rule (upper bound): breach iff `10_000 * E > limit_bps * NAV`; violation = `max(0, 10_000 * E - limit_bps * NAV)`, unit `paise_bps`. If `NAV <= 0`: breach iff `E > 0`, violation = `10_000 * E`.
 - Lower-bound rule (R16): breach iff `10_000 * liquid < min_bps * NAV`; violation = `max(0, min_bps * NAV - 10_000 * liquid)`. If `NAV <= 0`: pass.
-- Eligibility rules (R06 to R10): one component per held instrument; violation = `V_i` if ineligible else 0.
+- Eligibility rules (R06 to R10): one component per held instrument; `measure = V_i`, `limit = 0`, `violation = V_i` if ineligible else 0, unit `paise`.
+- NAV under data uncertainty (6.9): only components that use the uncertain datum become `UNKNOWN`. Other ratio components are still evaluated, with a **directional** NAV: upper-bound rules (R11 to R15, R18, R20) use `NAV` as computed (positions at the marked-down values, which can only make `N` smaller and the check stricter); lower-bound rules (R16, R17) use `NAV + markdown_total` (the markdown undone, which makes `N` larger and the check stricter). `markdown_total` is carried in the `VALUATION` record.
+- R17 (unit `paise`): `measure = OBL`, `limit = liquid`, `violation = max(0, OBL - liquid)`.
 
 ### 6.3 Candidate state for a basket (deterministic)
 
 1. Validate structure (5.7). Failure returns `REJECT` with reason `STRUCT.INVALID`.
 2. Order legs: SELL legs by `instrument_id`, then BUY legs by `instrument_id`.
-3. For each leg compute execution price `exec = quantize6(dirty * (1 +/- half_spread_bps / 10000))` (plus for buys, minus for sells), leg value `= position_value(instrument, quantity, exec)`, fee `= half_even(value * fee_bps / 10000)` with `fee_bps` by class from config.
+3. For each leg compute execution price `exec = quantize6(dirty * (1 +/- half_spread_bps / 10000))` (plus for buys, minus for sells), leg value `= position_value(instrument, quantity, exec)`, fee `= half_even(value * fee_bps / 10000)` with `fee_bps` by class from config. The half-spread comes **only** from the quote (`InstrumentQuote.half_spread_bps`); fees and settlement lags come from `configs/costs_liquidity.yaml`; the FD premature-closure penalty, fee base and rounding order are exactly those of 8.5, which is authoritative for execution arithmetic.
 4. BUY: `cash -= value + fee`, position increases. SELL: position decreases, a `SALE_PROCEEDS` receivable of `value - fee` (minus the FD premature penalty where applicable) is created due at `session + settlement_lag`. Sale proceeds are **not** available for buys in the same basket.
 5. Value positions at the **valuation marks** (not execution prices) to produce the candidate `NAV'`. Spread and fees therefore reduce NAV.
 6. Evaluate trade rules per leg and state rules on the candidate state.
@@ -1052,10 +987,11 @@ Let `v_c(S)` be the *effective* violation of component `c` on state `S` (6.7: vi
 - **Cure mode** accepts iff all of:
   1. all trade rules (R01 to R04, R19, R23) pass;
   2. for every component `c`: `v_c(S') <= v_c(S)` (no worsening anywhere, including components that were 0);
-  3. there exists a component `c` with `v_c(S) > 0` and `v_c(S') < v_c(S)` (strict improvement of at least one violated component);
-  4. no component is `UNKNOWN` in `S'` that was not `UNKNOWN` in `S`.
+  3. progress: there exists a component `c` with `v_c(S) > 0` and `v_c(S') < v_c(S)` (strict improvement of a violated component), **or** a component that is `UNKNOWN` in `S` and `PASS` in `S'` (resolution of an unknown, for example by selling an unrated holding that has a fresh price);
+  4. no component is `UNKNOWN` in `S'` that was not `UNKNOWN` in `S`;
+  5. if any hard component is `UNKNOWN` in `S`, the basket is **sell-only** (no BUY leg).
 - No weighted distance, no normalization across units, no netting between components. This is deliberate: a large improvement in one component can never mask the worsening of another. A basket that makes `S'` fully compliant satisfies conditions 2 and 3 automatically when `S` had a violation.
-- An account with `UNKNOWN` on any hard component is frozen: criterion 3 cannot hold (violation 0), so no approvals are issued until the data is available.
+- `UNKNOWN` has violation 0, so by itself it cannot show progress through criterion 3's first alternative. The account is therefore *frozen* only when no progress is possible: if every remaining problem is an `UNKNOWN` that cannot be resolved (for example a holding with a missing price cannot be sold under R04), no basket can satisfy criterion 3 and no approvals are issued until the data returns. An account with both a known breach and an `UNKNOWN` component can still be cured by sell-only baskets that strictly reduce the known breach (the `UNKNOWN` stays and is not worsened).
 
 ### 6.5 Rule catalogue
 
@@ -1066,12 +1002,12 @@ Notation: `E` exposure, `L` limit in bps, `N` NAV. "Stricter of" for a threshold
 | R01 | No shorting | trade | hard | no | for every SELL leg, `quantity <= position.quantity`; resulting holdings `>= 0` | none | position unknown: BREACH |
 | R02 | Cash non-negative | trade | hard | no | `cash' >= 0` after buy values and fees (6.3) | none | n/a |
 | R03 | Lot size and minimum ticket | trade | hard | no | `quantity % lot_size == 0` and `leg_value >= min_ticket_paise`; a SELL that liquidates the entire position is exempt from both | instrument attributes | invalid instrument: BREACH |
-| R04 | Tradable instrument with usable price | trade | hard | yes (instrument part) | `status = ACTIVE` (SELL also requires status not `GATED`, `SUSPENDED`, `DEFAULTED`), `price_state = FRESH`, price present and positive | stale limits in config | missing, invalid or stale price: UNKNOWN, treated as reject |
+| R04 | Tradable instrument with usable price [instrument] | trade | hard | yes (the entire rule: status and price checks) | `status = ACTIVE` for **both** BUY and SELL (`SUSPENDED`, `GATED`, `DEFAULTED` or `MATURED` is BREACH, `R04.INSTRUMENT_NOT_TRADABLE`); `price_state = FRESH` and `dirty_price` present and `> 0` (`clean_price` and `accrued_per_100` are not required) | stale limits in config | `price_state != FRESH`, or `dirty_price` missing or not positive: UNKNOWN (`R04.PRICE_UNUSABLE`), treated as reject |
 | R05 | Approval validity | execution | hard | n/a | signature, binding, version, ruleset hash, snapshot, nonce unused, not expired (8.3) | none | any failure: reject |
 | R06 | Permitted asset class [instrument] | trade, state | hard | yes | `asset_class in profile.permitted_asset_classes`; violation `V_i` if not | `permitted_asset_classes` | n/a |
 | R07 | Excluded issuer or sector [instrument] | trade, state | hard | yes | `issuer_id not in excluded_issuers` and `sector not in excluded_sectors`; violation `V_i` if excluded | `excluded_*` | n/a |
 | R08 | Minimum rating [instrument] | trade, state | hard | yes | for `rating_applicable`: `rating_ord <= threshold`; violation `V_i` if worse | stricter of `min_rating_ord` and `global_min_rating_ord` | rating `None` on a rating-applicable instrument: UNKNOWN |
-| R09 | Maximum remaining tenor [instrument] | trade, state | hard | yes | for instruments with `maturity_date`: `remaining_days * 12 > max_tenor_months * 365` is a breach (integer arithmetic); violation `V_i` | stricter of `max_tenor_months` and `global_max_tenor_months` | invalid date: UNKNOWN |
+| R09 | Maximum remaining tenor [instrument] | trade, state | hard | yes | for instruments with `maturity_date`: `remaining_days = (maturity_date - session_date).days` (calendar days; values `<= 0` are ignored because matured positions are removed at step 1); breach iff `remaining_days * 12 > max_tenor_months * 365` (integer arithmetic); `measure = V_i`, `limit = 0`, `violation = V_i`, unit `paise` | stricter of `max_tenor_months` and `global_max_tenor_months` | invalid date: UNKNOWN |
 | R10 | Risk-level ceiling [instrument] | trade, state | hard | yes | `risk_level <= profile.risk_tier`; violation `V_i` if above | `risk_tier` | n/a |
 | R11 | Growth-asset cap | trade, state | hard | no | `10000 * E_growth <= L * N` | stricter of `max_growth_bps` and `global_max_growth_bps` | any growth position with price UNKNOWN: UNKNOWN |
 | R12 | Issuer exposure [issuer] | trade, state | hard | no | `10000 * E_issuer(k) <= L * N` | stricter of `max_issuer_bps` and `global_max_issuer_bps` | position price UNKNOWN: UNKNOWN for that issuer |
@@ -1079,17 +1015,17 @@ Notation: `E` exposure, `L` limit in bps, `N` NAV. "Stricter of" for a threshold
 | R14 | Single-instrument exposure [instrument] | trade, state | hard | no | `10000 * V_i <= L * N` for non-exempt instruments | stricter of `max_instrument_bps` and `global_max_instrument_bps` | as R12 |
 | R15 | Low-rated bucket cap | trade, state | hard | no | `10000 * E_lowrated <= L * N` | stricter of `max_lowrated_bps` and `global_max_lowrated_bps` | rating `None` on a rating-applicable position: UNKNOWN |
 | R16 | Liquid buffer | trade, state | hard | no | `10000 * liquid >= L * N` (lower bound) | stricter (larger) of `min_liquid_bps` and `global_min_liquid_bps` | position price UNKNOWN: UNKNOWN |
-| R17 | Liquidity coverage | trade, state | hard | no | `OBL <= liquid`, where `OBL` = sum of scheduled withdrawals due within `liquidity_coverage_sessions` sessions (only withdrawals already available) | `liquidity_coverage_sessions` | n/a |
+| R17 | Liquidity coverage | trade, state | hard | no | `OBL <= liquid`, where `OBL` = sum of scheduled withdrawals with `session` within `liquidity_coverage_sessions` sessions ahead **and** `available_session <= session`; unit `paise`, violation `max(0, OBL - liquid)` | `liquidity_coverage_sessions` | n/a |
 | R18 | Illiquid share cap | trade, state | hard | no | `10000 * E_illiquid <= L * N` | stricter of `max_illiquid_bps` and `global_max_illiquid_bps` | as R12 |
 | R19 | Shared capacity | clearing | hard | n/a | for each `(instrument, side, session)`: `sum(allocated) <= capacity`; the gate verifies each leg `quantity <= reserved quantity` | market snapshot capacity | capacity missing: reject |
 | R20 | Portfolio modified duration | trade, state | hard | no | `DURNUM <= max_duration_milli * N` | stricter of `max_duration_milli` and `global_max_duration_milli` | duration missing for a position: UNKNOWN |
-| R21 | Tail-risk (CVaR) limit | state | **soft** | no | CVaR in bps of NAV from the scenario model `<= cvar_limit_bps`; computed by the Risk agent, recorded as an integer; alert and optimizer re-trigger on breach | `cvar_limit_bps` | n/a (advisory) |
-| R22 | Cost budget | state | **soft** | no | `cum_cost_paise * 10000 <= cost_budget_bps_per_year * avg_nav * years_elapsed_scaled` (exact integer form in code) | `cost_budget_bps_per_year` | n/a (advisory) |
-| R23 | Profile validity | trade | hard | yes | active profile version, `effective_from_session <= session <= valid_until_session`, no pending unconfirmed material update | profile | invalid: reject |
+| R21 | Tail-risk (CVaR) limit | state | **soft** | no | CVaR is a positive loss in bps of NAV at confidence 0.95 over the 21-session scenario horizon (`configs/optimizer.yaml`), converted from float to integer with `ceil` (never understated); unit `bps`; breach iff `cvar_bps > limit`; computed by the Risk agent; on breach an alert is recorded and the optimizer is re-triggered | stricter of `cvar_limit_bps` and optional `global_max_cvar_bps` (default `null`) | n/a (advisory) |
+| R22 | Cost budget | state | **soft** | no | `cum_cost_paise * 10000 * 252 <= cost_budget_bps_per_year * nav_sum_paise` (average NAV times elapsed years equals `nav_sum_paise / 252`); unit `paise_bps` | `cost_budget_bps_per_year` | n/a (advisory) |
+| R23 | Profile validity | trade | hard | yes | active profile version and `effective_from_session <= session <= valid_until_session` (a missing upper bound means open-ended). There is no confirmation step: the optional LLM parser is tighten-only and applied automatically as a new profile version (8.10) | profile | invalid: reject |
 | R24 | Cure-only mode | trade | hard | yes (BUY legs of non-CURE baskets in cure mode) | mode selection and criterion of 6.4 | none | n/a |
 | R25 | Escalation timer | lifecycle | hard | no | an account in `BREACH_DETECTED`, `CURING` or `INFEASIBLE` longer than `cure_window_sessions` (or `exit_deadline_sessions` for EXIT rules) moves to `ESCALATED` and a case is opened | profile | n/a |
 
-Soft rules (R21, R22) are never evaluated by the gate and are not re-evaluated by the verifier; their recorded values are advisory outputs of the Risk agent.
+Soft rules (R21, R22) are never evaluated by the gate and are not re-evaluated by the verifier; their recorded values are advisory outputs of the Risk agent. They travel in `RiskAssessmentPublished.soft_results` and are written as `SOFT_ALERT` ledger records on breach; `SWEEP` records carry hard rules only. The verifier checks only that a `SOFT_ALERT` is not malformed.
 
 ### 6.6 Compliance state machine
 
@@ -1137,9 +1073,25 @@ A ruleset change has an announcement session `a`, an effective session `e >= a`,
 | Missing optional metadata not used by any applicable rule | n/a | n/a | no effect |
 | Inconsistent instrument data (for example maturity before issue) | n/a | affected instrument not tradable | instrument quarantined, case opened |
 
-### 6.10 Explanations
+### 6.10 Explanations and reason codes
 
-`compliance/explain.py` renders any `RuleResult` as a one-line human-readable string including rule id, key, measure, limit and unit, used in verdicts, case files and the HTML report. Reason codes follow `{rule_id}.{CODE}`; the full code list lives in `contracts/results.py` and `docs/data_dictionary.md`.
+`compliance/explain.py` renders any `RuleResult` as a one-line human-readable string including rule id, key, measure, limit and unit, used in verdicts, case files and the HTML report. Reason codes follow `{rule_id}.{CODE}` (catalogue below); the full code list lives in `contracts/results.py` and `docs/data_dictionary.md`.
+
+
+**Reason-code catalogue** (defined in `contracts/results.py`; `{rule}.DATA_UNKNOWN` is the generic code for any UNKNOWN result):
+
+| Rule | Codes |
+|---|---|
+| structural | `STRUCT.INVALID` |
+| R01 | `R01.SHORT_SALE` |
+| R02 | `R02.CASH_NEGATIVE` |
+| R03 | `R03.LOT_SIZE`, `R03.MIN_TICKET` |
+| R04 | `R04.INSTRUMENT_NOT_TRADABLE`, `R04.PRICE_UNUSABLE` |
+| R05 (executor `failed_check`) | `signature`, `payload_hash`, `legs`, `nonce`, `account_version`, `ruleset_hash`, `snapshot`, `expired`, `reservation`, `price_limit` |
+| R06 to R10 | `R06.CLASS_NOT_PERMITTED`, `R07.ISSUER_EXCLUDED`, `R07.SECTOR_EXCLUDED`, `R08.RATING_BELOW_FLOOR`, `R08.RATING_UNKNOWN`, `R09.TENOR_EXCEEDED`, `R09.DATE_INVALID`, `R10.RISK_LEVEL_EXCEEDED` |
+| R11 to R18 | `R11.GROWTH_EXCEEDED`, `R12.ISSUER_EXCEEDED`, `R13.SECTOR_EXCEEDED`, `R14.INSTRUMENT_EXCEEDED`, `R15.LOWRATED_EXCEEDED`, `R16.LIQUID_BUFFER_SHORT`, `R17.COVERAGE_SHORT`, `R18.ILLIQUID_EXCEEDED` |
+| R19 | `R19.CAPACITY_EXCEEDED` |
+| R20 to R25 | `R20.DURATION_EXCEEDED`, `R21.CVAR_EXCEEDED`, `R22.COST_BUDGET_EXCEEDED`, `R23.PROFILE_INVALID`, `R24.WORSENS_COMPONENT`, `R24.NO_PROGRESS`, `R24.NEW_UNKNOWN`, `R24.BUY_IN_CURE_MODE`, `R25.ESCALATED` |
 
 ---
 
@@ -1335,7 +1287,7 @@ All steps run in the main process unless noted. Within a step every collection i
 |---|---|
 | `RUN_HEADER` | `schema_version:int, master_seed:int, config_hash:str, ruleset_hashes:{version:str}, instrument_book_hash:str, client_set_hash:str, calendar_hash:str, key_id:str, public_key_hex:str, fsync_policy:str, num_sessions:int` |
 | `SESSION_OPEN` | `date:str, snapshot_id:str, snapshot_hash:str` |
-| `EVENT_APPLIED` | `event:Event, account_id:str\|null, version_after:int\|null, state_hash_after:str\|null` |
+| `EVENT_APPLIED` | `event:Event, account_id:str\|null, applied_paise:int\|null, version_after:int\|null, state_hash_after:str\|null` (`applied_paise` is set for deposits and withdrawals; a withdrawal applies `min(amount, cash)` and the shortfall is reported in the session summary) |
 | `RULESET_ACTIVATED` | `ruleset_id:str, version:int, ruleset_hash:str, baseline_changes:[{account_id, key, baseline:BigInt}], state_hash_after:{account_id:str}` |
 | `SETTLEMENT` | `account_id, receivable_id, amount_paise:int, postings:[Posting], version_after:int, state_hash_after:str` |
 | `COUPON`, `MATURITY`, `RECOVERY_PAYMENT` | `account_id, instrument_id, quantity:int, amount_paise:int, postings, version_after, state_hash_after` |
@@ -1431,7 +1383,7 @@ Chart of accounts per client: assets `CASH`, `HOLDINGS_MV`, `RECEIVABLES` (debit
 | Event | Postings |
 |---|---|
 | Deposit | DR CASH, CR CLIENT_CAPITAL |
-| Withdrawal | DR CLIENT_CAPITAL, CR CASH |
+| Withdrawal | DR CLIENT_CAPITAL, CR CASH (amount applied = `min(requested, cash)`; any shortfall is reported, never negative cash) |
 | Buy | DR HOLDINGS_MV (`gross`), DR FEES_EXPENSE (`fee`), CR CASH (`gross + fee`) |
 | Sell | DR RECEIVABLES (`net`), DR FEES_EXPENSE (`fee + penalty`), CR HOLDINGS_MV (carrying value of units sold), CR or DR PNL (`gross - carrying`) |
 | Settlement | DR CASH, CR RECEIVABLES |
@@ -1486,7 +1438,7 @@ The purpose is to produce evidence, not just passing tests. Every item below pro
 | F2 | R16: normal-mode acceptance implies `10000*liquid >= L*N` |
 | F3 | R02 and R01: acceptance implies `cash' >= 0` and holdings `>= 0` |
 | F4 | R20: acceptance implies `DURNUM <= max_dur * N` |
-| F5 | Cure criterion safety: if the criterion (6.4) holds then no component's effective violation increases and at least one violated component strictly decreases |
+| F5 | Cure criterion safety: if the criterion (6.4) holds then no component's effective violation increases and either at least one violated component strictly decreases or an UNKNOWN component becomes PASS |
 | F6 | Cure criterion cannot be satisfied by netting: for any two components, a decrease in one never permits an increase in the other |
 | F7 | Grandfather baseline: effective violation never exceeds the previous baseline plus zero (baseline ratchets down only) |
 | F8 | Sell-only restriction: if any component of `S` is UNKNOWN, the cure criterion implies the basket contains no BUY leg |
@@ -1775,7 +1727,7 @@ Sections: one-paragraph summary; the principle (agents propose, gate decides, on
 
 ### 13.3 `SUBMISSION.md` (required; at most 800 words, checked by `scripts/check_submission_words.py` counting whitespace-separated tokens in the whole file)
 
-Template with word budgets (total target 760):
+Template with word budgets (header plus sections total about 750, leaving a margin below the 800-word limit):
 
 ```markdown
 # Problem 5 - Autonomous Portfolio Management System (ATLAS)
@@ -1784,15 +1736,15 @@ Institution & Roll Identifier: <college | roll number>
 GitHub Repository Link: <url>
 Target Commit Hash: <7 to 40 hex characters>                         (header: about 40 words)
 
-## 1. Problem Definition                                             (about 60 words)
-## 2. Solution Approach with usecase                                 (about 110 words)
+## 1. Problem Definition                                             (about 50 words)
+## 2. Solution Approach with usecase                                 (about 100 words)
  - step-by-step from the user's point of view (a client's day in ATLAS, a downgrade, a cure)
  - decision trade-offs and rationale
-## 3. User Interface Design                                          (about 40 words)
+## 3. User Interface Design                                          (about 30 words)
  - CLI summary, HTML report with client drilldown and in-browser ledger verification
-## 4. System Architecture & Technical Approach                       (about 150 words)
+## 4. System Architecture & Technical Approach                       (about 140 words)
  - domain formulation (suitability constraints, cure criterion, scenario CVaR LP), data structures and algorithms with why they fit
-## 5. Invariants, Concurrency & Edge Conditions                      (about 130 words)
+## 5. Invariants, Concurrency & Edge Conditions                      (about 120 words)
  - the invariants G1 to G8, tests and proofs, adversarial and edge scenarios
 ## 6. Empirical Benchmarks & Performance Metrics                     (about 110 words)
  - numbers copied from benchmarks/results with environment parameters and baseline assumptions
@@ -1802,7 +1754,7 @@ Target Commit Hash: <7 to 40 hex characters>                         (header: ab
  - tools used; at least one real flawed AI output with diagnosis and fix (from docs/AI_AUDIT_LOG.md)
 ```
 
-The header uses exactly the fields in the company's template. All figures come from files in `benchmarks/results/` (P7). The candidate writes or approves this file.
+The header uses exactly the fields in the company's template (the PDF's first line, "Submission Header: [Problem Number & Title]", becomes the `#` title line). The 800-word limit is checked on the whole file, header included. All figures come from files in `benchmarks/results/` (P7). The candidate writes or approves this file.
 
 ### 13.4 AI assistance audit log (`docs/AI_AUDIT_LOG.md`)
 
@@ -1892,7 +1844,7 @@ Overlapping work is expected. If a milestone slips, the thin slice from M1 remai
 2. Clean-clone test: `scripts/run_clean_container.sh` passes, within budget, with the golden hash matching.
 3. `make test`, `make prove`, and a recent `make benchmark-full` have been run; `benchmarks/results/` is committed.
 4. `SUBMISSION.md` filled with real numbers and at most 800 words (`scripts/check_submission_words.py`).
-5. Repository cleanup: keep the five required root entries (`README.md`, `SUBMISSION.md`, `Dockerfile`, `src/`, `tests/`) prominent. `docs/` may stay as supporting material, but remove from it the assignment PDF, `ATLAS_IMPLEMENTATION_SPEC.md` and `SPEC_GAPS.md` unless the candidate decides to keep them; confirm the company's guidelines do not forbid extra top-level directories. The candidate decides.
+5. Repository cleanup. The company's PDF lists exactly five root entries (`README.md`, `SUBMISSION.md`, `Dockerfile`, `src/`, `tests/`) as the "repository structure [that] must conform to the following schema". It does not say that other entries are forbidden, and this design needs `configs/`, `policies/`, `schemas/`, `datasets/`, `benchmarks/` and `scripts/` at runtime, but an automated checker could be strict. The candidate therefore decides, and should ask the campus coordinator if in doubt. The `docs/` folder is temporary during development: before submission remove it (or at least the assignment PDF, `ATLAS_IMPLEMENTATION_SPEC.md` and `SPEC_GAPS.md`) if the instructions call for it. If `docs/` is removed, first (a) copy the real audit-log content into `SUBMISSION.md` section 8, (b) delete or repoint every `docs/` link in `README.md`, and (c) make sure no test, script or Dockerfile `COPY` line reads from `docs/`; run the clean-container test again afterwards.
 6. `scripts/freeze_commit.sh` checks that the tree is clean, prints `git rev-parse HEAD` and refuses after the deadline.
 7. Send to the campus coordinator, before Sunday 5:00 PM IST: full name and roll number; "Problem 5 - Autonomous Portfolio Management System"; the repository URL (public, or access granted to the reviewer handles); the frozen commit SHA.
 8. Do not push anything afterwards.
@@ -2147,11 +2099,10 @@ class StateEvaluation(Frozen):
     session: int
     state: ComplianceState
     origin: BreachOrigin | None
-    results: tuple[RuleResult, ...]  # hard state rules, sorted by (rule_id, key)
-    failing: tuple[str, ...]  # "rule_id|key" with BREACH
-    unknown: tuple[str, ...]  # "rule_id|key" with UNKNOWN
+    results: tuple[RuleResult, ...]        # hard state rules, sorted by (rule_id, key)
+    failing: tuple[str, ...]               # "rule_id|key" with BREACH
+    unknown: tuple[str, ...]               # "rule_id|key" with UNKNOWN
     valuation_uncertain: bool
 ```
 
 Reason codes are listed in 6.10. Generic data failures use `{rule_id}.DATA_UNKNOWN`.
-

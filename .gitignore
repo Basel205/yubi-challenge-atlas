@@ -14,6 +14,8 @@ dist/
 venv/
 ENV/
 .env
+.env.*
+!.env.example
 
 # Tooling caches
 .mypy_cache/
@@ -22,10 +24,12 @@ ENV/
 .hypothesis/
 htmlcov/
 .coverage
+.coverage.*
 coverage.xml
 
-# Runtime outputs
-results/
+# Runtime and smoke-test outputs (keep benchmarks/results/ trackable)
+/results/
+benchmarks/audit-*/
 *.log
 
 # OS / Editor
