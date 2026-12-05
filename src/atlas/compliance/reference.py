@@ -237,11 +237,11 @@ def _make_ratio_result(
     )
 
 
-def _not_applicable_result(rule_def: RuleDef) -> RuleResult:
+def _not_applicable_result(rule_def: RuleDef, key: str = "") -> RuleResult:
     return RuleResult(
         rule_id=rule_def.id,
         rule_version=rule_def.version,
-        key="",
+        key=key,
         status=RuleStatus.PASS,
         applicable=False,
         measure=None,
@@ -400,7 +400,8 @@ def _evaluate_hard_state_rules(
             # R08: Minimum rating [instrument]
             thresh = _min_opt(profile.min_rating_ord, ruleset.globals.global_min_rating_ord)
             if thresh is None:
-                results.append(_not_applicable_result(rule_def))
+                # One not-applicable component per key, as the gate emits.
+                results.extend(_not_applicable_result(rule_def, k) for k in per_key_ids)
             else:
                 for iid in per_key_ids:
                     inst = book[iid]
@@ -453,7 +454,8 @@ def _evaluate_hard_state_rules(
             # R09: Maximum remaining tenor [instrument] (Section 6.5, GAP-018)
             thresh = _min_opt(profile.max_tenor_months, ruleset.globals.global_max_tenor_months)
             if thresh is None:
-                results.append(_not_applicable_result(rule_def))
+                # One not-applicable component per key, as the gate emits.
+                results.extend(_not_applicable_result(rule_def, k) for k in per_key_ids)
             else:
                 for iid in per_key_ids:
                     inst = book[iid]
@@ -572,7 +574,13 @@ def _evaluate_hard_state_rules(
             # R12: Issuer exposure [issuer], excluding issuer_exempt instruments
             thresh = _min_opt(profile.max_issuer_bps, ruleset.globals.global_max_issuer_bps)
             if thresh is None:
-                results.append(_not_applicable_result(rule_def))
+                # One not-applicable component per key, as the gate emits.
+                results.extend(
+                    _not_applicable_result(rule_def, k)
+                    for k in sorted(
+                        {book[i].issuer_id for i in per_key_ids if not book[i].issuer_exempt}
+                    )
+                )
             else:
                 all_issuers = {
                     book[iid].issuer_id for iid in per_key_ids if not book[iid].issuer_exempt
@@ -619,7 +627,13 @@ def _evaluate_hard_state_rules(
             # R13: Sector exposure [sector], excluding issuer_exempt instruments
             thresh = _min_opt(profile.max_sector_bps, ruleset.globals.global_max_sector_bps)
             if thresh is None:
-                results.append(_not_applicable_result(rule_def))
+                # One not-applicable component per key, as the gate emits.
+                results.extend(
+                    _not_applicable_result(rule_def, k)
+                    for k in sorted(
+                        {book[i].sector for i in per_key_ids if not book[i].issuer_exempt}
+                    )
+                )
             else:
                 all_sectors = {
                     book[iid].sector for iid in per_key_ids if not book[iid].issuer_exempt
@@ -666,7 +680,12 @@ def _evaluate_hard_state_rules(
             # R14: Single-instrument exposure [instrument], excluding instrument_exempt
             thresh = _min_opt(profile.max_instrument_bps, ruleset.globals.global_max_instrument_bps)
             if thresh is None:
-                results.append(_not_applicable_result(rule_def))
+                # One not-applicable component per key, as the gate emits.
+                results.extend(
+                    _not_applicable_result(rule_def, k)
+                    for k in per_key_ids
+                    if not book[k].instrument_exempt
+                )
             else:
                 for iid in per_key_ids:
                     if book[iid].instrument_exempt:

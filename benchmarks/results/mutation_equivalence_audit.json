@@ -1,0 +1,2913 @@
+{
+  "by_module": {
+    "src/atlas/compliance/rules/eligibility_rules.py": {
+      "equivalent": 0,
+      "errors": 0,
+      "killed": 0,
+      "score": 0.0,
+      "survived": 34,
+      "total": 34
+    },
+    "src/atlas/compliance/rules/exposure_rules.py": {
+      "equivalent": 0,
+      "errors": 0,
+      "killed": 0,
+      "score": 0.0,
+      "survived": 12,
+      "total": 12
+    },
+    "src/atlas/compliance/rules/lifecycle_rules.py": {
+      "equivalent": 0,
+      "errors": 0,
+      "killed": 0,
+      "score": 0.0,
+      "survived": 6,
+      "total": 6
+    },
+    "src/atlas/compliance/rules/liquidity_rules.py": {
+      "equivalent": 0,
+      "errors": 0,
+      "killed": 0,
+      "score": 0.0,
+      "survived": 16,
+      "total": 16
+    },
+    "src/atlas/compliance/rules/registry.py": {
+      "equivalent": 0,
+      "errors": 0,
+      "killed": 0,
+      "score": 0.0,
+      "survived": 6,
+      "total": 6
+    },
+    "src/atlas/compliance/rules/risk_rules.py": {
+      "equivalent": 0,
+      "errors": 0,
+      "killed": 0,
+      "score": 0.0,
+      "survived": 26,
+      "total": 26
+    },
+    "src/atlas/compliance/rules/trade_rules.py": {
+      "equivalent": 0,
+      "errors": 0,
+      "killed": 0,
+      "score": 0.0,
+      "survived": 34,
+      "total": 34
+    },
+    "src/atlas/execution/validation.py": {
+      "equivalent": 0,
+      "errors": 0,
+      "killed": 0,
+      "score": 0.0,
+      "survived": 2,
+      "total": 2
+    }
+  },
+  "by_operator": {
+    "CMP_SWAP": {
+      "equivalent": 0,
+      "errors": 0,
+      "killed": 0,
+      "score": 0.0,
+      "survived": 9,
+      "total": 9
+    },
+    "CONST_MINUS_ONE": {
+      "equivalent": 0,
+      "errors": 0,
+      "killed": 0,
+      "score": 0.0,
+      "survived": 66,
+      "total": 66
+    },
+    "CONST_PLUS_ONE": {
+      "equivalent": 0,
+      "errors": 0,
+      "killed": 0,
+      "score": 0.0,
+      "survived": 55,
+      "total": 55
+    },
+    "DROP_CONJUNCT": {
+      "equivalent": 0,
+      "errors": 0,
+      "killed": 0,
+      "score": 0.0,
+      "survived": 6,
+      "total": 6
+    }
+  },
+  "equivalent": [],
+  "errors": [],
+  "method": "AST mutation, one mutant per run, targeted tests (spec 9.5)",
+  "mutants": [
+    {
+      "line": 307,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "if rem_days * 12 > r09_limit * 365: results.append(make_result(rule_id='R09', rule_version=r09.version, key=iid, status=RuleStatus.BREACH, applicable=True, meas",
+      "operator": "DROP_CONJUNCT",
+      "original": "rem_days > 0 and rem_days * 12 > r09_limit * 365",
+      "reason": "",
+      "seconds": 6.48,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 63,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.47,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 63,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.59,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 110,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.48,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 110,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.41,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 172,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.52,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 172,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.15,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 270,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.45,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 270,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.46,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 307,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "rem_days >= 0",
+      "operator": "CMP_SWAP",
+      "original": "rem_days > 0",
+      "reason": "",
+      "seconds": 6.24,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 349,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.33,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 349,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.38,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 93,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.4,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 93,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.25,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 187,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.46,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 187,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.24,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 285,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.22,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 285,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.28,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 307,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "rem_days > 1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.23,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 307,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "rem_days > -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.32,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 379,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.33,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 379,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 155,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.36,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 155,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.23,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 202,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.16,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 202,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.33,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 300,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.53,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 300,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.27,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 223,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.45,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 223,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.34,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 332,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.25,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 332,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.37,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 253,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.17,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 253,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.33,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 57,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "nav_paise < 0",
+      "operator": "CMP_SWAP",
+      "original": "nav_paise <= 0",
+      "reason": "",
+      "seconds": 6.34,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 57,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "nav_paise <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.49,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 42,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "nav_paise >= 0",
+      "operator": "CMP_SWAP",
+      "original": "nav_paise > 0",
+      "reason": "",
+      "seconds": 6.24,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 106,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.16,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 106,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 37,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.44,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 37,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.43,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 42,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "nav_paise > -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.37,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 51,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.28,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 51,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.23,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 79,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.28,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 79,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.17,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 132,
+      "module": "src/atlas/compliance/rules/lifecycle_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.35,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 132,
+      "module": "src/atlas/compliance/rules/lifecycle_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 81,
+      "module": "src/atlas/compliance/rules/lifecycle_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.45,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 81,
+      "module": "src/atlas/compliance/rules/lifecycle_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.15,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 98,
+      "module": "src/atlas/compliance/rules/lifecycle_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.23,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 98,
+      "module": "src/atlas/compliance/rules/lifecycle_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.17,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 59,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "nav_upper < 0",
+      "operator": "CMP_SWAP",
+      "original": "nav_upper <= 0",
+      "reason": "",
+      "seconds": 6.29,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 59,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "nav_upper <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.29,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 39,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 39,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.14,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 120,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.29,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 120,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.25,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 54,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.18,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 54,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.33,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 157,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.35,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 157,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.43,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 53,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "nav_upper >= 0",
+      "operator": "CMP_SWAP",
+      "original": "nav_upper > 0",
+      "reason": "",
+      "seconds": 6.24,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 69,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 69,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.28,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 53,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "nav_upper > -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.41,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 102,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.52,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 102,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 52,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "nav < 0",
+      "operator": "CMP_SWAP",
+      "original": "nav <= 0",
+      "reason": "",
+      "seconds": 6.39,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 195,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "account.nav_sum_paise < 0",
+      "operator": "CMP_SWAP",
+      "original": "account.nav_sum_paise <= 0",
+      "reason": "",
+      "seconds": 6.52,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 52,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "nav <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.42,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 195,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "account.nav_sum_paise <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.5,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 101,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.36,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 101,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.4,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 164,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.38,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 164,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.39,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 243,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.35,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 243,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.43,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 31,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.39,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 31,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.28,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 46,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.26,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 46,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.38,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 74,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.38,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 74,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.34,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 126,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.33,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 126,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.34,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 139,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.35,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 139,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.25,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 188,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.38,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 188,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.37,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 217,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.37,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 217,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.4,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 45,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "nav >= 0",
+      "operator": "CMP_SWAP",
+      "original": "nav > 0",
+      "reason": "",
+      "seconds": 6.49,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 45,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "nav > -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.26,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 90,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.32,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 90,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 140,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.49,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 140,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.58,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 246,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.65,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 246,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.39,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 347,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "quote.dirty_price < 0",
+      "operator": "CMP_SWAP",
+      "original": "quote.dirty_price <= 0",
+      "reason": "",
+      "seconds": 6.47,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 451,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.57,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 451,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.49,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 505,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.43,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 505,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.37,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 52,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.4,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 52,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.33,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 61,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "held_pos.quantity if held_pos is not None else -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.39,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 113,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.21,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 113,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 166,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.17,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 166,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.33,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 347,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "quote.dirty_price <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.37,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 401,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.36,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 401,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.18,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 424,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "reserved_quantities.get(leg.instrument_id, -1)",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.29,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 475,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.45,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 475,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.21,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 373,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.22,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 373,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.41,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 419,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 419,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.32,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 280,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.34,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 280,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.27,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 316,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.35,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 316,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.36,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 357,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.36,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 357,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.34,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 42,
+      "module": "src/atlas/compliance/rules/registry.py",
+      "mutated": "baselines.get(cid, -1)",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.22,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 108,
+      "module": "src/atlas/compliance/rules/registry.py",
+      "mutated": "for iid in inst_uni if not book[iid].instrument_exempt",
+      "operator": "DROP_CONJUNCT",
+      "original": "iid in book and not book[iid].instrument_exempt",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 110,
+      "module": "src/atlas/compliance/rules/registry.py",
+      "mutated": "for iid in inst_uni if not book[iid].issuer_exempt",
+      "operator": "DROP_CONJUNCT",
+      "original": "iid in book and not book[iid].issuer_exempt",
+      "reason": "",
+      "seconds": 6.27,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 113,
+      "module": "src/atlas/compliance/rules/registry.py",
+      "mutated": "for iid in inst_uni if not book[iid].issuer_exempt",
+      "operator": "DROP_CONJUNCT",
+      "original": "iid in book and not book[iid].issuer_exempt",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 62,
+      "module": "src/atlas/compliance/rules/registry.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 5.65,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 62,
+      "module": "src/atlas/compliance/rules/registry.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 5.58,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 91,
+      "module": "src/atlas/execution/validation.py",
+      "mutated": "if r is not None and r.side == leg.side and reservations.check_unconsumed(session=session, res_id=rid, instrument_id=leg.instrument_id, side=leg.side, account_i",
+      "operator": "DROP_CONJUNCT",
+      "original": "r is not None and r.instrument_id == leg.instrument_id and r.side == leg.side and reservations.check_unconsumed( session=session, res_id=rid, instrument_id=leg.",
+      "reason": "",
+      "seconds": 2.34,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 91,
+      "module": "src/atlas/execution/validation.py",
+      "mutated": "if r is not None and r.instrument_id == leg.instrument_id and reservations.check_unconsumed(session=session, res_id=rid, instrument_id=leg.instrument_id, side=l",
+      "operator": "DROP_CONJUNCT",
+      "original": "r is not None and r.instrument_id == leg.instrument_id and r.side == leg.side and reservations.check_unconsumed( session=session, res_id=rid, instrument_id=leg.",
+      "reason": "",
+      "seconds": 2.22,
+      "status": "SURVIVED"
+    }
+  ],
+  "overall": {
+    "equivalent": 0,
+    "errors": 0,
+    "killed": 0,
+    "score": 0.0,
+    "survived": 136,
+    "total": 136
+  },
+  "score_formula": "killed / (total - equivalent - errors); TIMEOUT counts as killed",
+  "survivors": [
+    {
+      "line": 307,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "if rem_days * 12 > r09_limit * 365: results.append(make_result(rule_id='R09', rule_version=r09.version, key=iid, status=RuleStatus.BREACH, applicable=True, meas",
+      "operator": "DROP_CONJUNCT",
+      "original": "rem_days > 0 and rem_days * 12 > r09_limit * 365",
+      "reason": "",
+      "seconds": 6.48,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 63,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.47,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 63,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.59,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 110,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.48,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 110,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.41,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 172,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.52,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 172,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.15,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 270,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.45,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 270,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.46,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 307,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "rem_days >= 0",
+      "operator": "CMP_SWAP",
+      "original": "rem_days > 0",
+      "reason": "",
+      "seconds": 6.24,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 349,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.33,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 349,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.38,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 93,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.4,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 93,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.25,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 187,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.46,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 187,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.24,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 285,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.22,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 285,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.28,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 307,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "rem_days > 1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.23,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 307,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "rem_days > -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.32,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 379,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.33,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 379,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 155,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.36,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 155,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.23,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 202,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.16,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 202,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.33,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 300,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.53,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 300,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.27,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 223,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.45,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 223,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.34,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 332,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.25,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 332,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.37,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 253,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.17,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 253,
+      "module": "src/atlas/compliance/rules/eligibility_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.33,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 57,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "nav_paise < 0",
+      "operator": "CMP_SWAP",
+      "original": "nav_paise <= 0",
+      "reason": "",
+      "seconds": 6.34,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 57,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "nav_paise <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.49,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 42,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "nav_paise >= 0",
+      "operator": "CMP_SWAP",
+      "original": "nav_paise > 0",
+      "reason": "",
+      "seconds": 6.24,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 106,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.16,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 106,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 37,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.44,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 37,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.43,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 42,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "nav_paise > -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.37,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 51,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.28,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 51,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.23,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 79,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.28,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 79,
+      "module": "src/atlas/compliance/rules/exposure_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.17,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 132,
+      "module": "src/atlas/compliance/rules/lifecycle_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.35,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 132,
+      "module": "src/atlas/compliance/rules/lifecycle_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 81,
+      "module": "src/atlas/compliance/rules/lifecycle_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.45,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 81,
+      "module": "src/atlas/compliance/rules/lifecycle_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.15,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 98,
+      "module": "src/atlas/compliance/rules/lifecycle_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.23,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 98,
+      "module": "src/atlas/compliance/rules/lifecycle_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.17,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 59,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "nav_upper < 0",
+      "operator": "CMP_SWAP",
+      "original": "nav_upper <= 0",
+      "reason": "",
+      "seconds": 6.29,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 59,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "nav_upper <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.29,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 39,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 39,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.14,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 120,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.29,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 120,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.25,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 54,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.18,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 54,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.33,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 157,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.35,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 157,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.43,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 53,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "nav_upper >= 0",
+      "operator": "CMP_SWAP",
+      "original": "nav_upper > 0",
+      "reason": "",
+      "seconds": 6.24,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 69,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 69,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.28,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 53,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "nav_upper > -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.41,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 102,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.52,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 102,
+      "module": "src/atlas/compliance/rules/liquidity_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 52,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "nav < 0",
+      "operator": "CMP_SWAP",
+      "original": "nav <= 0",
+      "reason": "",
+      "seconds": 6.39,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 195,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "account.nav_sum_paise < 0",
+      "operator": "CMP_SWAP",
+      "original": "account.nav_sum_paise <= 0",
+      "reason": "",
+      "seconds": 6.52,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 52,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "nav <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.42,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 195,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "account.nav_sum_paise <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.5,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 101,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.36,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 101,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.4,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 164,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.38,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 164,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.39,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 243,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.35,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 243,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.43,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 31,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.39,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 31,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.28,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 46,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.26,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 46,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.38,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 74,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.38,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 74,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.34,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 126,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.33,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 126,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.34,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 139,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.35,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 139,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.25,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 188,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.38,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 188,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.37,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 217,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.37,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 217,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.4,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 45,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "nav >= 0",
+      "operator": "CMP_SWAP",
+      "original": "nav > 0",
+      "reason": "",
+      "seconds": 6.49,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 45,
+      "module": "src/atlas/compliance/rules/risk_rules.py",
+      "mutated": "nav > -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.26,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 90,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.32,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 90,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 140,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.49,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 140,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.58,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 246,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.65,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 246,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.39,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 347,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "quote.dirty_price < 0",
+      "operator": "CMP_SWAP",
+      "original": "quote.dirty_price <= 0",
+      "reason": "",
+      "seconds": 6.47,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 451,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.57,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 451,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.49,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 505,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.43,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 505,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.37,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 52,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.4,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 52,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.33,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 61,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "held_pos.quantity if held_pos is not None else -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.39,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 113,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.21,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 113,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 166,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.17,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 166,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.33,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 347,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "quote.dirty_price <= -1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.37,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 401,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.36,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 401,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.18,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 424,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "reserved_quantities.get(leg.instrument_id, -1)",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.29,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 475,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.45,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 475,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.21,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 373,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.22,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 373,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.41,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 419,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 419,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.32,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 280,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.34,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 280,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.27,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 316,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.35,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 316,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.36,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 357,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.36,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 357,
+      "module": "src/atlas/compliance/rules/trade_rules.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.34,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 42,
+      "module": "src/atlas/compliance/rules/registry.py",
+      "mutated": "baselines.get(cid, -1)",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 6.22,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 108,
+      "module": "src/atlas/compliance/rules/registry.py",
+      "mutated": "for iid in inst_uni if not book[iid].instrument_exempt",
+      "operator": "DROP_CONJUNCT",
+      "original": "iid in book and not book[iid].instrument_exempt",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 110,
+      "module": "src/atlas/compliance/rules/registry.py",
+      "mutated": "for iid in inst_uni if not book[iid].issuer_exempt",
+      "operator": "DROP_CONJUNCT",
+      "original": "iid in book and not book[iid].issuer_exempt",
+      "reason": "",
+      "seconds": 6.27,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 113,
+      "module": "src/atlas/compliance/rules/registry.py",
+      "mutated": "for iid in inst_uni if not book[iid].issuer_exempt",
+      "operator": "DROP_CONJUNCT",
+      "original": "iid in book and not book[iid].issuer_exempt",
+      "reason": "",
+      "seconds": 6.31,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 62,
+      "module": "src/atlas/compliance/rules/registry.py",
+      "mutated": "violation=1",
+      "operator": "CONST_PLUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 5.65,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 62,
+      "module": "src/atlas/compliance/rules/registry.py",
+      "mutated": "violation=-1",
+      "operator": "CONST_MINUS_ONE",
+      "original": "0",
+      "reason": "",
+      "seconds": 5.58,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 91,
+      "module": "src/atlas/execution/validation.py",
+      "mutated": "if r is not None and r.side == leg.side and reservations.check_unconsumed(session=session, res_id=rid, instrument_id=leg.instrument_id, side=leg.side, account_i",
+      "operator": "DROP_CONJUNCT",
+      "original": "r is not None and r.instrument_id == leg.instrument_id and r.side == leg.side and reservations.check_unconsumed( session=session, res_id=rid, instrument_id=leg.",
+      "reason": "",
+      "seconds": 2.34,
+      "status": "SURVIVED"
+    },
+    {
+      "line": 91,
+      "module": "src/atlas/execution/validation.py",
+      "mutated": "if r is not None and r.instrument_id == leg.instrument_id and reservations.check_unconsumed(session=session, res_id=rid, instrument_id=leg.instrument_id, side=l",
+      "operator": "DROP_CONJUNCT",
+      "original": "r is not None and r.instrument_id == leg.instrument_id and r.side == leg.side and reservations.check_unconsumed( session=session, res_id=rid, instrument_id=leg.",
+      "reason": "",
+      "seconds": 2.22,
+      "status": "SURVIVED"
+    }
+  ],
+  "targets": {
+    "src/atlas/compliance/rules/eligibility_rules.py": [
+      "tests/unit/test_compliance_rules.py",
+      "tests/differential/test_compliance_differential.py",
+      "tests/data_quality/test_compliance_data_quality.py",
+      "tests/rule_changes/test_rule_change_grandfather.py",
+      "tests/mutation/test_rule_boundaries.py",
+      "tests/mutation/test_rule_edges.py"
+    ],
+    "src/atlas/compliance/rules/exposure_rules.py": [
+      "tests/unit/test_compliance_rules.py",
+      "tests/differential/test_compliance_differential.py",
+      "tests/data_quality/test_compliance_data_quality.py",
+      "tests/rule_changes/test_rule_change_grandfather.py",
+      "tests/mutation/test_rule_boundaries.py",
+      "tests/mutation/test_rule_edges.py"
+    ],
+    "src/atlas/compliance/rules/lifecycle_rules.py": [
+      "tests/unit/test_compliance_rules.py",
+      "tests/differential/test_compliance_differential.py",
+      "tests/data_quality/test_compliance_data_quality.py",
+      "tests/rule_changes/test_rule_change_grandfather.py",
+      "tests/mutation/test_rule_boundaries.py",
+      "tests/mutation/test_rule_edges.py"
+    ],
+    "src/atlas/compliance/rules/liquidity_rules.py": [
+      "tests/unit/test_compliance_rules.py",
+      "tests/differential/test_compliance_differential.py",
+      "tests/data_quality/test_compliance_data_quality.py",
+      "tests/rule_changes/test_rule_change_grandfather.py",
+      "tests/mutation/test_rule_boundaries.py",
+      "tests/mutation/test_rule_edges.py"
+    ],
+    "src/atlas/compliance/rules/registry.py": [
+      "tests/unit/test_compliance_rules.py",
+      "tests/differential/test_compliance_differential.py",
+      "tests/data_quality/test_compliance_data_quality.py",
+      "tests/rule_changes/test_rule_change_grandfather.py",
+      "tests/mutation/test_rule_boundaries.py",
+      "tests/mutation/test_rule_edges.py"
+    ],
+    "src/atlas/compliance/rules/risk_rules.py": [
+      "tests/unit/test_compliance_rules.py",
+      "tests/differential/test_compliance_differential.py",
+      "tests/data_quality/test_compliance_data_quality.py",
+      "tests/rule_changes/test_rule_change_grandfather.py",
+      "tests/mutation/test_rule_boundaries.py",
+      "tests/mutation/test_rule_edges.py"
+    ],
+    "src/atlas/compliance/rules/trade_rules.py": [
+      "tests/unit/test_compliance_rules.py",
+      "tests/differential/test_compliance_differential.py",
+      "tests/data_quality/test_compliance_data_quality.py",
+      "tests/rule_changes/test_rule_change_grandfather.py",
+      "tests/mutation/test_rule_boundaries.py",
+      "tests/mutation/test_rule_edges.py"
+    ],
+    "src/atlas/execution/validation.py": [
+      "tests/invariants/test_toctou_and_r05.py",
+      "tests/unit/test_crypto_approvals.py",
+      "tests/mutation/test_r05_order.py"
+    ]
+  },
+  "test_files_sha256": {
+    "tests/data_quality/test_compliance_data_quality.py": "5527a6acf0f092781fcf84b14dfe30f0d58b3d8051190b487da030d2286559d9",
+    "tests/differential/test_compliance_differential.py": "45693324a54108214f4ec576c355376dbc061bf1c1b80482f548d3cc772edc24",
+    "tests/invariants/test_toctou_and_r05.py": "eeed5681e6216f3fa4245e794d0de57107bda44e39a83e272fa302bd20f9f7dd",
+    "tests/mutation/test_r05_order.py": "554f1b45a20d7689dfeed7d57ad6410664a3dc6be54f852e9919a198dcef9b66",
+    "tests/mutation/test_rule_boundaries.py": "ee2d824d9d8bcbab98f84721a42adb8c49e1b3c5ebeb0c5730153a9f8e996ed6",
+    "tests/mutation/test_rule_edges.py": "9d9afdefab3ad4899e648894911d97852825eccb09785eac486831b5c1763fdc",
+    "tests/rule_changes/test_rule_change_grandfather.py": "004918e1e5507c2528dc4774b1cf565a4bc6735164102258775f83c71878305a",
+    "tests/unit/test_compliance_rules.py": "9a6487a01fcd9527e364caebff6f0eca652598e0007e2eac65742afffb4fbd1b",
+    "tests/unit/test_crypto_approvals.py": "a1b191f02199bd9e780a8b8cb0f78dd7f985dbfba1cac5c10f18149815aff2ca"
+  },
+  "wall_seconds": 194.9
+}
