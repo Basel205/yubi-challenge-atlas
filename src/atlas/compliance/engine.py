@@ -133,20 +133,13 @@ def compute_candidate_state(
             candidate.cash_paise -= gross + fee
             candidate.cum_cost_paise += fee
             prev = candidate.positions.get(iid)
-            if prev is None:
-                candidate.positions[iid] = Position(
-                    instrument_id=iid,
-                    quantity=leg.quantity,
-                    carrying_value_paise=gross + fee,
-                    acquired_session=session,
-                )
-            else:
-                candidate.positions[iid] = Position(
-                    instrument_id=iid,
-                    quantity=prev.quantity + leg.quantity,
-                    carrying_value_paise=prev.carrying_value_paise + gross + fee,
-                    acquired_session=prev.acquired_session,
-                )
+            carrying = gross if prev is None else prev.carrying_value_paise + gross
+            candidate.positions[iid] = Position(
+                instrument_id=iid,
+                quantity=(leg.quantity if prev is None else prev.quantity + leg.quantity),
+                carrying_value_paise=carrying,
+                acquired_session=(session if prev is None else prev.acquired_session),
+            )
         else:
             if (
                 inst.asset_class == AssetClass.FD
@@ -167,16 +160,8 @@ def compute_candidate_state(
             prev = candidate.positions.get(iid)
             held = prev.quantity if prev is not None else 0
             new_qty = held - leg.quantity
-            if new_qty == 0:
+            if new_qty <= 0:
                 candidate.positions.pop(iid, None)
-            elif new_qty < 0:
-                # Preserve negative qty so R01 detects short position on candidate
-                candidate.positions[iid] = Position(
-                    instrument_id=iid,
-                    quantity=new_qty,
-                    carrying_value_paise=0,
-                    acquired_session=prev.acquired_session if prev is not None else session,
-                )
             else:
                 assert prev is not None
                 new_cv = half_even_mul_div(prev.carrying_value_paise, new_qty, held)
@@ -438,19 +423,20 @@ class ComplianceEngine:
                 costs_config=self._costs_config,
             )
 
-        after_all_list: list[RuleResult] = [*after_state_res, *trade_res]
-        if r24_res.status != RuleStatus.PASS or pending_block is None:
-            after_all_list.append(r24_res)
-        else:
-            after_all_list.append(pending_block)
-        after_all = sorted_rule_results(after_all_list)
+        gate_r24 = (
+            r24_res
+            if (r24_res.status != RuleStatus.PASS or pending_block is None)
+            else pending_block
+        )
+        after_all = sorted_rule_results([*after_state_res, *trade_res, gate_r24])
         before_all = sorted_rule_results(before_state_res)
 
+        gate_checks = [*trade_res, gate_r24] if cure_mode else list(after_all)
         failing_cids = tuple(
             sorted(
                 {
                     component_id(r.rule_id, r.key)
-                    for r in after_all
+                    for r in gate_checks
                     if r.status in (RuleStatus.BREACH, RuleStatus.UNKNOWN)
                 }
             )

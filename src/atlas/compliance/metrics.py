@@ -16,6 +16,9 @@ class AccountMetrics:
     """Precomputed exact integer exposure and valuation quantities for one account state."""
 
     valuation: ValuationSnapshot
+    session: int
+    nav_paise: int
+    nav_upper_paise: int
     quotes: dict[str, InstrumentQuote]
     position_values: dict[str, int]
     missing_price_ids: frozenset[str]
@@ -115,7 +118,9 @@ def compute_account_metrics(
             inst_exp[iid] = v_i
 
         if inst.rating_applicable and not inst.instrument_exempt:
-            rating_ord = q.rating_ord if q is not None else None
+            rating_ord = (
+                q.rating_ord if (q is not None and q.rating_available_session <= session) else None
+            )
             if rating_ord is None:
                 lowrated_unknown = True
             elif rating_ord >= low_thresh:
@@ -128,8 +133,12 @@ def compute_account_metrics(
                 illiquid_unknown = True
             illiquid_paise += v_i
 
+    neg_cash = state.cash_paise if state.cash_paise < 0 else 0
     return AccountMetrics(
         valuation=val_snap,
+        session=session,
+        nav_paise=val_snap.nav_paise + neg_cash,
+        nav_upper_paise=val_snap.nav_upper_paise + neg_cash,
         quotes=quotes,
         position_values=pos_vals,
         missing_price_ids=frozenset(missing_price_ids),

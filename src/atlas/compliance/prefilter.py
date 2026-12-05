@@ -106,7 +106,11 @@ def prefilter_basket(
             if inst.risk_level > prof.risk_tier:
                 failing.append(component_id("R10", iid))
             if inst.rating_applicable and r08_lim is not None:
-                r_ord = q.rating_ord if q is not None else None
+                r_ord = (
+                    q.rating_ord
+                    if (q is not None and q.rating_available_session <= session)
+                    else None
+                )
                 if r_ord is None or r_ord > r08_lim:
                     failing.append(component_id("R08", iid))
             if r09_lim is not None and inst.maturity_date is not None:

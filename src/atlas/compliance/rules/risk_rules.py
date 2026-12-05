@@ -33,7 +33,7 @@ def evaluate_r20_duration(
             reason_code="R20.NOT_APPLICABLE",
         )
 
-    nav = metrics.valuation.nav_paise
+    nav = metrics.nav_paise
     if metrics.duration_unknown:
         return make_result(
             rule_id="R20",

@@ -54,16 +54,17 @@ def evaluate_r01_no_shorting(
             reason_code="R01.PASS",
         )
 
-    short_legs = 0
+    short_iids: set[str] = set()
     for leg in basket.legs:
         if leg.side == Side.SELL:
             held_pos = before_state.positions.get(leg.instrument_id)
             held_qty = held_pos.quantity if held_pos is not None else 0
             if leg.quantity > held_qty:
-                short_legs += 1
-    for pos in after_state.positions.values():
+                short_iids.add(leg.instrument_id)
+    for iid, pos in after_state.positions.items():
         if pos.quantity < 0:
-            short_legs += 1
+            short_iids.add(iid)
+    short_legs = len(short_iids)
 
     if short_legs > 0:
         return make_result(
@@ -167,20 +168,15 @@ def evaluate_r03_lot_and_ticket(
             reason_code="R03.PASS",
         )
 
+    bad_lot = 0
+    bad_ticket_shortfall = 0
+    bad_ticket_measure = 0
+    bad_ticket_limit = 0
+    bad_data = False
     for leg in basket.legs:
         if leg.instrument_id not in book:
-            return make_result(
-                rule_id="R03",
-                rule_version=ver,
-                key="",
-                status=RuleStatus.BREACH,
-                applicable=True,
-                measure=0,
-                limit=0,
-                violation=1,
-                unit="paise",
-                reason_code="R03.DATA_UNKNOWN",
-            )
+            bad_data = True
+            continue
         inst = book[leg.instrument_id]
         if leg.side == Side.SELL:
             pos = before_state.positions.get(leg.instrument_id)
@@ -188,46 +184,56 @@ def evaluate_r03_lot_and_ticket(
                 continue  # Whole-position SELL liquidation exempt from both
 
         if inst.lot_size <= 0:
-            return make_result(
-                rule_id="R03",
-                rule_version=ver,
-                key="",
-                status=RuleStatus.BREACH,
-                applicable=True,
-                measure=leg.quantity,
-                limit=inst.lot_size,
-                violation=1,
-                unit="paise",
-                reason_code="R03.DATA_UNKNOWN",
-            )
+            bad_data = True
+            continue
         if leg.quantity % inst.lot_size != 0:
-            return make_result(
-                rule_id="R03",
-                rule_version=ver,
-                key="",
-                status=RuleStatus.BREACH,
-                applicable=True,
-                measure=leg.quantity,
-                limit=inst.lot_size,
-                violation=leg.quantity % inst.lot_size,
-                unit="paise",
-                reason_code="R03.LOT_SIZE",
-            )
+            bad_lot += 1
         if leg.instrument_id in leg_values_paise:
             lval = leg_values_paise[leg.instrument_id]
             if lval < inst.min_ticket_paise:
-                return make_result(
-                    rule_id="R03",
-                    rule_version=ver,
-                    key="",
-                    status=RuleStatus.BREACH,
-                    applicable=True,
-                    measure=lval,
-                    limit=inst.min_ticket_paise,
-                    violation=inst.min_ticket_paise - lval,
-                    unit="paise",
-                    reason_code="R03.MIN_TICKET",
-                )
+                bad_ticket_shortfall += inst.min_ticket_paise - lval
+                bad_ticket_measure += lval
+                bad_ticket_limit += inst.min_ticket_paise
+
+    if bad_data:
+        return make_result(
+            rule_id="R03",
+            rule_version=ver,
+            key="",
+            status=RuleStatus.BREACH,
+            applicable=True,
+            measure=0,
+            limit=0,
+            violation=1,
+            unit="paise",
+            reason_code="R03.DATA_UNKNOWN",
+        )
+    if bad_lot > 0:
+        return make_result(
+            rule_id="R03",
+            rule_version=ver,
+            key="",
+            status=RuleStatus.BREACH,
+            applicable=True,
+            measure=bad_lot,
+            limit=0,
+            violation=bad_ticket_shortfall if bad_ticket_shortfall > 0 else bad_lot,
+            unit="paise",
+            reason_code="R03.LOT_SIZE",
+        )
+    if bad_ticket_shortfall > 0:
+        return make_result(
+            rule_id="R03",
+            rule_version=ver,
+            key="",
+            status=RuleStatus.BREACH,
+            applicable=True,
+            measure=bad_ticket_measure,
+            limit=bad_ticket_limit,
+            violation=bad_ticket_shortfall,
+            unit="paise",
+            reason_code="R03.MIN_TICKET",
+        )
 
     return make_result(
         rule_id="R03",

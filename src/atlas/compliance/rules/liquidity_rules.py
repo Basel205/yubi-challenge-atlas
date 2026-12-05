@@ -20,7 +20,7 @@ def evaluate_liquidity_rules(
     results: list[RuleResult] = []
     profile = account.profile
     # GAP-003: lower-bound rules use NAV_upper = NAV + markdown_total
-    nav_upper = metrics.valuation.nav_upper_paise
+    nav_upper = metrics.nav_upper_paise
     liquid = metrics.liquid_paise
 
     # R16: 10_000 * liquid >= min_liquid_bps * NAV_upper
