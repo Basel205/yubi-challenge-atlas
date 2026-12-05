@@ -1,0 +1,21 @@
+# Out-of-sample run (spec 7.10, HANDOFF M5): a different master seed, the OOS universe
+# (OOS* instruments, other sectors), OOS clients and the OOS stress scenario.
+master_seed: 7777
+calendar: configs/calendar_in.yaml
+start_date: 2025-04-01
+end_date: 2027-03-31
+instruments: datasets/evaluation/out_of_sample/instruments.json
+clients: datasets/evaluation/out_of_sample/clients.json
+edge_clients: null
+scenario: datasets/evaluation/out_of_sample/scenario.yaml
+extra_scenarios: []
+rulesets: [policies/ruleset_v1.yaml]
+market_model: configs/market_model.yaml
+costs_liquidity: configs/costs_liquidity.yaml
+optimizer: configs/optimizer.yaml
+policy_portfolios: configs/policy_portfolios.yaml
+workers: 4
+fsync_policy: per_batch
+checkpoint_every_sessions: 25
+allocation: cvar
+parser: null

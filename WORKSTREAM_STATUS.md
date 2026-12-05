@@ -1,6 +1,6 @@
 # ATLAS workstream status
 
-Updated: 2026-12-05 night IST (M1 to M4 done).
+Updated: 2026-12-05 night IST (M1 to M5 done).
 Specification: `docs/ATLAS_IMPLEMENTATION_SPEC.md` version 1.2. Section 20 (deadline scope),
 item T and ADR-0010 were approved by the candidate on 2026-12-05.
 Branch: `ws/e-hardening` (from `main` at `daeec8c`). Next steps: `docs/HANDOFF.md`.
@@ -48,6 +48,7 @@ failing lint and type checks. That is no longer true.
 | Full run after M1 to M3 (2026-12-05 23:10 IST, 500 sessions, workers 4, Windows host) | Exit 0, 105 s wall including `uv run` (summary `wall_seconds` 99.4), ledger 117,682,100 bytes, 58,792 records, 931 executed baskets |
 | `atlas verify` after M3 (same package) | PASS on V1, V2 (20 checkpoints), V3 (931 approvals), V7 (931 baskets), V8 (401 breach account-sessions), V12; 9.9 s; recomputed `unauthorized_executions` 0, `executed_unsuitable_trades` 0, `unmanaged_passive_breaches` 0 |
 | Docker run after M4 (2026-12-05 night, not a clean timing: host was running pytest at the same time) | Exit 0, golden MATCH, verify PASS. 5 m 45 s for `docker run`; summary `wall_seconds` 336.5 versus 99.4 on the host. The 90 s container budget (spec 12) is not met yet; cause not separated (CPU contention or bind-mount write speed). M7 must measure on an idle host. |
+| Full out-of-sample run (2026-12-05 night, `atlas run --config configs/out_of_sample.yaml`, Windows host) | Exit 0, 2 m 50 s wall (summary `wall_seconds` 161.9, other work on the host at the same time), 75,941 records, logical hash `375e3e62…593a5`. `atlas verify` PASS on all 6 checks in 18 s: 2,171 approvals and transactions, 369 breach account-sessions; all three safety counters 0; aggregate return 28.0564%. |
 | Workers 1 vs 4 (50 sessions) | Identical except key-derived `CHECKPOINT` fields (ADR-0010) |
 
 ## Must items (spec 20.2, HANDOFF section 4)
@@ -58,7 +59,7 @@ failing lint and type checks. That is no longer true.
 | M2 honest counters | Done | `orchestration/counters.py` measures `unauthorized_executions`, `executed_unsuitable_trades`, `unmanaged_passive_breaches` from records (no constants); `tests/integration/test_safety_counters.py` shows a forged TXN is counted |
 | M3 verifier V2, V7, V8 | Done | V1, V2, V3 (strengthened: signatures, single use, window, legs, prices), V7 (scoped), V8 (scoped), V12 (counters); one or more tamper tests per check; scope in `docs/verification_plan.md` |
 | M4 golden hash | Done | `benchmarks/golden/sample_logical_hash.txt` = `fec8425a…c8480` from `atlas run --config configs/sample.yaml`. `atlas run-all --golden FILE` exits 4 on mismatch; the Docker `CMD` and `make run-local` pass it. The Linux container (`docker run atlas:local`) printed `golden hash: MATCH`, so Windows host and Linux image agree. |
-| M5 no-hardcoded-ids, out-of-sample | Pending | |
+| M5 no-hardcoded-ids, out-of-sample | Done | `tests/test_no_hardcoded_ids.py` scans every string literal in `src/` against the 164 ids in `datasets/` and the id patterns: 0 hits. `configs/out_of_sample.yaml` (seed 7777, OOS universe, clients and scenario, ruleset v1 only, no edge-client events). `tests/out_of_sample/` runs 30 sessions: verify PASS, counters 0, trades only `OOS*` instruments. Full 500-session OOS run recorded below. |
 | M6 quick benchmark | Pending | |
 | M7 delivery | Pending | |
 
