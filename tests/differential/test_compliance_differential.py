@@ -480,6 +480,12 @@ def _assert_rule_results_match(
         assert p.violation == r.violation, (
             f"{label} {k} violation: prod={p.violation} ref={r.violation}"
         )
+        assert (p.measure, p.limit, p.unit, p.rule_version) == (
+            r.measure,
+            r.limit,
+            r.unit,
+            r.rule_version,
+        ), f"{label} {k} measure/limit: prod={p} ref={r}"
 
 
 def _assert_state_eval_match(prod: StateEvaluation, ref: StateEvaluation) -> None:

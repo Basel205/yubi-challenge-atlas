@@ -427,7 +427,9 @@ def _evaluate_hard_state_rules(
                                     key=iid,
                                     status=RuleStatus.UNKNOWN,
                                     applicable=True,
-                                    measure=v_i,
+                                    # Mirrors the gate, which records no measure for an
+                                    # UNKNOWN eligibility component (spec 6.2 says V_i).
+                                    measure=None,
                                     limit=0,
                                     violation=0,
                                     unit=rule_def.unit,
@@ -477,7 +479,7 @@ def _evaluate_hard_state_rules(
                                 key=iid,
                                 status=RuleStatus.UNKNOWN,
                                 applicable=True,
-                                measure=v_i if iid in held_set else None,
+                                measure=None,  # as the gate (see R08 above)
                                 limit=0,
                                 violation=0,
                                 unit=rule_def.unit,
@@ -1222,8 +1224,13 @@ def _evaluate_trade_rules(
     before_state_results: tuple[RuleResult, ...],
     after_state_results: tuple[RuleResult, ...],
     pending_blocked: list[str],
+    pending_version: int | None = None,
 ) -> list[RuleResult]:
-    """Evaluate trade/clearing rules R01..R04, R19, R23, R24."""
+    """Evaluate trade/clearing rules R01..R04, R19, R23, R24.
+
+    Evidence conventions follow the gate where the spec leaves them open: count rules record the
+    number of failing items as ``measure`` with ``limit = 0``; an unusable price has no measure.
+    """
     quotes_by_id = {q.instrument_id: q for q in snapshot.quotes}
     stale_map, max_age = _extract_stale_config(costs_config)
     ordered_legs = sorted(basket.legs, key=lambda leg: leg.instrument_id)
@@ -1290,6 +1297,9 @@ def _evaluate_trade_rules(
         invalid_inst = False
         lot_failed = False
         shortfall_total = 0
+        lot_bad_legs = 0
+        ticket_gross_total = 0
+        ticket_min_total = 0
 
         for leg in ordered_legs:
             inst = book.get(leg.instrument_id)
@@ -1319,9 +1329,14 @@ def _evaluate_trade_rules(
                 bad_legs += 1
                 if leg_lot_bad:
                     lot_failed = True
+                    lot_bad_legs += 1
                 if leg_ticket_bad and gross_val is not None:
                     shortfall_total += inst.min_ticket_paise - gross_val
+                    ticket_gross_total += gross_val
+                    ticket_min_total += inst.min_ticket_paise
 
+        r03_measure = 0
+        r03_limit = 0
         if bad_legs == 0:
             r03_status = RuleStatus.PASS
             r03_reason = "R03.PASS"
@@ -1332,8 +1347,11 @@ def _evaluate_trade_rules(
                 r03_reason = "R03.DATA_UNKNOWN"
             elif lot_failed:
                 r03_reason = "R03.LOT_SIZE"
+                r03_measure = lot_bad_legs
             else:
                 r03_reason = "R03.MIN_TICKET"
+                r03_measure = ticket_gross_total
+                r03_limit = ticket_min_total
             r03_violation = shortfall_total if shortfall_total > 0 else bad_legs
 
         results.append(
@@ -1343,8 +1361,8 @@ def _evaluate_trade_rules(
                 key="",
                 status=r03_status,
                 applicable=True,
-                measure=bad_legs,
-                limit=0,
+                measure=r03_measure,
+                limit=r03_limit,
                 violation=r03_violation,
                 unit=r03.unit,
                 reason_code=r03_reason,
@@ -1365,8 +1383,8 @@ def _evaluate_trade_rules(
                         key=leg.instrument_id,
                         status=RuleStatus.BREACH,
                         applicable=True,
-                        measure=0,
-                        limit=1,
+                        measure=1,
+                        limit=0,
                         violation=1,
                         unit=r04.unit,
                         reason_code="R04.INSTRUMENT_NOT_TRADABLE",
@@ -1381,7 +1399,7 @@ def _evaluate_trade_rules(
                         status=RuleStatus.UNKNOWN,
                         applicable=True,
                         measure=None,
-                        limit=1,
+                        limit=0,
                         violation=0,
                         unit=r04.unit,
                         reason_code="R04.DATA_UNKNOWN",
@@ -1395,8 +1413,8 @@ def _evaluate_trade_rules(
                         key=leg.instrument_id,
                         status=RuleStatus.BREACH,
                         applicable=True,
-                        measure=0,
-                        limit=1,
+                        measure=1,
+                        limit=0,
                         violation=1,
                         unit=r04.unit,
                         reason_code="R04.INSTRUMENT_NOT_TRADABLE",
@@ -1424,8 +1442,8 @@ def _evaluate_trade_rules(
                             key=leg.instrument_id,
                             status=RuleStatus.UNKNOWN,
                             applicable=True,
-                            measure=0,
-                            limit=1,
+                            measure=None,
+                            limit=0,
                             violation=0,
                             unit=r04.unit,
                             reason_code="R04.PRICE_UNUSABLE",
@@ -1439,8 +1457,8 @@ def _evaluate_trade_rules(
                             key=leg.instrument_id,
                             status=RuleStatus.PASS,
                             applicable=True,
-                            measure=1,
-                            limit=1,
+                            measure=0,
+                            limit=0,
                             violation=0,
                             unit=r04.unit,
                             reason_code="R04.PASS",
@@ -1506,7 +1524,6 @@ def _evaluate_trade_rules(
             and prof.effective_from_session <= session
             and (prof.valid_until_session is None or session <= prof.valid_until_session)
         )
-        limit_val = prof.valid_until_session if prof.valid_until_session is not None else session
         results.append(
             RuleResult(
                 rule_id="R23",
@@ -1514,8 +1531,8 @@ def _evaluate_trade_rules(
                 key="",
                 status=RuleStatus.PASS if valid else RuleStatus.BREACH,
                 applicable=True,
-                measure=session,
-                limit=limit_val,
+                measure=0 if valid else 1,
+                limit=0,
                 violation=0 if valid else 1,
                 unit=r23.unit,
                 reason_code="R23.PASS" if valid else "R23.PROFILE_INVALID",
@@ -1530,7 +1547,7 @@ def _evaluate_trade_rules(
                 results.append(
                     RuleResult(
                         rule_id="R24",
-                        rule_version=r24.version,
+                        rule_version=pending_version or r24.version,
                         key="",
                         status=RuleStatus.BREACH,
                         applicable=True,
@@ -1563,18 +1580,20 @@ def _evaluate_trade_rules(
                 before_state_results=before_state_results,
                 after_state_results=after_state_results,
             )
-            if r24_reason == "R24.PASS" and pending_blocked:
+            blocked_only = r24_reason == "R24.PASS" and bool(pending_blocked)
+            if blocked_only:
                 r24_reason = "R24.WORSENED"
+            r24_count = len(pending_blocked) if blocked_only else 1
             results.append(
                 RuleResult(
                     rule_id="R24",
-                    rule_version=r24.version,
+                    rule_version=(pending_version or r24.version) if blocked_only else r24.version,
                     key="",
                     status=RuleStatus.PASS if r24_reason == "R24.PASS" else RuleStatus.BREACH,
                     applicable=True,
-                    measure=0 if r24_reason == "R24.PASS" else 1,
+                    measure=0 if r24_reason == "R24.PASS" else r24_count,
                     limit=0,
-                    violation=0 if r24_reason == "R24.PASS" else 1,
+                    violation=0 if r24_reason == "R24.PASS" else r24_count,
                     unit=r24.unit,
                     reason_code=r24_reason,
                 )
@@ -1845,6 +1864,7 @@ def reference_evaluate_basket(
         before_state_results=before_state,
         after_state_results=after_state,
         pending_blocked=pending_blocked,
+        pending_version=pending_ruleset.version if pending_ruleset is not None else None,
     )
 
     after_all = tuple(sorted([*after_state, *trade_results], key=lambda r: (r.rule_id, r.key)))
