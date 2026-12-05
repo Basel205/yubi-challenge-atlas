@@ -49,6 +49,35 @@ class AccountState:
     cum_cost_paise: int
     nav_sum_paise: int = 0
 
+    @classmethod
+    def from_profile(cls, profile: ClientProfile) -> "AccountState":
+        """Initialize opening AccountState from ClientProfile prior to session 0 valuation."""
+        return cls(
+            account_id=profile.client_id,
+            version=1,
+            profile=profile,
+            cash_paise=profile.initial_cash_paise,
+            positions={
+                iid: Position(
+                    instrument_id=iid,
+                    quantity=qty,
+                    carrying_value_paise=0,
+                    acquired_session=0,
+                )
+                for iid, qty in profile.initial_holdings
+            },
+            receivables=[],
+            journal={},
+            compliance_state=ComplianceState.COMPLIANT,
+            breach_origin=None,
+            breach_since_session=None,
+            grandfather_baseline={},
+            last_cure_attempt_session=None,
+            infeasible_streak=0,
+            cum_cost_paise=0,
+            nav_sum_paise=0,
+        )
+
     def clone(self) -> "AccountState":
         """Return an isolated deep copy suitable for copy-on-write overlays."""
         return AccountState(
