@@ -670,3 +670,31 @@ def test_v11_detects_a_rating_shown_before_publication(evidence: Path) -> None:
 def test_missing_snapshots_file_fails_closed(evidence: Path) -> None:
     (evidence / "market_snapshots.jsonl").unlink()
     assert verify_package(evidence).status == "FAIL"
+
+
+def test_ruleset_activation_with_baseline_changes_bumps_the_account_version() -> None:
+    """Regression: seed 1002 changed C015's baselines at activation; V4 and V11 must follow."""
+    from atlas.verifier.evidence_checks import _track_version
+
+    activation = LedgerRecord.model_validate(
+        {
+            "seq": 2,
+            "session": 300,
+            "type": "RULESET_ACTIVATED",
+            "payload": {
+                "ruleset_id": "RS",
+                "version": 2,
+                "ruleset_hash": "a" * 64,
+                "baseline_changes": [
+                    {"account_id": "C015", "key": "R12|ISS_A", "baseline": 5},
+                    {"account_id": "C015", "key": "R12|ISS_B", "baseline": 7},
+                ],
+                "state_hash_after": {"C015": "b" * 64, "C016": "c" * 64},
+            },
+            "prev_hash": "0" * 64,
+            "hash": "1" * 64,
+        }
+    )
+    versions = {"C015": 14, "C016": 3}
+    _track_version(versions, activation)
+    assert versions == {"C015": 15, "C016": 3}

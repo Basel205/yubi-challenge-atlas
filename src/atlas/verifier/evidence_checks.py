@@ -10,7 +10,8 @@ Scope, stated exactly:
   allocated basket of the ``VERDICT`` for that basket in instrument, side and quantity, and its
   limit price is never looser than the basket's (the gate binds the approval to its modelled
   execution price, which is at least as good); ``account_version`` equals the account's version
-  rebuilt from the ``version_after`` fields of earlier records (accounts start at version 1);
+  rebuilt from the ``version_after`` fields of earlier records (accounts start at version 1;
+  a ruleset activation that changes an account's grandfather baselines adds one);
   ``version_after`` is ``account_version + 1``; ``ruleset_hash`` is the hash of the ruleset
   active in that session; ``market_snapshot_id`` is that session's ``SESSION_OPEN`` snapshot.
 - **V9** Every clearing is recomputed with the spec 8.4 algorithm (pro rata, lot rounding,
@@ -166,14 +167,25 @@ def _binding(
                 return fail(name, "approval ruleset_hash is not the active ruleset", r.seq)
             if ap["market_snapshot_id"] != snap_ids.get(r.session):
                 return fail(name, "approval snapshot is not this session's snapshot", r.seq)
-        _track_version(versions, p)
+        _track_version(versions, r)
     if txns == 0:
         return pass_(name, "no TXN records")
     return pass_(name, f"{txns} executions bound to basket, account version, ruleset, snapshot")
 
 
-def _track_version(versions: dict[str, int], payload: dict[str, object]) -> None:
-    """Record an account's ``version_after``; market-wide events carry no account (null)."""
+def _track_version(versions: dict[str, int], record: LedgerRecord) -> None:
+    """Advance an account's version as the run does (spec 5.11).
+
+    Records with ``version_after`` set it (market-wide events carry no account). A
+    ``RULESET_ACTIVATED`` record raises the version by one for every account whose grandfather
+    baselines it changes, and records no ``version_after``.
+    """
+    payload = record.payload
+    if record.type == LedgerRecordType.RULESET_ACTIVATED:
+        changed = {str(_obj(c)["account_id"]) for c in _list(payload["baseline_changes"])}
+        for acct in changed:
+            versions[acct] = versions.get(acct, INITIAL_ACCOUNT_VERSION) + 1
+        return
     if payload.get("account_id") is not None and "version_after" in payload:
         versions[str(payload["account_id"])] = _int(payload["version_after"])
 
@@ -443,7 +455,7 @@ def _look_ahead(
             if ap["market_snapshot_id"] != snap_ids.get(r.session):
                 return fail(name, "approval bound to another session's snapshot", r.seq)
             checked += 1
-        _track_version(versions, p)
+        _track_version(versions, r)
     return pass_(
         name, f"{len(snapshots)} snapshots and {checked} decision records use no later fact"
     )
