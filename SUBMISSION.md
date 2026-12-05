@@ -50,8 +50,8 @@ ratio-rule model that acceptance implies `10000*E <= L*N + b` (b: grandfather ba
 that the 128-bit cross-multiplication is exact; five deliberately broken models are caught.
 The spec's F1 without `b` is false under grandfathering (Z3 counterexample, logged as a spec
 gap). The verifier also recomputes every liquidity clearing, snapshot and ruleset hash, approval
-binding and look-ahead (V4, V9 to V11). Not done: Z3 F2 to F8, mutation testing, verifier V5
-(state reconstruction) and V6 (accounting).
+binding, look-ahead and transaction postings (V4, V6 scoped, V9 to V11). Not done: Z3 F2 to
+F8, mutation testing, verifier V5 (state reconstruction) and accounting identities I2 to I6.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 

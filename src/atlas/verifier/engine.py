@@ -4,8 +4,9 @@ Implemented checks: V1 (ledger chain), V2 (signed checkpoints), V3 (approvals an
 authorization), V4 (binding), V7 (suitability of executed baskets, see
 ``independent_compliance``), V8 (passive-breach detection and management, see ``passive``),
 V9 (liquidity), V10 (market and ruleset consistency), V11 (look-ahead) and V12 (summary
-consistency); V4 and V9 to V11 are in ``evidence_checks``, with their exact scope. V5 (state
-reconstruction) and V6 (accounting) are not implemented and are reported as such in
+consistency), and V6 scoped to postings (I1, I7, re-derived ``TXN`` and settlement postings);
+V4, V6 and V9 to V11 are in ``evidence_checks``, with their exact scope. V5 (state
+reconstruction) and the V6 identities I2 to I6 are not implemented and are reported as such in
 ``verification_report.json``.
 
 The verifier imports nothing from ``compliance/``, ``accounting/``, ``execution/``,
@@ -22,6 +23,7 @@ from atlas.contracts.ledger_records import LedgerRecord
 from atlas.verifier.authorization import verify_authorization, verify_checkpoints
 from atlas.verifier.evidence_checks import (
     load_snapshots,
+    verify_accounting,
     verify_binding,
     verify_liquidity,
     verify_look_ahead,
@@ -35,7 +37,7 @@ from atlas.verifier.results import VerificationCheck, VerificationReport, fail, 
 
 NOT_IMPLEMENTED: tuple[str, ...] = (
     "V5_STATE_RECONSTRUCTION",
-    "V6_ACCOUNTING",
+    "V6_ACCOUNTING identities I2 to I6 (need V5)",
 )
 
 # Backwards-compatible names for callers of the original module.
@@ -213,10 +215,11 @@ def _verify(root: Path) -> VerificationReport:
     }
     v12 = _verify_summary(manifest=manifest, summary=summary, records=records, recomputed=counters)
     v4 = verify_binding(records=records, rules_obj=rules_obj)
+    v6 = verify_accounting(records=records, instruments=instruments)
     v9 = verify_liquidity(records=records, snapshots=snapshots, instruments=instruments)
     v10 = verify_market_consistency(records=records, snapshots=snapshots, rules_obj=rules_obj)
     v11 = verify_look_ahead(records=records, snapshots=snapshots)
-    checks = (v1, v2, v3.check, v4, v7.check, v8.check, v9, v10, v11, v12)
+    checks = (v1, v2, v3.check, v4, v6, v7.check, v8.check, v9, v10, v11, v12)
     return VerificationReport(
         "PASS" if all(c.status == "PASS" for c in checks) else "FAIL",
         checks,

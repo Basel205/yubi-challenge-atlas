@@ -145,7 +145,7 @@ The ledger is about 74% `SWEEP` records, at about 4.4 KB each, because every PAS
    - `unauthorized_executions` is hardcoded to `0`;
    - `unmanaged` is never incremented;
    - `executed_unsuitable_trades` is only a proxy (SWEEP records with origin TRADE_INDUCED).
-2. `src/atlas/verifier/` now has V1 to V4 and V7 to V12 (M3 and X1, 2026-12-06; scope in `docs/verification_plan.md`). V5 and V6 are not implemented.
+2. `src/atlas/verifier/` now has V1 to V4 and V6 (scoped) to V12 (M3 and X1, 2026-12-06; scope in `docs/verification_plan.md`). V5 and the V6 identities I2 to I6 are not implemented.
 3. ~~ADR-0010 is not applied.~~ Done 2026-12-06 (M1).
 4. These packages are empty: `src/atlas/formal/`, `adversarial/`, `evaluation/`. So are `tests/formal`, `tests/adversarial`, `tests/mutation`, `tests/out_of_sample` and `tests/performance`.
 5. `scripts/` has only `gen_schemas.py` and `generate_datasets.py`. These are missing: `run_clean_container.sh`, `freeze_commit.sh`, `check_submission_words.py`.

@@ -427,13 +427,14 @@ def _write_snapshots(d: Path, snaps: list[dict[str, Any]]) -> None:
 def test_new_checks_pass_on_clean_evidence_and_are_not_vacuous(evidence: Path) -> None:
     report = verify_package(evidence)
     assert report.status == "PASS", report.as_dict()
-    for name in ("V4", "V9", "V10", "V11"):
+    for name in ("V4", "V6", "V9", "V10", "V11"):
         assert report.check(name).status == "PASS"
     types = [r["type"] for r in _records(evidence)]
     assert types.count("TXN") > 0 and types.count("LIQUIDITY_CLEARED") > 0
+    assert types.count("SETTLEMENT") > 0
     assert set(report.not_implemented) == {
         "V5_STATE_RECONSTRUCTION",
-        "V6_ACCOUNTING",
+        "V6_ACCOUNTING identities I2 to I6 (need V5)",
     }
 
 
@@ -481,6 +482,50 @@ def test_v4_detects_approval_legs_that_differ_from_the_verdict(evidence: Path) -
 
     status = _reseal_edit(evidence, edit)
     assert status["V4"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v6_detects_a_fee_that_does_not_add_up(evidence: Path) -> None:
+    def edit(records: list[Record]) -> None:
+        txn = _find(records, lambda r: r["type"] == "TXN")
+        _p(txn)["legs"][0]["fee_paise"] += 1
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V3"] == "PASS"
+    assert status["V6"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v6_detects_a_balanced_but_wrong_txn_posting(evidence: Path) -> None:
+    """Shift 1 paisa from fees to P&L: the posting still balances, but does not re-derive."""
+
+    def edit(records: list[Record]) -> None:
+        txn = _find(
+            records,
+            lambda r: (
+                r["type"] == "TXN"
+                and any(e["name"] == "FEES_EXPENSE" for e in _p(r)["postings"][0]["entries"])
+            ),
+        )
+        entries = _p(txn)["postings"][0]["entries"]
+        fee = next(e for e in entries if e["name"] == "FEES_EXPENSE")
+        fee["amount_paise"] -= 1
+        entries.append({"amount_paise": 1, "name": "PNL", "side": "DR"})
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V6"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_unbalanced_settlement_is_rejected_when_the_ledger_is_read(evidence: Path) -> None:
+    """The record contract itself rejects an unbalanced posting, so V6 never sees it (I1)."""
+    records = _records(evidence)
+    settlement = _find(records, lambda r: r["type"] == "SETTLEMENT")
+    _p(settlement)["postings"][0]["entries"][0]["amount_paise"] += 100
+    _reseal(evidence, records, _signer())
+    report = verify_package(evidence)
+    assert report.status == "FAIL"
+    assert report.check("V0").status == "FAIL"
 
 
 @pytest.mark.independent_verification

@@ -447,3 +447,114 @@ def _look_ahead(
     return pass_(
         name, f"{len(snapshots)} snapshots and {checked} decision records use no later fact"
     )
+
+
+def verify_accounting(
+    *, records: list[LedgerRecord], instruments: dict[str, dict[str, Any]]
+) -> VerificationCheck:
+    """V6 (scoped): every posting balances and ``TXN``/``SETTLEMENT`` postings re-derive.
+
+    Checked: I1 for every posting (debits equal credits); each ``TXN`` leg's gross value
+    recomputed from quantity and execution price, ``net = gross + fee`` for buys and
+    ``net = gross - fee - penalty`` for sells; the ``TXN`` postings re-derived from the legs
+    (holdings debit equals buy gross, cash credit equals buy net, receivables debit equals sell
+    net, fees debit equals all fees and penalties, and the P&L equals sell gross minus the
+    carrying value credited to holdings); every settlement posts its amount once per
+    receivable; I7 on the journal (receivables never negative). Not checked: I2 to I6 (they
+    need positions and cash rebuilt, V5), the carrying value itself and the fee schedule.
+    """
+    name = "V6_ACCOUNTING"
+    try:
+        return _accounting(records, instruments, name)
+    except _EVIDENCE_ERRORS as exc:
+        return fail(name, f"malformed evidence: {exc}")
+
+
+def _entry_totals(postings: object, account_id: object) -> dict[tuple[str, str], int] | None:
+    """Sum posting entries by (name, side); None if any posting is unbalanced or foreign."""
+    totals: dict[tuple[str, str], int] = defaultdict(int)
+    for posting in _list(postings):
+        if posting["account_id"] != account_id:
+            return None
+        signed = 0
+        for e in _list(posting["entries"]):
+            amount = _int(e["amount_paise"])
+            if amount < 0 or e["side"] not in ("DR", "CR"):
+                return None
+            signed += amount if e["side"] == "DR" else -amount
+            totals[(str(e["name"]), str(e["side"]))] += amount
+        if signed != 0:
+            return None
+    return totals
+
+
+def _txn_problem(p: dict[str, Any], instruments: dict[str, dict[str, Any]]) -> str | None:
+    buy_gross = buy_net = sell_gross = sell_net = costs = 0
+    for leg in _list(p["legs"]):
+        qty, gross = _int(leg["quantity"]), _int(leg["gross_paise"])
+        fee, pen, net = _int(leg["fee_paise"]), _int(leg["penalty_paise"]), _int(leg["net_paise"])
+        inst = instruments[str(leg["instrument_id"])]
+        if _value_paise(inst, qty, Decimal(str(leg["exec_price"]))) != gross:
+            return "leg gross differs from quantity times execution price"
+        if leg["side"] == "BUY":
+            if pen != 0 or net != gross + fee:
+                return "buy leg net is not gross plus fee"
+            buy_gross, buy_net = buy_gross + gross, buy_net + net
+        else:
+            if net != gross - fee - pen:
+                return "sell leg net is not gross minus fee and penalty"
+            sell_gross, sell_net = sell_gross + gross, sell_net + net
+        costs += fee + pen
+    totals = _entry_totals(p["postings"], p["account_id"])
+    if totals is None:
+        return "unbalanced or foreign posting"
+    carrying = totals.pop(("HOLDINGS_MV", "CR"), 0)
+    pnl = totals.pop(("PNL", "CR"), 0) - totals.pop(("PNL", "DR"), 0)
+    expected = {
+        ("HOLDINGS_MV", "DR"): buy_gross,
+        ("CASH", "CR"): buy_net,
+        ("RECEIVABLES", "DR"): sell_net,
+        ("FEES_EXPENSE", "DR"): costs,
+    }
+    if {k: v for k, v in totals.items() if v} != {k: v for k, v in expected.items() if v}:
+        return "TXN postings differ from the postings re-derived from its legs"
+    if pnl != sell_gross - carrying:
+        return "TXN P&L is not sell gross minus carrying value"
+    return None
+
+
+def _accounting(
+    records: list[LedgerRecord], instruments: dict[str, dict[str, Any]], name: str
+) -> VerificationCheck:
+    receivables: dict[str, int] = defaultdict(int)
+    settled: set[str] = set()
+    posted = 0
+    for r in records:
+        p = r.payload
+        if "postings" not in p:
+            continue
+        posted += 1
+        totals = _entry_totals(p["postings"], p.get("account_id"))
+        if totals is None:
+            return fail(name, "unbalanced or foreign posting (I1)", r.seq)
+        if r.type == LedgerRecordType.TXN:
+            problem = _txn_problem(p, instruments)
+            if problem is not None:
+                return fail(name, problem, r.seq)
+        elif r.type == LedgerRecordType.SETTLEMENT:
+            rid, amount = str(p["receivable_id"]), _int(p["amount_paise"])
+            if rid in settled:
+                return fail(name, f"receivable {rid} settled twice", r.seq)
+            settled.add(rid)
+            if dict(totals) != {("CASH", "DR"): amount, ("RECEIVABLES", "CR"): amount}:
+                return fail(name, "settlement postings differ from its amount", r.seq)
+        acct = str(p["account_id"])
+        receivables[acct] += totals.get(("RECEIVABLES", "DR"), 0)
+        receivables[acct] -= totals.get(("RECEIVABLES", "CR"), 0)
+        if receivables[acct] < 0:
+            return fail(name, "receivables negative on the journal (I7)", r.seq)
+    return pass_(
+        name,
+        f"{posted} posted records balance; TXN and settlement postings re-derived; "
+        "I2 to I6 not checked (need V5)",
+    )
