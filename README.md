@@ -179,16 +179,19 @@ done.
 
 ### Mutation testing
 
-`make mutation` (`src/atlas/adversarial/mutation_runner.py`) applies 703 single AST
+`make mutation` (`src/atlas/adversarial/mutation_runner.py`) applies 973 single AST
 mutations (swapped comparisons, `+`/`-`, `and`/`or`, a dropped conjunct, an integer constant
-plus or minus one, a failure status replaced by PASS) to the eight compliance rule modules,
-the R24 cure criterion, pro-rata clearing and the R05 validator, and runs each module's targeted tests against every mutant. Result
-in `benchmarks/results/mutation_report.json`: 541 killed, 0 survived, 162 equivalent.
-114 equivalents are found by a structural rule (a constant passed as `violation=` to
-`make_result` on a PASS or UNKNOWN result, which `make_result` zeroes); 48 are reviewed by
-hand, each with its reason in the runner. The raw score is 77.0 %, the score excluding
-equivalents 100 %. `--audit-equivalent` reruns all 162 with the labels ignored: none is
-killed. The accounting and ledger modules are not yet targeted.
+plus or minus one, a failure status replaced by PASS) to the seven compliance rule modules
+(six rule families and the registry), the R24 cure criterion, pro-rata clearing, the R05
+validator, four accounting modules (postings, identities I1 to I7, journal, NAV) and six
+ledger modules (record hashing, reader, torn-tail recovery and resume, writer, checkpoints,
+replay), and runs each module's targeted tests against every mutant. Result in
+`benchmarks/results/mutation_report.json`: 803 killed, 0 survived, 170 equivalent. 114
+equivalents are found by a structural rule (a constant passed as `violation=` to
+`make_result` on a PASS or UNKNOWN result, which `make_result` zeroes); 56 are reviewed by
+hand, each with its reason in the runner. The raw score is 82.5 %, the score excluding
+equivalents 100 %. `--audit-equivalent` reruns all 170 with the labels ignored: none is
+killed.
 
 ## Your own data
 

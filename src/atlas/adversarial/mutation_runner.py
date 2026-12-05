@@ -38,6 +38,14 @@ _RULE_TESTS = (
     "tests/mutation/test_rule_edges.py",
     "tests/mutation/test_cure_and_pro_rata.py",
 )
+_ACCOUNTING_TESTS = (
+    "tests/property/test_accounting_properties.py",
+    "tests/mutation/test_accounting_ledger.py",
+)
+_LEDGER_TESTS = (
+    "tests/determinism/test_ledger_replay_and_recovery.py",
+    "tests/mutation/test_accounting_ledger.py",
+)
 TARGETS: dict[str, tuple[str, ...]] = {
     "src/atlas/compliance/rules/eligibility_rules.py": _RULE_TESTS,
     "src/atlas/compliance/rules/exposure_rules.py": _RULE_TESTS,
@@ -57,6 +65,16 @@ TARGETS: dict[str, tuple[str, ...]] = {
         "tests/unit/test_crypto_approvals.py",
         "tests/mutation/test_r05_order.py",
     ),
+    "src/atlas/accounting/postings.py": _ACCOUNTING_TESTS,
+    "src/atlas/accounting/reconciliation.py": _ACCOUNTING_TESTS,
+    "src/atlas/accounting/journal.py": _ACCOUNTING_TESTS,
+    "src/atlas/accounting/nav.py": _ACCOUNTING_TESTS,
+    "src/atlas/ledger/records.py": _LEDGER_TESTS,
+    "src/atlas/ledger/reader.py": _LEDGER_TESTS,
+    "src/atlas/ledger/recovery.py": _LEDGER_TESTS,
+    "src/atlas/ledger/writer.py": _LEDGER_TESTS,
+    "src/atlas/ledger/checkpoints.py": _LEDGER_TESTS,
+    "src/atlas/ledger/replay.py": _LEDGER_TESTS,
 }
 
 _ZERO_VIOLATION = (
@@ -123,6 +141,31 @@ _ZERO_CAPACITY = (
     "gives every account 0 and keeps the cursor, as the early return does"
 )
 _ZERO_QTY = "a zero allocation has value 0; zeroing it below the minimum ticket leaves it 0, as skipping it does"  # noqa: E501
+
+_MARK_ZERO_FIRST = (
+    "post_mark returns None for a delta of 0 before this test, so delta > 0 and delta >= 0 "
+    "(or > -1) agree on every delta that reaches it"
+)
+_PLACEHOLDER_HASH = (
+    "the zero hash only lets LedgerRecord validate before the real hash is computed and "
+    "replaced; the hash input excludes it, so its length is never seen"
+)
+_NOOP_TRUNCATE = (
+    "when every valid record is retained, truncating the file to the bytes of all of them "
+    "leaves it unchanged, so entering the branch with equal lengths changes nothing"
+)
+_NO_CLOSE_SENTINEL = (
+    "last_close_idx is only compared with >= 0 and passed to cut_idx, which is then tested "
+    "with < 0; -1 and -2 behave the same in both"
+)
+_CHECKPOINT_SEQ_POSITIVE = (
+    "with nothing retained, checkpoints are kept if through_seq <= max_seq; a checkpoint's "
+    "through_seq is at least 1, so a bound of 0 or -1 drops every one either way"
+)
+_NONE_NOT_A_KEY = (
+    "account ids are non-empty strings, so None is never a key of accounts and the "
+    "is-not-None conjunct is implied by the membership test"
+)
 
 #: Reviewed equivalent mutants: (module, line, operator, mutated source) -> why no test can kill it.
 EQUIVALENT: dict[tuple[str, int, str, str], str] = {
@@ -379,6 +422,34 @@ EQUIVALENT: dict[tuple[str, int, str, str], str] = {
     ): _ZERO_CAPACITY,
     ("src/atlas/liquidity/pro_rata.py", 92, "CMP_SWAP", "qty < 0"): _ZERO_QTY,
     ("src/atlas/liquidity/pro_rata.py", 92, "CONST_MINUS_ONE", "qty <= -1"): _ZERO_QTY,
+    ("src/atlas/accounting/postings.py", 138, "CMP_SWAP", "delta_paise >= 0"): _MARK_ZERO_FIRST,
+    (
+        "src/atlas/accounting/postings.py",
+        138,
+        "CONST_MINUS_ONE",
+        "delta_paise > -1",
+    ): _MARK_ZERO_FIRST,
+    ("src/atlas/ledger/records.py", 57, "CONST_PLUS_ONE", "'0' * 65"): _PLACEHOLDER_HASH,
+    ("src/atlas/ledger/records.py", 57, "CONST_MINUS_ONE", "'0' * 63"): _PLACEHOLDER_HASH,
+    (
+        "src/atlas/ledger/recovery.py",
+        177,
+        "CMP_SWAP",
+        "len(retained) <= len(valid)",
+    ): _NOOP_TRUNCATE,
+    ("src/atlas/ledger/recovery.py", 156, "CONST_PLUS_ONE", "-2"): _NO_CLOSE_SENTINEL,
+    (
+        "src/atlas/ledger/recovery.py",
+        184,
+        "CONST_MINUS_ONE",
+        "retained[-1].seq if retained else -1",
+    ): _CHECKPOINT_SEQ_POSITIVE,
+    (
+        "src/atlas/ledger/replay.py",
+        109,
+        "DROP_CONJUNCT",
+        "if target_cid in accounts: accounts[target_cid] = apply_record(accounts[target_cid], rec, profiles_by_version=profiles_by_account.get(target_cid), settlement_la",  # noqa: E501
+    ): _NONE_NOT_A_KEY,
 }
 
 
@@ -808,7 +879,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     report["wall_seconds"] = round(time.perf_counter() - t0, 1)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    out.write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+    )
     overall = cast(dict[str, object], report["overall"])
     lines = [json.dumps(overall)]
     for name, row in cast(dict[str, dict[str, object]], report["by_module"]).items():
