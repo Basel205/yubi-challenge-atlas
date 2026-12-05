@@ -149,10 +149,44 @@ def apply_ledger_record(
         if now_breached and not was_breached:
             next_state.breach_since_session = record.session
             next_state.infeasible_streak = 0
+        elif now_breached and was_breached:
+            if next_state.last_cure_attempt_session == record.session - 1:
+                next_state.infeasible_streak = 0
+            else:
+                next_state.infeasible_streak += 1
         elif not now_breached:
             next_state.breach_since_session = None
             next_state.last_cure_attempt_session = None
             next_state.infeasible_streak = 0
+
+        if next_state.grandfather_baseline:
+            res_map = {f"{r.rule_id}|{r.key}": r for r in typed.results}
+            for cid, old_base in list(next_state.grandfather_baseline.items()):
+                r = res_map.get(cid)
+                if r is None:
+                    raw_v = 0
+                elif r.status.value == "UNKNOWN":
+                    continue
+                elif r.rule_id in ("R11", "R12", "R13", "R14", "R15", "R17", "R18", "R20"):
+                    if r.measure is None or r.limit is None:
+                        continue
+                    raw_v = max(0, r.measure - r.limit)
+                elif r.rule_id == "R16":
+                    if r.measure is None or r.limit is None:
+                        continue
+                    raw_v = max(0, r.limit - r.measure)
+                else:
+                    if r.reason_code.endswith(".PASS"):
+                        raw_v = 0
+                    elif r.measure is not None:
+                        raw_v = r.measure
+                    else:
+                        continue
+                new_base = min(old_base, raw_v)
+                if new_base <= 0:
+                    del next_state.grandfather_baseline[cid]
+                else:
+                    next_state.grandfather_baseline[cid] = new_base
         return next_state
 
     if rec_type == LedgerRecordType.STATE_TRANSITION:

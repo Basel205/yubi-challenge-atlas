@@ -52,6 +52,10 @@ class AccountState:
     @classmethod
     def from_profile(cls, profile: ClientProfile) -> "AccountState":
         """Initialize opening AccountState from ClientProfile prior to session 0 valuation."""
+        init_journal: dict[str, int] = {}
+        if profile.initial_cash_paise > 0:
+            init_journal["CASH"] = profile.initial_cash_paise
+            init_journal["CLIENT_CAPITAL"] = profile.initial_cash_paise
         return cls(
             account_id=profile.client_id,
             version=1,
@@ -67,7 +71,7 @@ class AccountState:
                 for iid, qty in profile.initial_holdings
             },
             receivables=[],
-            journal={},
+            journal=init_journal,
             compliance_state=ComplianceState.COMPLIANT,
             breach_origin=None,
             breach_since_session=None,
