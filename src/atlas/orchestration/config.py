@@ -22,6 +22,10 @@ from atlas.core.ids import event_id
 from atlas.core.rng import StreamFactory
 from atlas.simulation.scenario_overlay import ScenarioOverlay
 
+ALLOCATION_STRATEGIES = frozenset({"cvar", "mean_variance", "heuristic", "static", "reject_all"})
+"""Allocation strategies the decision layer implements. ``reject_all`` is the 10.1 control: it
+never submits a basket (no allocation, no cure, no exit)."""
+
 
 @dataclass(frozen=True, slots=True)
 class RunConfig:
@@ -323,6 +327,9 @@ def load_run_config(
     fsync_policy = str(raw.get("fsync_policy", "per_batch"))
     checkpoint_every = max(1, int(str(raw.get("checkpoint_every_sessions", 25))))
     strategy = str(raw.get("allocation", "cvar"))
+    if strategy not in ALLOCATION_STRATEGIES:
+        # Fail closed (P6): an unknown name must not silently run the CVaR allocator.
+        raise ValueError(f"allocation {strategy!r} not in {sorted(ALLOCATION_STRATEGIES)}")
     parser_mode = str(raw.get("parser") or "null")
 
     ruleset_hashes = {str(v): rulesets[v].ruleset_hash() for v in sorted(rulesets)}

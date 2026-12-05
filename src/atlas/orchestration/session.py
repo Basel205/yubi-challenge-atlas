@@ -894,12 +894,14 @@ def run_single_session(
                 payload=CaseRecordPayload(case=case_obj),
             )
 
-        if res.attempted_cure_basket_ids:
+        # reject_all control (10.1): no basket of any purpose is ever submitted.
+        submit = strategy != "reject_all"
+        if res.attempted_cure_basket_ids and submit:
             rt.last_attempted_cure_baskets[cid] = res.attempted_cure_basket_ids
         else:
             rt.last_attempted_cure_baskets.pop(cid, None)
 
-        if res.proposals:
+        if res.proposals and submit:
             ordered_props = sorted(
                 res.proposals,
                 key=lambda item: (_PURPOSE_PRIORITY.get(item[0].purpose, 99), item[0].basket_id),

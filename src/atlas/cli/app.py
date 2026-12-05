@@ -4,6 +4,7 @@ from pathlib import Path
 
 import typer
 
+from atlas.evaluation.benchmark import run_benchmark, write_results
 from atlas.orchestration.config import load_run_config
 from atlas.orchestration.runner import run_simulation
 from atlas.reporting import write_report
@@ -71,6 +72,51 @@ def verify(results_dir: Path = typer.Argument(..., exists=True)) -> None:
 def report(results_dir: Path = typer.Argument(..., exists=True)) -> None:
     """Generate a self-contained local HTML evidence report."""
     typer.echo(write_report(results_dir))
+
+
+@app.command()
+def benchmark(
+    config: Path = typer.Option(Path("configs/sample.yaml"), exists=True),
+    seeds: int = typer.Option(3, min=1, help="Seeds seed_base .. seed_base+N-1."),
+    seed_base: int = typer.Option(1000),
+    strategies: str = typer.Option("reject_all,static_policy,atlas_cvar"),
+    sessions: int | None = typer.Option(None, min=1),
+    workers: int | None = typer.Option(None, min=1),
+    runs_dir: Path = typer.Option(Path("results/benchmark_runs")),
+    out: Path = typer.Option(Path("benchmarks/results")),
+) -> None:
+    """Quick strategy benchmark: run, verify and measure each strategy on the same seeds."""
+    seed_list = list(range(seed_base, seed_base + seeds))
+    names = [s.strip() for s in strategies.split(",") if s.strip()]
+    command = (
+        f"atlas benchmark --config {config.as_posix()} --seeds {seeds} --seed-base {seed_base} "
+        f"--strategies {','.join(names)}" + (f" --sessions {sessions}" if sessions else "")
+    )
+    try:
+        runs = run_benchmark(
+            config=config,
+            seeds=seed_list,
+            strategies=names,
+            runs_dir=runs_dir,
+            sessions=sessions,
+            workers=workers,
+        )
+    except (OSError, ValueError) as exc:
+        typer.echo(f"input error: {exc}", err=True)
+        raise typer.Exit(3) from exc
+    header: dict[str, object] = {
+        "command": command,
+        "config": config.as_posix(),
+        "seeds": seed_list,
+        "strategies": names,
+        "sessions": runs[0].metrics.sessions,
+        "accounts": runs[0].metrics.accounts,
+    }
+    json_path, md_path = write_results(runs, out_dir=out, header=header)
+    typer.echo(f"{json_path}\n{md_path}")
+    if any(r.metrics.verify_status != "PASS" for r in runs):
+        typer.echo("benchmark: a run failed independent verification", err=True)
+        raise typer.Exit(1)
 
 
 @app.command("run-all")

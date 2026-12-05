@@ -54,6 +54,9 @@ class LedgerWriter:
         self._ledger_path.parent.mkdir(parents=True, exist_ok=True)
         self._signatures_path.parent.mkdir(parents=True, exist_ok=True)
         self._checkpoints_path.parent.mkdir(parents=True, exist_ok=True)
+        # A run without approvals (e.g. the reject_all control) still ships an (empty)
+        # signatures.jsonl: the package is complete and the verifier can fail closed on absence.
+        self._signatures_path.touch(exist_ok=True)
 
         self._genesis = genesis if genesis is not None else genesis_hash({"system": "ATLAS"})
         self._next_seq = 1
