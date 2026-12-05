@@ -1,0 +1,118 @@
+{
+  "$defs": {
+    "Purpose": {
+      "description": "Trade basket business purpose.",
+      "enum": [
+        "REBALANCE",
+        "DEPLOY_CASH",
+        "RAISE_CASH",
+        "CURE",
+        "EXIT"
+      ],
+      "title": "Purpose",
+      "type": "string"
+    },
+    "Side": {
+      "description": "Order side.",
+      "enum": [
+        "BUY",
+        "SELL"
+      ],
+      "title": "Side",
+      "type": "string"
+    },
+    "TradeLeg": {
+      "additionalProperties": false,
+      "description": "Single leg of a proposed trade basket (Section 5.7).",
+      "properties": {
+        "instrument_id": {
+          "title": "Instrument Id",
+          "type": "string"
+        },
+        "limit_price": {
+          "pattern": "^\\d+\\.\\d{6}$",
+          "title": "Limit Price",
+          "type": "string"
+        },
+        "quantity": {
+          "exclusiveMinimum": 0,
+          "title": "Quantity",
+          "type": "integer"
+        },
+        "side": {
+          "$ref": "#/$defs/Side"
+        }
+      },
+      "required": [
+        "instrument_id",
+        "side",
+        "quantity",
+        "limit_price"
+      ],
+      "title": "TradeLeg",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Atomic trade basket proposal (Section 5.7).",
+  "properties": {
+    "account_id": {
+      "title": "Account Id",
+      "type": "string"
+    },
+    "agent_id": {
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "based_on_account_version": {
+      "minimum": 0,
+      "title": "Based On Account Version",
+      "type": "integer"
+    },
+    "based_on_snapshot_id": {
+      "title": "Based On Snapshot Id",
+      "type": "string"
+    },
+    "basket_id": {
+      "title": "Basket Id",
+      "type": "string"
+    },
+    "idempotency_key": {
+      "title": "Idempotency Key",
+      "type": "string"
+    },
+    "legs": {
+      "items": {
+        "$ref": "#/$defs/TradeLeg"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Legs",
+      "type": "array"
+    },
+    "purpose": {
+      "$ref": "#/$defs/Purpose"
+    },
+    "trigger_codes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Trigger Codes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "basket_id",
+    "account_id",
+    "agent_id",
+    "purpose",
+    "legs",
+    "based_on_account_version",
+    "based_on_snapshot_id",
+    "idempotency_key",
+    "trigger_codes"
+  ],
+  "title": "TradeBasket",
+  "type": "object"
+}

@@ -1,0 +1,75 @@
+{
+  "$defs": {
+    "LedgerRecordType": {
+      "description": "Ledger record types defined in Section 5.11.\n\nNote: Section 5.11 uses 'RECOVERY' for both default recovery postings and\nWAL torn-tail truncation records; see docs/SPEC_GAPS.md.",
+      "enum": [
+        "RUN_HEADER",
+        "SESSION_OPEN",
+        "EVENT_APPLIED",
+        "RULESET_ACTIVATED",
+        "VALUATION",
+        "SWEEP",
+        "STATE_TRANSITION",
+        "PROPOSAL",
+        "PREFILTER_DROP",
+        "LIQUIDITY_CLEARED",
+        "VERDICT",
+        "APPROVAL",
+        "TXN",
+        "EXEC_REJECTED",
+        "CASE_OPENED",
+        "CASE_UPDATED",
+        "SETTLEMENT",
+        "COUPON",
+        "MATURITY",
+        "RECOVERY",
+        "SESSION_CLOSE",
+        "CHECKPOINT",
+        "INCIDENT"
+      ],
+      "title": "LedgerRecordType",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Hash-chained ledger record envelope (Section 5.11).",
+  "properties": {
+    "hash": {
+      "title": "Hash",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    },
+    "prev_hash": {
+      "title": "Prev Hash",
+      "type": "string"
+    },
+    "seq": {
+      "minimum": 1,
+      "title": "Seq",
+      "type": "integer"
+    },
+    "session": {
+      "minimum": 0,
+      "title": "Session",
+      "type": "integer"
+    },
+    "type": {
+      "$ref": "#/$defs/LedgerRecordType"
+    }
+  },
+  "required": [
+    "seq",
+    "session",
+    "type",
+    "payload",
+    "prev_hash",
+    "hash"
+  ],
+  "title": "LedgerRecord",
+  "type": "object"
+}

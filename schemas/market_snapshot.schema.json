@@ -1,0 +1,190 @@
+{
+  "$defs": {
+    "InstrumentQuote": {
+      "additionalProperties": false,
+      "description": "Public per-instrument market observation for a session (Section 5.6).",
+      "properties": {
+        "accrued_per_100": {
+          "anyOf": [
+            {
+              "pattern": "^\\d+\\.\\d{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Accrued Per 100"
+        },
+        "capacity_buy_units": {
+          "minimum": 0,
+          "title": "Capacity Buy Units",
+          "type": "integer"
+        },
+        "capacity_sell_units": {
+          "minimum": 0,
+          "title": "Capacity Sell Units",
+          "type": "integer"
+        },
+        "clean_price": {
+          "anyOf": [
+            {
+              "pattern": "^\\d+\\.\\d{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Clean Price"
+        },
+        "dirty_price": {
+          "anyOf": [
+            {
+              "pattern": "^\\d+\\.\\d{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dirty Price"
+        },
+        "half_spread_bps": {
+          "minimum": 0,
+          "title": "Half Spread Bps",
+          "type": "integer"
+        },
+        "instrument_id": {
+          "title": "Instrument Id",
+          "type": "string"
+        },
+        "mod_duration_milli": {
+          "minimum": 0,
+          "title": "Mod Duration Milli",
+          "type": "integer"
+        },
+        "price_as_of_session": {
+          "minimum": 0,
+          "title": "Price As Of Session",
+          "type": "integer"
+        },
+        "price_state": {
+          "$ref": "#/$defs/PriceState"
+        },
+        "rating_available_session": {
+          "title": "Rating Available Session",
+          "type": "integer"
+        },
+        "rating_ord": {
+          "anyOf": [
+            {
+              "maximum": 14,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rating Ord"
+        },
+        "status": {
+          "$ref": "#/$defs/InstrumentStatus"
+        },
+        "yield_": {
+          "anyOf": [
+            {
+              "pattern": "^-?\\d+\\.\\d{8}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Yield"
+        }
+      },
+      "required": [
+        "instrument_id",
+        "status",
+        "price_state",
+        "price_as_of_session",
+        "dirty_price",
+        "clean_price",
+        "accrued_per_100",
+        "yield_",
+        "mod_duration_milli",
+        "rating_ord",
+        "rating_available_session",
+        "half_spread_bps",
+        "capacity_buy_units",
+        "capacity_sell_units"
+      ],
+      "title": "InstrumentQuote",
+      "type": "object"
+    },
+    "InstrumentStatus": {
+      "description": "Instrument tradability status (GATED = sells suspended / fund redemption gate).",
+      "enum": [
+        "ACTIVE",
+        "SUSPENDED",
+        "GATED",
+        "DEFAULTED",
+        "MATURED"
+      ],
+      "title": "InstrumentStatus",
+      "type": "string"
+    },
+    "PriceState": {
+      "description": "Market quote freshness/validity state.",
+      "enum": [
+        "FRESH",
+        "STALE",
+        "MISSING",
+        "INVALID"
+      ],
+      "title": "PriceState",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Public market snapshot for one session, sorted by instrument_id (Section 5.6).",
+  "properties": {
+    "date": {
+      "format": "date",
+      "title": "Date",
+      "type": "string"
+    },
+    "quotes": {
+      "items": {
+        "$ref": "#/$defs/InstrumentQuote"
+      },
+      "title": "Quotes",
+      "type": "array"
+    },
+    "session": {
+      "minimum": 0,
+      "title": "Session",
+      "type": "integer"
+    },
+    "snapshot_hash": {
+      "title": "Snapshot Hash",
+      "type": "string"
+    },
+    "snapshot_id": {
+      "title": "Snapshot Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "snapshot_id",
+    "session",
+    "date",
+    "quotes",
+    "snapshot_hash"
+  ],
+  "title": "MarketSnapshot",
+  "type": "object"
+}

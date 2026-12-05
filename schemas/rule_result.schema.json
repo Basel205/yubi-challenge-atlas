@@ -1,0 +1,88 @@
+{
+  "$defs": {
+    "RuleStatus": {
+      "description": "Tri-state rule evaluation result.",
+      "enum": [
+        "PASS",
+        "BREACH",
+        "UNKNOWN"
+      ],
+      "title": "RuleStatus",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Tri-state evaluation result for a single (rule_id, key) component (Section 5.8).",
+  "properties": {
+    "applicable": {
+      "title": "Applicable",
+      "type": "boolean"
+    },
+    "key": {
+      "title": "Key",
+      "type": "string"
+    },
+    "limit": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Limit"
+    },
+    "measure": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Measure"
+    },
+    "reason_code": {
+      "title": "Reason Code",
+      "type": "string"
+    },
+    "rule_id": {
+      "title": "Rule Id",
+      "type": "string"
+    },
+    "rule_version": {
+      "minimum": 1,
+      "title": "Rule Version",
+      "type": "integer"
+    },
+    "status": {
+      "$ref": "#/$defs/RuleStatus"
+    },
+    "unit": {
+      "title": "Unit",
+      "type": "string"
+    },
+    "violation": {
+      "minimum": 0,
+      "title": "Violation",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "rule_id",
+    "rule_version",
+    "key",
+    "status",
+    "applicable",
+    "measure",
+    "limit",
+    "violation",
+    "unit",
+    "reason_code"
+  ],
+  "title": "RuleResult",
+  "type": "object"
+}

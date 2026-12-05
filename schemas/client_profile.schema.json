@@ -1,0 +1,347 @@
+{
+  "$defs": {
+    "AssetClass": {
+      "description": "Instrument asset classification.",
+      "enum": [
+        "GSEC",
+        "TBILL",
+        "CORP_BOND",
+        "NCD",
+        "FD",
+        "DEBT_FUND",
+        "LIQUID_FUND",
+        "EQUITY",
+        "GOLD"
+      ],
+      "title": "AssetClass",
+      "type": "string"
+    },
+    "ScheduledWithdrawal": {
+      "additionalProperties": false,
+      "description": "Scheduled client cash outflow (Section 5.3).",
+      "properties": {
+        "amount_paise": {
+          "exclusiveMinimum": 0,
+          "title": "Amount Paise",
+          "type": "integer"
+        },
+        "session": {
+          "minimum": 0,
+          "title": "Session",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "session",
+        "amount_paise"
+      ],
+      "title": "ScheduledWithdrawal",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Frozen client profile and mandate specification (Section 5.3).",
+  "properties": {
+    "archetype": {
+      "title": "Archetype",
+      "type": "string"
+    },
+    "client_id": {
+      "title": "Client Id",
+      "type": "string"
+    },
+    "cost_budget_bps_per_year": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Cost Budget Bps Per Year"
+    },
+    "cure_window_sessions": {
+      "minimum": 0,
+      "title": "Cure Window Sessions",
+      "type": "integer"
+    },
+    "cvar_limit_bps": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Cvar Limit Bps"
+    },
+    "effective_from_session": {
+      "minimum": 0,
+      "title": "Effective From Session",
+      "type": "integer"
+    },
+    "excluded_issuers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Excluded Issuers",
+      "type": "array"
+    },
+    "excluded_sectors": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Excluded Sectors",
+      "type": "array"
+    },
+    "exit_deadline_sessions": {
+      "minimum": 0,
+      "title": "Exit Deadline Sessions",
+      "type": "integer"
+    },
+    "horizon_months": {
+      "minimum": 1,
+      "title": "Horizon Months",
+      "type": "integer"
+    },
+    "initial_cash_paise": {
+      "minimum": 0,
+      "title": "Initial Cash Paise",
+      "type": "integer"
+    },
+    "initial_holdings": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer"
+          }
+        ],
+        "type": "array"
+      },
+      "title": "Initial Holdings",
+      "type": "array"
+    },
+    "liquidity_coverage_sessions": {
+      "minimum": 0,
+      "title": "Liquidity Coverage Sessions",
+      "type": "integer"
+    },
+    "max_duration_milli": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Max Duration Milli"
+    },
+    "max_growth_bps": {
+      "anyOf": [
+        {
+          "maximum": 10000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Max Growth Bps"
+    },
+    "max_illiquid_bps": {
+      "anyOf": [
+        {
+          "maximum": 10000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Max Illiquid Bps"
+    },
+    "max_instrument_bps": {
+      "anyOf": [
+        {
+          "maximum": 10000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Max Instrument Bps"
+    },
+    "max_issuer_bps": {
+      "anyOf": [
+        {
+          "maximum": 10000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Max Issuer Bps"
+    },
+    "max_lowrated_bps": {
+      "anyOf": [
+        {
+          "maximum": 10000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Max Lowrated Bps"
+    },
+    "max_sector_bps": {
+      "anyOf": [
+        {
+          "maximum": 10000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Max Sector Bps"
+    },
+    "max_tenor_months": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Max Tenor Months"
+    },
+    "min_liquid_bps": {
+      "anyOf": [
+        {
+          "maximum": 10000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Min Liquid Bps"
+    },
+    "min_rating_ord": {
+      "anyOf": [
+        {
+          "maximum": 14,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Min Rating Ord"
+    },
+    "monthly_income_target_paise": {
+      "minimum": 0,
+      "title": "Monthly Income Target Paise",
+      "type": "integer"
+    },
+    "notes": {
+      "title": "Notes",
+      "type": "string"
+    },
+    "permitted_asset_classes": {
+      "items": {
+        "$ref": "#/$defs/AssetClass"
+      },
+      "title": "Permitted Asset Classes",
+      "type": "array"
+    },
+    "profile_version": {
+      "minimum": 1,
+      "title": "Profile Version",
+      "type": "integer"
+    },
+    "risk_tier": {
+      "maximum": 6,
+      "minimum": 1,
+      "title": "Risk Tier",
+      "type": "integer"
+    },
+    "scheduled_withdrawals": {
+      "items": {
+        "$ref": "#/$defs/ScheduledWithdrawal"
+      },
+      "title": "Scheduled Withdrawals",
+      "type": "array"
+    },
+    "valid_until_session": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Valid Until Session"
+    }
+  },
+  "required": [
+    "client_id",
+    "profile_version",
+    "archetype",
+    "effective_from_session",
+    "valid_until_session",
+    "risk_tier",
+    "horizon_months",
+    "initial_cash_paise",
+    "initial_holdings",
+    "permitted_asset_classes",
+    "excluded_issuers",
+    "excluded_sectors",
+    "min_rating_ord",
+    "max_tenor_months",
+    "max_issuer_bps",
+    "max_sector_bps",
+    "max_instrument_bps",
+    "max_growth_bps",
+    "max_lowrated_bps",
+    "max_illiquid_bps",
+    "min_liquid_bps",
+    "max_duration_milli",
+    "liquidity_coverage_sessions",
+    "scheduled_withdrawals",
+    "monthly_income_target_paise",
+    "cvar_limit_bps",
+    "cost_budget_bps_per_year",
+    "cure_window_sessions",
+    "exit_deadline_sessions",
+    "notes"
+  ],
+  "title": "ClientProfile",
+  "type": "object"
+}

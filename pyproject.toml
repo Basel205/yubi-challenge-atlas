@@ -1,0 +1,98 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "atlas"
+version = "0.1.0"
+description = "ATLAS — Autonomous Portfolio Management & Compliance System (Yubi Engineering Campus Challenge, Problem 5)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pydantic==2.14.4",
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "highspy==1.16.1",
+    "cryptography==46.0.7",
+    "z3-solver==4.16.0.0",
+    "typer==0.29.3",
+    "pyyaml==6.0.4",
+    "jinja2==3.1.6",
+    "psutil==7.2.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "hypothesis==6.170.28",
+    "pytest-xdist==3.8.0",
+    "ruff==0.17.6",
+    "mypy==1.20.2",
+    "types-pyyaml==6.0.12.20261122",
+    "types-psutil==7.2.2.20261122",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/atlas"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "W", "SIM", "RUF", "S", "ANN", "T20"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*.py" = ["T20"]
+"src/atlas/cli/*.py" = ["T20"]
+"src/atlas/core/errors.py" = ["N818"]
+"tests/**/*.py" = ["ANN", "S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+warn_unreachable = true
+warn_unused_ignores = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+markers = [
+    "unit: Unit tests for individual modules",
+    "integration: Session lifecycle and integration tests",
+    "invariants: System invariant tests (G1-G8)",
+    "property: Hypothesis property-based tests",
+    "differential: Differential compliance tests",
+    "adversarial: Rogue agent and malformed input tests",
+    "mutation: Mutation testing subsets",
+    "formal: Z3 formal proof tests",
+    "independent_verification: Independent verifier tests",
+    "multi_account: Multi-account isolation and fairness tests",
+    "determinism: Determinism and replay tests",
+    "rule_changes: Rule change and grandfathering tests",
+    "data_quality: Data quality and fallback policy tests",
+    "out_of_sample: Out-of-sample generalization tests",
+    "performance: Throughput and latency smoke tests",
+]
+
+[tool.coverage.run]
+source = ["atlas"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "@overload",
+]

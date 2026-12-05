@@ -1,0 +1,135 @@
+{
+  "$defs": {
+    "ApprovedLeg": {
+      "additionalProperties": false,
+      "description": "Single approved leg matching the evaluated basket leg (Section 5.9).",
+      "properties": {
+        "instrument_id": {
+          "title": "Instrument Id",
+          "type": "string"
+        },
+        "limit_price": {
+          "pattern": "^\\d+\\.\\d{6}$",
+          "title": "Limit Price",
+          "type": "string"
+        },
+        "quantity": {
+          "exclusiveMinimum": 0,
+          "title": "Quantity",
+          "type": "integer"
+        },
+        "side": {
+          "$ref": "#/$defs/Side"
+        }
+      },
+      "required": [
+        "instrument_id",
+        "side",
+        "quantity",
+        "limit_price"
+      ],
+      "title": "ApprovedLeg",
+      "type": "object"
+    },
+    "Side": {
+      "description": "Order side.",
+      "enum": [
+        "BUY",
+        "SELL"
+      ],
+      "title": "Side",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Gate-minted approval payload bound to account, ruleset, and snapshot (Section 5.9).",
+  "properties": {
+    "account_id": {
+      "title": "Account Id",
+      "type": "string"
+    },
+    "account_version": {
+      "minimum": 0,
+      "title": "Account Version",
+      "type": "integer"
+    },
+    "approval_id": {
+      "title": "Approval Id",
+      "type": "string"
+    },
+    "basket_id": {
+      "title": "Basket Id",
+      "type": "string"
+    },
+    "evidence_hash": {
+      "title": "Evidence Hash",
+      "type": "string"
+    },
+    "expires_session": {
+      "minimum": 0,
+      "title": "Expires Session",
+      "type": "integer"
+    },
+    "issued_session": {
+      "minimum": 0,
+      "title": "Issued Session",
+      "type": "integer"
+    },
+    "legs": {
+      "items": {
+        "$ref": "#/$defs/ApprovedLeg"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Legs",
+      "type": "array"
+    },
+    "market_snapshot_id": {
+      "title": "Market Snapshot Id",
+      "type": "string"
+    },
+    "nonce": {
+      "title": "Nonce",
+      "type": "string"
+    },
+    "reservation_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reservation Ids",
+      "type": "array"
+    },
+    "ruleset_hash": {
+      "title": "Ruleset Hash",
+      "type": "string"
+    },
+    "ruleset_id": {
+      "title": "Ruleset Id",
+      "type": "string"
+    },
+    "ruleset_version": {
+      "minimum": 1,
+      "title": "Ruleset Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "approval_id",
+    "basket_id",
+    "account_id",
+    "account_version",
+    "ruleset_id",
+    "ruleset_version",
+    "ruleset_hash",
+    "market_snapshot_id",
+    "legs",
+    "reservation_ids",
+    "nonce",
+    "issued_session",
+    "expires_session",
+    "evidence_hash"
+  ],
+  "title": "ApprovalPayload",
+  "type": "object"
+}
