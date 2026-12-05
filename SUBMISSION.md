@@ -56,8 +56,8 @@ unmanaged. Annualised time-weighted return: `atlas_cvar` 2.47 to 3.03%, `static_
 to 3.99%, `reject_all` 0.03 to 0.04%. Max drawdown: 0.08 to 0.19% versus 6.83 to 8.84%
 static. CVaR95 (21 sessions): 3 to 11 bps versus 469 to 547 bps. `reject_all` leaves 4,078
 to 4,782 breach account-sessions and 10 to 13 escalations. Out-of-sample run: 2,171 trades,
-verify PASS, counters 0. Docker (Windows host): container run 115 s, over the 90 s target;
-verify 9.9 s.
+verify PASS, counters 0. Clean-clone Docker run (Windows host): build 20 s, container 121 s
+(over the 90 s target), total 140 s within 180 s; verify 9.9 s.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 

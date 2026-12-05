@@ -104,8 +104,10 @@ their R25 windows. Three seeds give no confidence interval; every seed is listed
 
 Full sample run (`configs/sample.yaml`, seed 42): 58,792 ledger records, 931 executed baskets,
 verify 9.9 s. Out-of-sample run (`configs/out_of_sample.yaml`): 2,171 executed baskets, verify
-PASS, all counters 0. Container run on Docker Desktop (Windows, results on a named volume):
-115 s, **over the 90 s budget** of spec 12.4.
+PASS, all counters 0. `scripts/run_clean_container.sh` from a fresh clone (commit `7c628ee`, Docker
+Desktop on Windows, results on a named volume, warm base-image cache): build 19.6 s, container
+120.6 s (run, verify, report, golden MATCH), total 140.2 s. The 180 s total budget of spec 12.4
+is met; the 90 s container budget is **not**.
 
 ## Your own data
 
