@@ -1,4 +1,4 @@
-.PHONY: lint format-check typecheck schemas-check schemas test check clean
+.PHONY: lint format-check typecheck schemas-check schemas test check run run-local verify report clean
 
 lint:
 	uv run ruff check .
@@ -17,6 +17,19 @@ schemas-check:
 
 test:
 	uv run pytest
+
+run-local:
+	uv run atlas run-all --config configs/sample.yaml --out results
+
+run:
+	docker build -t atlas:local .
+	docker run --rm -v "$(CURDIR)/results:/app/results" atlas:local
+
+verify:
+	uv run atlas verify results
+
+report:
+	uv run atlas report results
 
 check: lint format-check typecheck schemas-check test
 

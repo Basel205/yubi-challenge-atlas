@@ -20,6 +20,9 @@ dependencies = [
     "psutil==7.2.2",
 ]
 
+[project.scripts]
+atlas = "atlas.cli.app:app"
+
 [dependency-groups]
 dev = [
     "pytest==9.2.0",
@@ -39,6 +42,7 @@ packages = ["src/atlas"]
 target-version = "py312"
 line-length = 100
 src = ["src", "tests", "scripts"]
+extend-exclude = ["docs/ATLAS_IMPLEMENTATION_SPEC.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "N", "W", "SIM", "RUF", "S", "ANN", "T20"]
@@ -46,7 +50,7 @@ ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/*.py" = ["T20"]
-"src/atlas/cli/*.py" = ["T20"]
+"src/atlas/cli/*.py" = ["T20", "B008"]
 "src/atlas/core/errors.py" = ["N818"]
 "tests/**/*.py" = ["ANN", "S101"]
 
