@@ -88,6 +88,7 @@ def value_account(
 
     for inst_id in sorted(state.positions):
         pos = state.positions[inst_id]
+        eff_qty = max(0, pos.quantity)
         inst = book[inst_id]
         quote = quotes_by_id.get(inst_id)
 
@@ -111,7 +112,7 @@ def value_account(
             missing_flag = True
             missing_ids.append(inst_id)
         elif quote.price_state == PriceState.STALE or age > stale_after:
-            base_val = position_value(inst, pos.quantity, quote.dirty_price)
+            base_val = position_value(inst, eff_qty, quote.dirty_price)
             stale_sessions = max(1, age - stale_after) if age > stale_after else max(1, age)
             md_bps = min(
                 stale_markdown_cap_bps,
@@ -123,7 +124,7 @@ def value_account(
             missing_flag = False
             stale_ids.append(inst_id)
         else:
-            base_val = position_value(inst, pos.quantity, quote.dirty_price)
+            base_val = position_value(inst, eff_qty, quote.dirty_price)
             val = base_val
             markdown = 0
             uncertain = False
@@ -141,7 +142,7 @@ def value_account(
         pos_vals.append(
             PositionValuation(
                 instrument_id=inst_id,
-                quantity=pos.quantity,
+                quantity=eff_qty,
                 gross_value_paise=base_val,
                 markdown_paise=markdown,
                 value_paise=val,
