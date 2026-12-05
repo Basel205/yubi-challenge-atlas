@@ -84,21 +84,24 @@ def test_numbers_reconcile_with_production_outputs(package: Path) -> None:
 
 
 def test_script_text_cannot_close_the_data_block(package: Path, tmp_path: Path) -> None:
-    """A '</script>' inside evidence text must not end the embedded JSON early."""
+    """Script-closing or comment-opening text in evidence must not escape the data block."""
     import shutil
 
     copy = tmp_path / "copy"
     shutil.copytree(package, copy)
     initial = json.loads((copy / "initial_state.json").read_text(encoding="utf-8"))
-    initial["clients"][0]["notes"] = "</script><script>alert(1)</script>"
+    hostile = "<!--<script></script><script>alert(1)</script>"
+    initial["clients"][0]["notes"] = hostile
     (copy / "initial_state.json").write_text(json.dumps(initial), encoding="utf-8")
     doc = render_report(copy)
     assert doc.count("</script>") == 2  # the data block's and the page script's
+    block = doc.split('id="atlas-data">', 1)[1].split("</script>", 1)[0]
+    assert "<" not in block
     data = _embedded(doc)
     detail = data["detail"]
     assert isinstance(detail, dict)
     first = initial["clients"][0]["client_id"]
-    assert detail[first]["notes"] == "</script><script>alert(1)</script>"
+    assert detail[first]["notes"] == hostile
 
 
 def test_missing_verification_report_is_shown_as_not_run(package: Path, tmp_path: Path) -> None:

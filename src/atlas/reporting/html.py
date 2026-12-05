@@ -21,8 +21,9 @@ def render_report(results_dir: Path | str) -> str:
     if template.count(_PLACEHOLDER) != 1:
         raise ValueError("report template must contain the data placeholder exactly once")
     payload = json.dumps(data, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
-    # Inside <script>, "</" could close the element early; "<\/" is the same JSON string.
-    payload = payload.replace("</", r"<\/")
+    # Inside <script>, "</script" closes the element and "<!--" can put the tokenizer in a state
+    # where it does not. The JSON escape for "<" is the same string and leaves no "<" in it.
+    payload = payload.replace("<", "\\u003c")
     return template.replace(_PLACEHOLDER, payload)
 
 

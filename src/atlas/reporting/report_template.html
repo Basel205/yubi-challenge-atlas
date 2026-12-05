@@ -449,9 +449,11 @@ $("#subtitle").textContent = [
   const passed = checks.filter((c) => c.status === "PASS").length;
   const ok = V.status === "PASS" && checks.length > 0;
   const notRun = V.status === "NOT_RUN" || !checks.length;
+  const gaps = (V.not_implemented || []).length;
   $("#vpill").innerHTML = (ok ? ICON.ok : notRun ? ICON.na : ICON.bad) + "<span>" +
-    (notRun ? "Not independently verified" : ok ? "Independently verified · " + passed + " of " + checks.length + " checks pass"
-      : "Verification failed · " + passed + " of " + checks.length + " checks pass") + "</span>";
+    (notRun ? "Not independently verified" : (ok ? "Independently verified · " : "Verification failed · ") +
+      passed + " of " + checks.length + " checks pass" + (gaps ? " · " + gaps + (gaps === 1 ? " gap" : " gaps") + " not checked" : "")) + "</span>";
+  $("#vpill").title = gaps ? "Not checked: " + V.not_implemented.join("; ") : "";
 })();
 
 /* ---------- KPIs ---------- */
