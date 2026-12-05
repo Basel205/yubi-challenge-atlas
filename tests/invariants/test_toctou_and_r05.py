@@ -372,3 +372,40 @@ def test_all_10_r05_toctou_checks_and_duplicate_idempotency(tmp_path: Path) -> N
     assert out[0].status == "EXECUTED"
     assert out[1].status == "DROPPED_IDEMPOTENT"
     assert live["C001"].positions["INS001"].quantity == 200
+
+
+def test_r05_payload_hash_and_reservation_checks() -> None:
+    """R05 checks (2) and (9), not asserted in the test above: edited payload, no reservation."""
+    import copy
+
+    from atlas.compliance.approvals import ApprovedBasket
+    from atlas.domain.market import MarketSnapshot
+
+    _book, acct, snap_obj, signer, basket, app_obj = _setup_fixture()
+    assert isinstance(snap_obj, MarketSnapshot)
+    assert isinstance(app_obj, ApprovedBasket)
+    exec_prices = {"INS001": q6("100.010000")}
+
+    def check(approved: ApprovedBasket, reservations: ReservationStore) -> str | None:
+        return validate_approval_r05(
+            approved=approved,
+            allocated_basket=basket,
+            account=acct,
+            active_ruleset_hash="h_rs1",
+            snapshot=snap_obj,
+            session=0,
+            verifier=signer.verifier,
+            idempotency=IdempotencyRegistry(),
+            reservations=reservations,
+            exec_prices_by_instrument=exec_prices,
+        )
+
+    # (2) A signed approval whose payload is edited afterwards (envelope unchanged).
+    tampered = copy.copy(app_obj)
+    object.__setattr__(
+        tampered, "_payload", app_obj.payload.model_copy(update={"expires_session": 99})
+    )
+    assert check(tampered, ReservationStore()) == "R05.PAYLOAD_HASH_MISMATCH"
+
+    # (9) A valid approval whose liquidity reservation does not exist.
+    assert check(app_obj, ReservationStore()) == "R05.RESERVATION_INVALID"
