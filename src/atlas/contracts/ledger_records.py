@@ -76,7 +76,11 @@ class Posting(Frozen):
 
 
 class RunHeaderPayload(Frozen):
-    """Payload for RUN_HEADER (Section 8.2)."""
+    """Payload for RUN_HEADER (Section 8.2).
+
+    Key material (``key_id``, ``public_key_hex``) is deliberately absent (ADR-0010): the run
+    key is ephemeral, so putting it in the chain would change the logical hash on every run.
+    """
 
     schema_version: AtlasInt = Field(ge=1)
     master_seed: AtlasInt
@@ -85,8 +89,6 @@ class RunHeaderPayload(Frozen):
     instrument_book_hash: NonEmptyStr
     client_set_hash: NonEmptyStr
     calendar_hash: NonEmptyStr
-    key_id: NonEmptyStr
-    public_key_hex: NonEmptyStr
     fsync_policy: Literal["every_record", "per_batch", "none"]
     num_sessions: AtlasInt = Field(ge=1)
 
@@ -323,11 +325,13 @@ class SessionClosePayload(Frozen):
 
 
 class CheckpointPayload(Frozen):
-    """Payload for CHECKPOINT (Section 8.2)."""
+    """Payload for CHECKPOINT (Section 8.2; ``key_id`` removed by ADR-0010).
+
+    The signature and ``key_id`` live only in the ``checkpoints.jsonl`` sidecar.
+    """
 
     through_seq: AtlasInt = Field(ge=1)
     through_hash: NonEmptyStr
-    key_id: NonEmptyStr
 
 
 class IncidentPayload(Frozen):

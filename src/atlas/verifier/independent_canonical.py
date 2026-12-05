@@ -49,8 +49,8 @@ def sha256_hex(value: bytes) -> str:
 
 
 def genesis_hash() -> str:
-    """Return the fixed ATLAS run genesis hash."""
-    header = {"system": "ATLAS", "schema_version": 1}
+    """Return the fixed ATLAS run genesis hash (ledger schema version 2, ADR-0010)."""
+    header = {"system": "ATLAS", "schema_version": 2}
     return sha256_hex(b"ATLAS-LEDGER-v1\x00GENESIS" + canonical_bytes(header))
 
 

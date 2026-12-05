@@ -394,7 +394,7 @@ Every record has the envelope `{seq, session, type, payload, prev_hash, hash}`. 
 
 | Type | Payload (summary) |
 |---|---|
-| `RUN_HEADER` | schema versions, master seed, config hash, ruleset hashes, instrument book hash, client set hash, calendar hash, key id and public key, fsync policy |
+| `RUN_HEADER` | schema versions, master seed, config hash, ruleset hashes, instrument book hash, client set hash, calendar hash, fsync policy (no key material, ADR-0010) |
 | `SESSION_OPEN` | session, date, snapshot id and hash |
 | `EVENT_APPLIED` | the applied `Event`, resulting account version |
 | `RULESET_ACTIVATED` | ruleset id, version, hash, effective session, per-account baseline changes |
@@ -411,7 +411,7 @@ Every record has the envelope `{seq, session, type, payload, prev_hash, hash}`. 
 | `CASE_OPENED`, `CASE_UPDATED` | case file |
 | `SETTLEMENT`, `COUPON`, `MATURITY`, `RECOVERY` | postings and receivable ids |
 | `SESSION_CLOSE` | per-account `state_hash`, trial balance totals, record count |
-| `CHECKPOINT` | seq, hash, key id (signature in the checkpoint file) |
+| `CHECKPOINT` | seq, hash (key id and signature in the checkpoint file, ADR-0010) |
 | `INCIDENT` | kind, details |
 | `RECOVERY` | torn-tail truncation details |
 

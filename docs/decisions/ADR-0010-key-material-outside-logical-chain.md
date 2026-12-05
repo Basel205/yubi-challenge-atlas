@@ -1,7 +1,7 @@
 # ADR-0010: Keep Ephemeral Key Material Out of the Logical Ledger Chain
 
 - **Date:** 2026-12-05
-- **Status:** Accepted — approved by the candidate on 2026-12-05; implementation pending
+- **Status:** Accepted — approved by the candidate on 2026-12-05; implemented 2026-12-06 (ledger `SCHEMA_VERSION` 2)
 - **Sections:** 3.4 (D6), 8.2 (`RUN_HEADER`, `CHECKPOINT` payloads, FROZEN), 8.3 (FROZEN), 9.8, 12.5
 
 ## Context

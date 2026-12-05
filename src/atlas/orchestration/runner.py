@@ -57,6 +57,7 @@ from atlas.orchestration.config import RunConfig
 from atlas.orchestration.parallel import DecisionPool
 from atlas.orchestration.session import SessionRuntimeState, run_single_session
 from atlas.simulation.engine import MarketSimulator
+from atlas.version import SCHEMA_VERSION
 
 
 @dataclass(frozen=True, slots=True)
@@ -177,7 +178,7 @@ def run_simulation(
     verifier = run_signer.verifier
     pubkey_path.write_text(verifier.public_key_pem, encoding="ascii")
 
-    genesis = genesis_hash({"system": "ATLAS", "schema_version": 1})
+    genesis = genesis_hash({"system": "ATLAS", "schema_version": SCHEMA_VERSION})
     fsync_pol = cast(FsyncPolicy, cfg.fsync_policy)
     settlement_lags = _resolve_settlement_lags(cfg.costs_liquidity_cfg)
     _inst_classes, _ = build_instrument_metadata(cfg.book)
@@ -254,15 +255,13 @@ def run_simulation(
             session=0,
             record_type=LedgerRecordType.RUN_HEADER,
             payload=RunHeaderPayload(
-                schema_version=1,
+                schema_version=SCHEMA_VERSION,
                 master_seed=cfg.master_seed,
                 config_hash=cfg.config_hash,
                 ruleset_hashes=cfg.ruleset_hashes,
                 instrument_book_hash=cfg.instrument_book_hash,
                 client_set_hash=cfg.client_set_hash,
                 calendar_hash=cfg.calendar_hash,
-                key_id=verifier.key_id,
-                public_key_hex=verifier.public_key_hex,
                 fsync_policy=fsync_pol,
                 num_sessions=cfg.num_sessions,
             ),

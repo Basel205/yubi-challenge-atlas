@@ -1,6 +1,6 @@
 # ATLAS workstream status
 
-Updated: 2026-12-05, about 22:45 IST.
+Updated: 2026-12-06 (M1 done).
 Specification: `docs/ATLAS_IMPLEMENTATION_SPEC.md` version 1.2. Section 20 (deadline scope),
 item T and ADR-0010 were approved by the candidate on 2026-12-05.
 Branch: `ws/e-hardening` (from `main` at `daeec8c`). Next steps: `docs/HANDOFF.md`.
@@ -12,7 +12,7 @@ failing lint and type checks. That is no longer true.
 
 | Workstream | Status | Evidence | Open work |
 |---|---|---|---|
-| WS-0 contracts and scaffolding | Merged | `milestone-0`; contracts, schemas, ADR-0001 to ADR-0009 | ADR-0010 (key fields out of the logical chain) approved, not yet implemented |
+| WS-0 contracts and scaffolding | Merged | `milestone-0`; contracts, schemas, ADR-0001 to ADR-0009 | ADR-0010 implemented (M1): ledger `SCHEMA_VERSION` 2, no key fields in `RUN_HEADER`/`CHECKPOINT` |
 | WS-A finance core | Merged | `milestone-2`; pricing, simulation, clients, datasets | Out-of-sample run not yet done |
 | WS-B1 compliance engine | Merged | rules, gate, approvals, headroom, state machine | Formal and mutation checks are in the Cut or Should tier (spec 20.2) |
 | WS-B2 independent reference | Merged | `milestone-3`; differential tests pass | — |
@@ -47,11 +47,22 @@ failing lint and type checks. That is no longer true.
 | `atlas verify` | PASS (V1, V3, V12), 11 s |
 | Workers 1 vs 4 (50 sessions) | Identical except key-derived `CHECKPOINT` fields (ADR-0010) |
 
+## Must items (spec 20.2, HANDOFF section 4)
+
+| Item | Status | Evidence |
+|---|---|---|
+| M1 ADR-0010 | Done | `tests/determinism/test_cli_logical_hash.py`: two CLI runs (workers 1 and 4, different ephemeral keys, 4 sessions) give byte-identical ledgers and one logical hash |
+| M2 honest counters | Pending | |
+| M3 verifier V2, V7, V8 | Pending | |
+| M4 golden hash | Pending | |
+| M5 no-hardcoded-ids, out-of-sample | Pending | |
+| M6 quick benchmark | Pending | |
+| M7 delivery | Pending | |
+
 ## Known gaps (not to be claimed in SUBMISSION.md)
 
 - `summary.json` counters `unauthorized_executions` and `unmanaged_passive_breaches`
   are not measured yet (hardcoded or never incremented).
-- The logical ledger hash differs between CLI runs until ADR-0010 is applied.
 - Container timing is not measured yet: Docker Desktop was not running.
 
 ## Candidate inputs (resolved 2026-12-05)

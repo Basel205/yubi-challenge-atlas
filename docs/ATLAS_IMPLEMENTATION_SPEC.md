@@ -1285,7 +1285,7 @@ All steps run in the main process unless noted. Within a step every collection i
 
 | Type | Payload |
 |---|---|
-| `RUN_HEADER` | `schema_version:int, master_seed:int, config_hash:str, ruleset_hashes:{version:str}, instrument_book_hash:str, client_set_hash:str, calendar_hash:str, key_id:str, public_key_hex:str, fsync_policy:str, num_sessions:int` |
+| `RUN_HEADER` | `schema_version:int, master_seed:int, config_hash:str, ruleset_hashes:{version:str}, instrument_book_hash:str, client_set_hash:str, calendar_hash:str, fsync_policy:str, num_sessions:int` (`key_id` and `public_key_hex` removed by ADR-0010; `schema_version` is 2) |
 | `SESSION_OPEN` | `date:str, snapshot_id:str, snapshot_hash:str` |
 | `EVENT_APPLIED` | `event:Event, account_id:str\|null, applied_paise:int\|null, version_after:int\|null, state_hash_after:str\|null` (`applied_paise` is set for deposits and withdrawals; a withdrawal applies `min(amount, cash)` and the shortfall is reported in the session summary) |
 | `RULESET_ACTIVATED` | `ruleset_id:str, version:int, ruleset_hash:str, baseline_changes:[{account_id, key, baseline:BigInt}], state_hash_after:{account_id:str}` |
@@ -1304,7 +1304,7 @@ All steps run in the main process unless noted. Within a step every collection i
 | `SOFT_ALERT` | `account_id, rule_id, measure:BigInt, limit:BigInt, unit:str` |
 | `CASE_OPENED`, `CASE_UPDATED` | `case:Case` |
 | `SESSION_CLOSE` | `account_hashes:{account_id:str}, trial_balance:{debits:BigInt, credits:BigInt}, records_in_session:int` |
-| `CHECKPOINT` | `through_seq:int, through_hash:str, key_id:str` |
+| `CHECKPOINT` | `through_seq:int, through_hash:str` (`key_id` removed by ADR-0010; it stays in `checkpoints.jsonl`) |
 | `INCIDENT` | `kind:str, account_id:str\|null, details:str` |
 | `WAL_RECOVERY` | `truncated_bytes:int, truncated_records:int` |
 
@@ -1313,7 +1313,7 @@ All steps run in the main process unless noted. Within a step every collection i
 ### 8.3 Approvals and keys (FROZEN)
 
 - **Minting capability.** `ApprovedBasket` can only be constructed by `compliance/approvals.mint(...)`; its constructor requires a module-private sentinel held only in that module. An AST test asserts that no other module constructs `ApprovedBasket`, and an import-graph test asserts that `agents/` cannot import `compliance.approvals`, `execution/`, `crypto/` or `ledger/writer.py`.
-- **Keys.** The run key is an ephemeral Ed25519 key from OS entropy (`crypto/keys.py`); tests inject a fixed test key. It is **never** derived from the public seed, never written to disk or logged, and has no `repr`. `key_id = sha256(public_key_raw)[:16]` (hex). The gate holds the signer; the executor and verifier hold only the public key. The public key is written to `public_key.pem` and `RUN_HEADER`.
+- **Keys.** The run key is an ephemeral Ed25519 key from OS entropy (`crypto/keys.py`); tests inject a fixed test key. It is **never** derived from the public seed, never written to disk or logged, and has no `repr`. `key_id = sha256(public_key_raw)[:16]` (hex). The gate holds the signer; the executor and verifier hold only the public key. The public key is written to `public_key.pem`; `key_id` is in `run_manifest.json` and every signature and checkpoint envelope. Neither is in the ledger chain (ADR-0010).
 - **Signing.** Approval signature over `PREFIX_APPROVAL || canonical_bytes(payload)`; stored in `signatures.jsonl` as a `SignatureEnvelope`. Checkpoints are signed over `PREFIX_CHECKPOINT || canonical_bytes({"through_seq", "through_hash"})` and stored in `checkpoints.jsonl`.
 - **Two hashes.** `logical_ledger_hash` = hash of the final ledger record (excludes signatures); `evidence_hash = sha256(logical_ledger_hash_bytes || sha256(signatures.jsonl bytes) || sha256(checkpoints.jsonl bytes))`. Determinism tests compare the logical hash across runs and workers; the evidence hash may differ between runs with different keys.
 - **Executor validation order (R05)**, each failure maps to `EXEC_REJECTED.failed_check`: (1) signature verifies; (2) `payload_hash` matches; (3) payload legs equal the allocated basket; (4) nonce unused; (5) `account_version` equals the live version; (6) `ruleset_hash` equals the active ruleset; (7) `market_snapshot_id` equals the current snapshot; (8) `issued_session <= session <= expires_session`; (9) reservations exist, are unconsumed and cover each leg quantity; (10) execution price within each leg's `limit_price`.

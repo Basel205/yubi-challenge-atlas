@@ -28,7 +28,6 @@ def create_checkpoint(
     payload = CheckpointPayload(
         through_seq=through_seq,
         through_hash=through_hash,
-        key_id=signer.key_id,
     )
     sidecar = CheckpointEntry(
         through_seq=through_seq,
