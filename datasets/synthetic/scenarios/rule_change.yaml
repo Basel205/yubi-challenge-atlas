@@ -1,0 +1,17 @@
+name: rule_change
+regime_schedule: []
+shocks: []
+events:
+  - type: RULESET_ANNOUNCED
+    event_session: 250
+    available_session: 250
+    payload:
+      version: 2
+      effective_session: 300
+      ruleset_id: RS
+  - type: RULESET_EFFECTIVE
+    event_session: 300
+    available_session: 300
+    payload:
+      version: 2
+      ruleset_id: RS

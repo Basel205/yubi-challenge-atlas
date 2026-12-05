@@ -1,0 +1,10 @@
+{
+  "notes": "Restrict portfolio strictly to AAA issuers or sovereigns, exclude ENERGY sector, cap single issuer at 1000 bps.",
+  "parsed": {
+    "excluded_sectors": [
+      "ENERGY"
+    ],
+    "max_issuer_bps": 1000,
+    "min_rating_ord": 1
+  }
+}

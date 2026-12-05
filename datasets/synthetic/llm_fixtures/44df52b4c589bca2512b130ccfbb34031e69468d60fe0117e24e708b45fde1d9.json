@@ -1,0 +1,7 @@
+{
+  "notes": "Tighten maximum modified duration to 2500 milli-years and raise minimum liquid buffer to 2000 bps.",
+  "parsed": {
+    "max_duration_milli": 2500,
+    "min_liquid_bps": 2000
+  }
+}
