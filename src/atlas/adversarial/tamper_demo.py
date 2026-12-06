@@ -1,4 +1,4 @@
-"""Tamper demonstration: forge an evidence package ten ways and show the verifier catch each.
+"""Tamper demonstration: forge an evidence package thirteen ways and show the verifier catch each.
 
 ``atlas tamper-demo`` runs a short simulation signed with a fixed demonstration key, verifies the
 clean package, then applies each tamper below to a fresh copy and verifies again. Two attackers:
@@ -7,7 +7,7 @@ clean package, then applies each tamper below to a fresh copy and verifies again
   a re-chained ledger no longer matches the signed checkpoints (V2), or an unchained file no
   longer matches its recomputation (V10, V12).
 - *insider*: holds the run key, so can re-sign approvals, recompute the chain and re-sign every
-  checkpoint. V1 to V3 then pass; the semantic checks (V3 replay, V7, V8) must catch it.
+  checkpoint. V1 to V3 then pass; the semantic checks (V3 replay, V5, V7, V8) must catch it.
 
 A tamper counts as caught only if the check it targets fails and the package as a whole fails.
 Nothing here is used by a run; it only edits copies of a package it made itself.
@@ -256,6 +256,24 @@ def _execute_without_approval(d: Path) -> None:
     _insider(d, edit)
 
 
+def _skim_a_settlement(d: Path) -> None:
+    def edit(records: list[Record]) -> None:
+        del records[_first(records, lambda r: r["type"] == "SETTLEMENT")]
+
+    _insider(d, edit)
+
+
+def _invent_cash(d: Path) -> None:
+    def edit(records: list[Record]) -> None:
+        p = _payload(records[_first(records, lambda r: r["type"] == "VALUATION")])
+        for key in ("cash_paise", "nav_paise"):
+            value = p[key]
+            assert isinstance(value, int)
+            p[key] = value + 10_000_000
+
+    _insider(d, edit)
+
+
 TAMPERS: tuple[Tamper, ...] = (
     Tamper("edit-trade", "outsider", "change a trade's quantity in the ledger", "V1", _edit_trade),
     Tamper(
@@ -327,6 +345,20 @@ TAMPERS: tuple[Tamper, ...] = (
         "mark a breached account-session COMPLIANT, then reseal",
         "V8",
         _hide_a_breach,
+    ),
+    Tamper(
+        "skim-a-settlement",
+        "insider",
+        "delete a sale's cash settlement (its postings vanish with it), then reseal",
+        "V5",
+        _skim_a_settlement,
+    ),
+    Tamper(
+        "invent-cash",
+        "insider",
+        "add 1 lakh rupees to one valuation's cash and NAV, then reseal",
+        "V5",
+        _invent_cash,
     ),
 )
 

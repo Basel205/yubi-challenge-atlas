@@ -4,9 +4,10 @@ Implemented checks: V1 (ledger chain), V2 (signed checkpoints), V3 (approvals an
 authorization), V4 (binding), V7 (suitability of executed baskets, see
 ``independent_compliance``), V8 (passive-breach detection and management, see ``passive``),
 V9 (liquidity), V10 (market and ruleset consistency), V11 (look-ahead) and V12 (summary
-consistency), and V6 scoped to postings (I1, I7, re-derived ``TXN`` and settlement postings);
-V4, V6 and V9 to V11 are in ``evidence_checks``, with their exact scope. V5 (state
-reconstruction) and the V6 identities I2 to I6 are not implemented and are reported as such in
+consistency), V6 scoped to postings (I1, I7, re-derived ``TXN`` and settlement postings) and
+V5 scoped to state reconstruction with I1 to I7 on the rebuilt accounts (see
+``state_reconstruction``); V4, V6 and V9 to V11 are in ``evidence_checks``, with their exact
+scope. What remains unchecked is listed in ``NOT_IMPLEMENTED`` and reported as such in
 ``verification_report.json``.
 
 The verifier imports nothing from ``compliance/``, ``accounting/``, ``execution/``,
@@ -34,10 +35,12 @@ from atlas.verifier.independent_compliance import verify_suitability
 from atlas.verifier.independent_crypto import PublicKey
 from atlas.verifier.passive import PassiveOutcome, verify_passive_breaches
 from atlas.verifier.results import VerificationCheck, VerificationReport, fail, pass_
+from atlas.verifier.state_reconstruction import verify_state_reconstruction
 
 NOT_IMPLEMENTED: tuple[str, ...] = (
-    "V5_STATE_RECONSTRUCTION",
-    "V6_ACCOUNTING identities I2 to I6 (need V5)",
+    "V5_STATE_RECONSTRUCTION re-pricing: valuation carrying values and marks are taken from "
+    "the VALUATION records",
+    "V7_SUITABILITY post-trade rule measures, taken from the gate's verdict",
 )
 
 # Backwards-compatible names for callers of the original module.
@@ -215,11 +218,12 @@ def _verify(root: Path) -> VerificationReport:
     }
     v12 = _verify_summary(manifest=manifest, summary=summary, records=records, recomputed=counters)
     v4 = verify_binding(records=records, rules_obj=rules_obj)
+    v5 = verify_state_reconstruction(records=records, initial_obj=initial_obj)
     v6 = verify_accounting(records=records, instruments=instruments)
     v9 = verify_liquidity(records=records, snapshots=snapshots, instruments=instruments)
     v10 = verify_market_consistency(records=records, snapshots=snapshots, rules_obj=rules_obj)
     v11 = verify_look_ahead(records=records, snapshots=snapshots)
-    checks = (v1, v2, v3.check, v4, v6, v7.check, v8.check, v9, v10, v11, v12)
+    checks = (v1, v2, v3.check, v4, v5, v6, v7.check, v8.check, v9, v10, v11, v12)
     return VerificationReport(
         "PASS" if all(c.status == "PASS" for c in checks) else "FAIL",
         checks,

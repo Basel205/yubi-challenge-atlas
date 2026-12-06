@@ -472,8 +472,9 @@ def verify_accounting(
     (holdings debit equals buy gross, cash credit equals buy net, receivables debit equals sell
     net, fees debit equals all fees and penalties, and the P&L equals sell gross minus the
     carrying value credited to holdings); every settlement posts its amount once per
-    receivable; I7 on the journal (receivables never negative). Not checked: I2 to I6 (they
-    need positions and cash rebuilt, V5), the carrying value itself and the fee schedule.
+    receivable; I7 on the journal (receivables never negative). I2 to I6 need the rebuilt
+    positions and cash and are checked by V5 (``state_reconstruction``). Not checked: the fee
+    schedule.
     """
     name = "V6_ACCOUNTING"
     try:
@@ -568,5 +569,5 @@ def _accounting(
     return pass_(
         name,
         f"{posted} posted records balance; TXN and settlement postings re-derived; "
-        "I2 to I6 not checked (need V5)",
+        "I2 to I6 checked on the rebuilt state by V5",
     )

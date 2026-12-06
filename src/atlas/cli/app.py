@@ -180,7 +180,7 @@ def tamper_demo(
     sessions: int = typer.Option(10, min=5, help="Length of the demonstration run."),
     keep: Path | None = typer.Option(None, help="Keep the clean and tampered copies here."),
 ) -> None:
-    """Forge a fresh package eleven ways and show which verifier check catches each forgery."""
+    """Forge a fresh package thirteen ways and show which verifier check catches each forgery."""
     from atlas.adversarial.tamper_demo import main as run_tamper_demo
 
     code = run_tamper_demo(sessions=sessions, keep=keep, echo=typer.echo)

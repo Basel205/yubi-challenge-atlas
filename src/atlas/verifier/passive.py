@@ -1,7 +1,7 @@
 """V8: passive breaches are detected and managed within their window (Sections 2.3, 6.6, 9.3).
 
 V8 works from the recorded ``SWEEP`` results; it does not re-run the sweep rules (that needs
-state reconstruction, V5, not implemented). Per account, in session order:
+re-running them on the V5 rebuilt state is not implemented). Per account, in session order:
 
 - **Detection.** A sweep whose ``failing`` or ``unknown`` list is non-empty must leave the
   account in ``BREACH_DETECTED``, ``CURING``, ``INFEASIBLE`` or ``ESCALATED`` in that same

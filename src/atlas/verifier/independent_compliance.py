@@ -26,9 +26,10 @@ What V7 checks, for every ``TXN``:
    measure and limit allow.
 
 What V7 does **not** check: the rule *measures* of the post-trade state (exposures, NAV, liquid
-amount) are taken from the gate's verdict, not recomputed from a reconstructed portfolio. That
-needs state reconstruction (V5), which is not implemented. Measure correctness is covered by the
-differential tests (engine versus ``compliance/reference.py``), not by the verifier.
+amount) are taken from the gate's verdict, not recomputed from a reconstructed portfolio. V5
+rebuilds the account state but does not re-price it, and V7 does not re-run the rules on it.
+Measure correctness is covered by the differential tests (engine versus
+``compliance/reference.py``), not by the verifier.
 
 ``executed_unsuitable_trades`` is the number of ``TXN`` records that fail any of 1 to 5.
 """
@@ -284,7 +285,7 @@ def verify_suitability(
         pass_(
             name,
             f"{executed} executed baskets re-derived (binding, pre-trade state, mode, "
-            "decision); post-trade measures taken from the gate (V5 not implemented); "
+            "decision); post-trade measures taken from the gate (not recomputed); "
             "executed_unsuitable_trades=0",
         ),
         0,

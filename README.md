@@ -78,7 +78,8 @@ The verifier (`src/atlas/verifier`, imports only `atlas.contracts`) implements:
 | V2 | Ed25519 checkpoint signatures; the last record is a signed checkpoint |
 | V3 | Every approval's signature, payload hash, nonce; every `TXN` covered by a single-use approval with equal legs, session window and limit prices |
 | V4 | Every executed approval bound to its basket's legs, the account version rebuilt from the ledger, the active ruleset and the session's snapshot |
-| V6 | Postings balance; `TXN` and settlement postings re-derived from the legs; receivables never negative (I2 to I6 not checked) |
+| V5 | Every account rebuilt from `initial_state.json`; every recorded state hash, session-close hash and trial balance matches; I1 to I7 hold at every close |
+| V6 | Postings balance; `TXN` and settlement postings re-derived from the legs; receivables never negative |
 | V7 | Every executed basket bound to an `APPROVE` verdict; pre-trade state equals the sweep; cure mode and gate decision re-derived |
 | V8 | Passive breaches detected and escalated within the R25 window |
 | V9 | Every liquidity clearing recomputed (pro rata, lots, cursor, minimum ticket); executions within allocations |
@@ -86,8 +87,9 @@ The verifier (`src/atlas/verifier`, imports only `atlas.contracts`) implements:
 | V11 | No quote, event, proposal or approval uses a fact published after its session |
 | V12 | Summary counters equal the recomputed counters |
 
-V5 (state reconstruction) and the V6 identities I2 to I6 are **not implemented**;
-`verification_report.json` lists them under `not_implemented`. Scope limits are in
+**Not implemented:** re-pricing valuations inside V5 (carrying values and marks come from the
+`VALUATION` records) and recomputing V7's post-trade rule measures;
+`verification_report.json` lists both under `not_implemented`. Scope limits are in
 `docs/verification_plan.md`.
 
 ### Tamper demonstration
@@ -97,12 +99,13 @@ uv run atlas tamper-demo      # about 20 s
 ```
 
 Runs a 10-session simulation signed with a fixed demonstration key, verifies it, then forges
-eleven copies and verifies each. An *outsider* without the key edits a trade, re-chains the
+thirteen copies and verifies each. An *outsider* without the key edits a trade, re-chains the
 ledger with another key, flips a signature bit, rewrites a market quote, relaxes a ruleset
 threshold, understates a counter and deletes the public key. An *insider* holding the run key
 re-signs everything after executing without an approval, replaying a trade, approving a basket
-whose post-trade state breaches R14, and hiding a breach. The insider's forgeries pass V1 and V2,
-so V3, V7 and V8 have to catch them. The command exits non-zero unless the clean copy passes and
+whose post-trade state breaches R14, hiding a breach, deleting a cash settlement and adding
+cash to a valuation. The insider's forgeries pass V1 and V2, so V3, V5, V7 and V8 have to catch
+them. The command exits non-zero unless the clean copy passes and
 every forgery fails the check it targets (`tests/adversarial/test_tamper_demo.py`).
 
 ## Tests, benchmark

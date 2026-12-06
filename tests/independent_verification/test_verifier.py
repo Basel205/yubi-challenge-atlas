@@ -427,14 +427,15 @@ def _write_snapshots(d: Path, snaps: list[dict[str, Any]]) -> None:
 def test_new_checks_pass_on_clean_evidence_and_are_not_vacuous(evidence: Path) -> None:
     report = verify_package(evidence)
     assert report.status == "PASS", report.as_dict()
-    for name in ("V4", "V6", "V9", "V10", "V11"):
+    for name in ("V4", "V5", "V6", "V9", "V10", "V11"):
         assert report.check(name).status == "PASS"
     types = [r["type"] for r in _records(evidence)]
     assert types.count("TXN") > 0 and types.count("LIQUIDITY_CLEARED") > 0
     assert types.count("SETTLEMENT") > 0
-    assert set(report.not_implemented) == {
+    assert "10 session closes match" in report.check("V5").detail
+    assert {n.split(" ", 1)[0] for n in report.not_implemented} == {
         "V5_STATE_RECONSTRUCTION",
-        "V6_ACCOUNTING identities I2 to I6 (need V5)",
+        "V7_SUITABILITY",
     }
 
 
@@ -698,3 +699,114 @@ def test_ruleset_activation_with_baseline_changes_bumps_the_account_version() ->
     versions = {"C015": 14, "C016": 3}
     _track_version(versions, activation)
     assert versions == {"C015": 15, "C016": 3}
+
+
+# V5: state reconstruction ---------------------------------------------------------------
+
+
+@pytest.mark.independent_verification
+def test_v5_detects_a_settlement_for_the_wrong_amount(evidence: Path) -> None:
+    """The settlement and both posting legs move together, so the posting still balances."""
+
+    def edit(records: list[Record]) -> None:
+        settlement = _p(_find(records, lambda r: r["type"] == "SETTLEMENT"))
+        settlement["amount_paise"] += 1
+        for entry in settlement["postings"][0]["entries"]:
+            entry["amount_paise"] += 1
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V1"] == "PASS"
+    assert status["V5"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v5_detects_a_dropped_settlement(evidence: Path) -> None:
+    def edit(records: list[Record]) -> None:
+        del records[_first(records, lambda r: r["type"] == "SETTLEMENT")]
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V1"] == "PASS"
+    assert status["V5"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v5_detects_a_valuation_with_invented_cash(evidence: Path) -> None:
+    """Cash and NAV both move by 1, so NAV = cash + holdings + receivables still holds."""
+
+    def edit(records: list[Record]) -> None:
+        valuation = _p(_find(records, lambda r: r["type"] == "VALUATION"))
+        valuation["cash_paise"] += 1
+        valuation["nav_paise"] += 1
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V5"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v5_detects_a_valuation_of_a_position_not_held(evidence: Path) -> None:
+    def edit(records: list[Record]) -> None:
+        valuation = _p(_find(records, lambda r: r["type"] == "VALUATION"))
+        valuation["positions"].append(
+            {"carrying_value_paise_after": 0, "instrument_id": "INS_GHOST", "value_paise": 0}
+        )
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V5"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v5_detects_an_edited_session_close_hash(evidence: Path) -> None:
+    def edit(records: list[Record]) -> None:
+        close = _p(_find(records, lambda r: r["type"] == "SESSION_CLOSE"))
+        first = sorted(close["account_hashes"])[0]
+        close["account_hashes"][first] = "0" * 64
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V5"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v5_detects_an_edited_state_hash(evidence: Path) -> None:
+    def edit(records: list[Record]) -> None:
+        txn = _p(_find(records, lambda r: r["type"] == "TXN"))
+        txn["state_hash_after"] = "0" * 64
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V5"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v5_detects_a_txn_that_sells_more_than_was_held(evidence: Path) -> None:
+    records = _records(evidence)
+    sells = [
+        r
+        for r in records
+        if r["type"] == "TXN" and any(leg["side"] == "SELL" for leg in _p(r)["legs"])
+    ]
+    if not sells:
+        pytest.skip("fixture has no SELL")
+
+    def edit(recs: list[Record]) -> None:
+        txn = _p(
+            _find(
+                recs,
+                lambda r: (
+                    r["type"] == "TXN" and any(leg["side"] == "SELL" for leg in _p(r)["legs"])
+                ),
+            )
+        )
+        leg = next(leg for leg in txn["legs"] if leg["side"] == "SELL")
+        leg["quantity"] += 10**9
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V5"] == "FAIL"
+
+
+@pytest.mark.independent_verification
+def test_v5_detects_an_edited_opening_balance(evidence: Path) -> None:
+    path = evidence / "initial_state.json"
+    initial = json.loads(path.read_text(encoding="utf-8"))
+    initial["clients"][0]["initial_cash_paise"] += 1
+    path.write_text(json.dumps(initial), encoding="utf-8")
+    report = verify_package(evidence)
+    assert report.check("V5").status == "FAIL"
