@@ -24,6 +24,12 @@ counts 0 unauthorized executions, 0 executed unsuitable trades and 0 unmanaged p
 breaches. Against a static policy on the same 10 seeds, `atlas_cvar` cuts max drawdown from
 8.06% to 0.49% and CVaR95 from 487 to 30 bps at a return that is not distinguishable.
 
+![Overview of the evidence report for the 500-session sample run](docs/images/report_overview.png)
+
+*The report `make run` writes (`benchmarks/results/sample_report.html`): book value, accounts
+in breach and share invested over the two years, with the verifier result and the safety
+counters at the top.*
+
 ## One command
 
 ```sh
@@ -81,6 +87,35 @@ the verifier's checks and gaps, and the run's hashes. Open it in any browser; it
 network requests.
 `scripts/run_clean_container.sh` clones a commit into a temporary directory, builds, runs and
 prints the timings.
+
+## Architecture
+
+```mermaid
+flowchart TB
+  subgraph S1["Each session"]
+    direction LR
+    IN["Inputs<br/>clients, instruments,<br/>scenario, rulesets"] --> SIM["Market snapshot and<br/>client events<br/>simulation/, clients/"] --> ST["Account state<br/>changed only by applying<br/>committed ledger records"]
+  end
+  subgraph S2["Agents: propose only, in parallel per account"]
+    direction LR
+    A1["Profiling, allocation<br/>(CVaR LP, HiGHS), risk,<br/>rebalancing, withdrawal funding"] --> BUS[["Permissioned<br/>message bus"]]
+    A2["Cure planner<br/>(accounts in breach)"] --> BUS
+  end
+  subgraph S3["Single writer, sorted order"]
+    direction LR
+    PF["Prefilter"] --> LC["Liquidity clearing<br/>pro rata"] --> G["Compliance gate<br/>25 rules, signs<br/>Ed25519 approval"] --> X["Executor<br/>re-checks approval"] --> L[("Hash-chained ledger<br/>SHA-256, fsync")]
+  end
+  subgraph S4["Evidence"]
+    direction LR
+    V["Independent verifier<br/>V1 to V12, imports<br/>no run code"] --> R["report.html"]
+  end
+  S1 --> S2 --> S3 --> S4
+```
+
+Agents cannot write state or execute; they only send proposals over the bus. The gate is the
+only component that signs approvals, and the executor is the only one that writes the ledger.
+Account state changes only by applying committed ledger records, so live state always equals a
+replay of the ledger. The verifier reads the evidence package and nothing else.
 
 ## Session lifecycle (spec 8.1)
 
