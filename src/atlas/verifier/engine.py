@@ -5,7 +5,7 @@ authorization), V4 (binding), V7 (suitability of executed baskets, see
 ``independent_compliance``), V8 (passive-breach detection and management, see ``passive``),
 V9 (liquidity), V10 (market and ruleset consistency), V11 (look-ahead) and V12 (summary
 consistency), V6 scoped to postings (I1, I7, re-derived ``TXN`` and settlement postings) and
-V5 scoped to state reconstruction with I1 to I7 on the rebuilt accounts (see
+V5 scoped to state reconstruction, fresh-quote re-pricing and I1 to I7 on the rebuilt accounts (see
 ``state_reconstruction``); V4, V6 and V9 to V11 are in ``evidence_checks``, with their exact
 scope. What remains unchecked is listed in ``NOT_IMPLEMENTED`` and reported as such in
 ``verification_report.json``.
@@ -38,8 +38,8 @@ from atlas.verifier.results import VerificationCheck, VerificationReport, fail, 
 from atlas.verifier.state_reconstruction import verify_state_reconstruction
 
 NOT_IMPLEMENTED: tuple[str, ...] = (
-    "V5_STATE_RECONSTRUCTION re-pricing: valuation carrying values and marks are taken from "
-    "the VALUATION records",
+    "V5_STATE_RECONSTRUCTION positions valued on a stale, missing or invalid quote: their "
+    "markdown is taken from the VALUATION record",
     "V7_SUITABILITY post-trade rule measures, taken from the gate's verdict",
 )
 
@@ -218,7 +218,7 @@ def _verify(root: Path) -> VerificationReport:
     }
     v12 = _verify_summary(manifest=manifest, summary=summary, records=records, recomputed=counters)
     v4 = verify_binding(records=records, rules_obj=rules_obj)
-    v5 = verify_state_reconstruction(records=records, initial_obj=initial_obj)
+    v5 = verify_state_reconstruction(records=records, initial_obj=initial_obj, snapshots=snapshots)
     v6 = verify_accounting(records=records, instruments=instruments)
     v9 = verify_liquidity(records=records, snapshots=snapshots, instruments=instruments)
     v10 = verify_market_consistency(records=records, snapshots=snapshots, rules_obj=rules_obj)

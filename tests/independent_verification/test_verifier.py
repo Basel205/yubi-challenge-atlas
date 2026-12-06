@@ -28,6 +28,7 @@ from atlas.verifier.engine import _load_records as _load_ledger
 from atlas.verifier.evidence_checks import load_snapshots, snapshot_hash, verify_look_ahead
 from atlas.verifier.independent_canonical import canonical_bytes, genesis_hash, record_hash
 from atlas.verifier.independent_compliance import verdict_evidence_hash
+from atlas.verifier.state_reconstruction import verify_state_reconstruction
 
 _SEED = bytes(range(32))
 Record = dict[str, object]
@@ -834,3 +835,40 @@ def test_v5_fails_closed_on_malformed_opening_state(
     assert report.status == "FAIL"
     failed = {c.name.split("_", 1)[0] for c in report.checks if c.status == "FAIL"}
     assert failed & {"V0", "V5"}, report.as_dict()
+
+
+@pytest.mark.independent_verification
+def test_v5_detects_a_valuation_that_does_not_use_the_published_price(evidence: Path) -> None:
+    """One position marked 1 paisa high, with holdings, NAV and the mark posting kept consistent."""
+
+    def edit(records: list[Record]) -> None:
+        val = _p(_find(records, lambda r: r["type"] == "VALUATION" and _p(r)["positions"]))
+        pos = val["positions"][0]
+        pos["value_paise"] += 1
+        pos["carrying_value_paise_after"] += 1
+        val["holdings_value_paise"] += 1
+        val["nav_paise"] += 1
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V5"] == "FAIL"
+    detail = verify_package(evidence).check("V5").detail
+    assert "at the published price are worth" in detail
+
+
+@pytest.mark.independent_verification
+def test_v5_takes_stale_quotes_from_the_record_and_says_so(evidence: Path) -> None:
+    """A quote marked STALE is not re-priced; the detail counts it as taken from the record."""
+    snaps = _snapshots(evidence)
+    records = _records(evidence)
+    val = _find(records, lambda r: r["type"] == "VALUATION" and _p(r)["positions"])
+    iid = _p(val)["positions"][0]["instrument_id"]
+    snap = next(s for s in snaps if s["session"] == val["session"])
+    quote = next(q for q in snap["quotes"] if q["instrument_id"] == iid)
+    quote["price_state"] = "STALE"
+    initial = json.loads((evidence / "initial_state.json").read_text(encoding="utf-8"))
+    check = verify_state_reconstruction(
+        records=_load_ledger(evidence / "ledger.jsonl"), initial_obj=initial, snapshots=snaps
+    )
+    assert check.status == "PASS"
+    assert "re-priced" in check.detail
+    assert ", 0 on stale" not in check.detail

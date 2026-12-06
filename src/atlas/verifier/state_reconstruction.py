@@ -12,19 +12,26 @@ equal ``initial_hashes``), it applies ``EVENT_APPLIED``, ``RULESET_ACTIVATED``,
 * identities I1 to I7 on every rebuilt account at every ``SESSION_CLOSE`` (I2 against the
   journal, since the verifier does not re-price), and the close's system trial balance;
 * each settlement against a receivable the account holds, for its exact amount; each sell
-  against a position the account holds; each valuation's cash, receivables and NAV against
-  the rebuilt state.
+  against a position the account holds; each valuation's cash, receivables, set of positions
+  and NAV against the rebuilt state;
+* re-pricing: each valued position whose quote in that session's published snapshot is
+  ``FRESH`` and priced in that session is re-valued from the rebuilt quantity and the dirty
+  price with the verifier's own formula (``evidence_checks._value_paise``, the one V6 uses);
+  its value and new carrying value must equal the recorded ones.
 
-Taken from the records, not recomputed: amounts that need prices or schedules (``TXN`` leg
-values, which V6 re-derives; valuation carrying values and marks; coupon and maturity cash).
+Taken from the records, not recomputed: positions valued from a stale, missing or invalid
+quote (their markdown follows the configured data-quality policy, which the verifier does not
+re-implement), ``TXN`` leg values (V6 re-derives them), and coupon and maturity cash.
 """
 
 import hashlib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Any, cast
 
 from atlas.contracts.ledger_records import LedgerRecord, LedgerRecordType
+from atlas.verifier.evidence_checks import _value_paise
 from atlas.verifier.independent_canonical import canonical_bytes
 from atlas.verifier.results import VerificationCheck, fail, pass_
 
@@ -226,7 +233,46 @@ def _transition(acct: _Account, p: Mapping[str, Any], session: int) -> None:
         acct.infeasible_streak = 0
 
 
-def _valuation(acct: _Account, p: Mapping[str, Any]) -> None:
+@dataclass(slots=True)
+class _Pricing:
+    """Published quotes by session and instrument, and what re-pricing covered."""
+
+    quotes: dict[int, dict[str, Mapping[str, Any]]]
+    instruments: Mapping[str, Mapping[str, Any]]
+    repriced: int = 0
+    from_record: int = 0
+
+    def reprice(self, acct: _Account, session: int, entries: list[Any]) -> None:
+        quotes = self.quotes.get(session, {})
+        for entry in entries:
+            iid = str(entry["instrument_id"])
+            quote = quotes.get(iid)
+            if (
+                quote is None
+                or quote.get("price_state") != "FRESH"
+                or quote.get("dirty_price") is None
+                or int(quote["price_as_of_session"]) != session
+            ):
+                self.from_record += 1
+                continue
+            qty = max(0, acct.positions[iid][0])
+            value = _value_paise(
+                dict(self.instruments[iid]), qty, Decimal(str(quote["dirty_price"]))
+            )
+            if (int(entry["value_paise"]), int(entry["carrying_value_paise_after"])) != (
+                value,
+                value,
+            ):
+                raise _MismatchError(
+                    f"{acct.account_id} values {iid} at {entry['value_paise']}, but {qty} units "
+                    f"at the published price are worth {value}"
+                )
+            self.repriced += 1
+
+
+def _valuation(
+    acct: _Account, p: Mapping[str, Any], session: int, pricing: _Pricing | None
+) -> None:
     cash, recv = int(p["cash_paise"]), int(p["receivables_paise"])
     if cash != acct.cash:
         raise _MismatchError(
@@ -248,6 +294,8 @@ def _valuation(acct: _Account, p: Mapping[str, Any]) -> None:
         )
     if int(p["holdings_value_paise"]) != sum(int(e["value_paise"]) for e in entries):
         raise _MismatchError(f"{acct.account_id} holdings value is not the sum of its positions")
+    if pricing is not None:
+        pricing.reprice(acct, session, entries)
     for entry in entries:
         acct.positions[str(entry["instrument_id"])][1] = int(entry["carrying_value_paise_after"])
     if p.get("mark_posting") is not None:
@@ -342,12 +390,26 @@ def _identities(acct: _Account) -> str | None:
 
 
 def verify_state_reconstruction(
-    *, records: list[LedgerRecord], initial_obj: object
+    *,
+    records: list[LedgerRecord],
+    initial_obj: object,
+    snapshots: list[dict[str, Any]] | None = None,
 ) -> VerificationCheck:
-    """V5 (scoped), see the module docstring."""
+    """V5 (scoped), see the module docstring. Without ``snapshots`` nothing is re-priced."""
     at: list[int] = []
     try:
-        return _reconstruct(records, initial_obj, at)
+        pricing = None
+        if snapshots is not None:
+            if not isinstance(initial_obj, dict):
+                raise TypeError("initial_state.json is not an object")
+            pricing = _Pricing(
+                quotes={
+                    int(s["session"]): {str(q["instrument_id"]): q for q in s["quotes"]}
+                    for s in snapshots
+                },
+                instruments=dict(initial_obj["instruments"]["instruments"]),
+            )
+        return _reconstruct(records, initial_obj, at, pricing)
     except _MismatchError as exc:
         return fail(_NAME, str(exc), at[-1] if at else None)
     except (KeyError, TypeError, ValueError, AttributeError, ArithmeticError, IndexError) as exc:
@@ -370,7 +432,7 @@ _ACCOUNT_RECORDS = frozenset(
 
 
 def _reconstruct(
-    records: list[LedgerRecord], initial_obj: object, at: list[int]
+    records: list[LedgerRecord], initial_obj: object, at: list[int], pricing: _Pricing | None
 ) -> VerificationCheck:
     if not isinstance(initial_obj, dict):
         raise TypeError("initial_state.json is not an object")
@@ -438,7 +500,7 @@ def _reconstruct(
         if kind == LedgerRecordType.EVENT_APPLIED:
             _event(acct, p)
         elif kind == LedgerRecordType.VALUATION:
-            _valuation(acct, p)
+            _valuation(acct, p, rec.session, pricing)
         elif kind == LedgerRecordType.SWEEP:
             _sweep(acct, p, rec.session)
         elif kind == LedgerRecordType.STATE_TRANSITION:
@@ -455,8 +517,15 @@ def _reconstruct(
     at.clear()
     if closes == 0:
         return fail(_NAME, "no session close to compare against")
+    priced = (
+        f"; {pricing.repriced} position valuations re-priced from fresh quotes, "
+        f"{pricing.from_record} on stale or missing quotes taken from the records"
+        if pricing is not None
+        else ""
+    )
     return pass_(
         _NAME,
         f"{len(accounts)} accounts rebuilt from initial_state.json; {hashes} state hashes and "
-        f"{closes} session closes match; I1 to I7 and the trial balance hold at every close",
+        f"{closes} session closes match; I1 to I7 and the trial balance hold at every close"
+        + priced,
     )
