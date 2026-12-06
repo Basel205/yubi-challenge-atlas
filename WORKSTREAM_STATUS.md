@@ -1,7 +1,8 @@
 # ATLAS workstream status
 
 Updated: 2026-12-06 about 07:00 IST (M1 to M6 done; M7 pending candidate review; X1 to X5 and
-S1 to S3 done; SUBMISSION.md edits proposed, not applied).
+S1 to S3 done; SUBMISSION.md updated for V5, mutation testing and the
+re-measured container timing, approved by the candidate).
 Specification: `docs/ATLAS_IMPLEMENTATION_SPEC.md` version 1.2. Section 20 (deadline scope),
 item T and ADR-0010 were approved by the candidate on 2026-12-05.
 Branch: `ws/e-hardening` (from `main` at `daeec8c`). Next steps: `docs/HANDOFF.md`.

@@ -50,8 +50,10 @@ ratio-rule model that acceptance implies `10000*E <= L*N + b` (b: grandfather ba
 that the 128-bit cross-multiplication is exact; five deliberately broken models are caught.
 The spec's F1 without `b` is false under grandfathering (Z3 counterexample, logged as a spec
 gap). The verifier also recomputes every liquidity clearing, snapshot and ruleset hash, approval
-binding, look-ahead and transaction postings (V4, V6 scoped, V9 to V11). Not done: Z3 F2 to
-F8, mutation testing, verifier V5 (state reconstruction) and accounting identities I2 to I6.
+binding, look-ahead and transaction postings (V4, V6 scoped, V9 to V11), and rebuilds every
+account from the opening state (V5): every state hash matches, positions on fresh quotes are
+re-priced, and identities I1 to I7 hold at each close. Mutation testing: 1,049 mutants over 21
+modules, 0 survivors (175 labelled equivalent, raw score 83.3%). Not done: Z3 F2 to F8.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
@@ -63,8 +65,8 @@ static. CVaR95 (21 sessions): 3 to 11 bps versus 469 to 547 bps. `reject_all` le
 to 4,782 breach account-sessions and 10 to 13 escalations. Rogue-agent ablation (500
 sessions): 3,711 illegal baskets; with the gate, 0 executed; a gate-off sandbox
 counterfactual shows 3,283 would have breached a rule. Out-of-sample run: 2,171 trades,
-verify PASS, counters 0. Clean-clone Docker run (Windows host): build 20 s, container 121 s
-(over the 90 s target), total 140 s within 180 s; verify 9.9 s.
+verify PASS, counters 0. Clean-clone Docker run (Windows host): build 25 s, container 136 s
+(over the 90 s target), total 161 s within 180 s; verify 11.8 s.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
