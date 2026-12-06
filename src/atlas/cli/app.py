@@ -22,6 +22,7 @@ from atlas.evaluation.stress import STRESS_SCENARIOS, run_stress, write_stress_s
 from atlas.orchestration.config import load_run_config
 from atlas.orchestration.runner import run_simulation
 from atlas.reporting import write_report
+from atlas.reporting.dashboard import write_dashboard
 from atlas.verifier import verify_package
 
 app = typer.Typer(help="ATLAS: autonomous portfolio management and compliance simulation")
@@ -134,6 +135,15 @@ def verify(results_dir: Path = typer.Argument(..., exists=True)) -> None:
 def report(results_dir: Path = typer.Argument(..., exists=True)) -> None:
     """Generate a self-contained local HTML evidence report."""
     typer.echo(write_report(results_dir))
+
+
+@app.command()
+def dashboard(
+    results: Path = typer.Option(Path("benchmarks/results"), exists=True, file_okay=False),
+    out: Path = typer.Option(Path("benchmarks/results/dashboard.html")),
+) -> None:
+    """Build the offline evidence dashboard from the benchmark result files."""
+    typer.echo(write_dashboard(results, out))
 
 
 @app.command()

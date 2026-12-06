@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>ATLAS evidence dashboard</title>
+<style>
+:root {
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #898781;
+  --grid: #e1e0d9; --base: #c3c2b7; --hover: #f1f0eb;
+  --s1: #2a78d6; --s1-fill: rgba(42,120,214,.14); --ref: #898781;
+  --good: #0ca30c; --warn: #fab219; --serious: #ec835a; --critical: #d03b3b; --neutral: #a8a69e;
+  --c-reject: #a8a69e; --c-static: #d9822b; --c-mv: #1f9e89; --c-cvar: #2a78d6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #121211; --surface: #1a1a19; --ink: #f2f1ed; --ink-2: #b9b7b0; --ink-3: #85837c;
+    --grid: #2e2d2a; --base: #4a4944; --hover: #23221f;
+    --s1: #3987e5; --s1-fill: rgba(57,135,229,.20); --ref: #85837c;
+    --good: #2fb52f; --warn: #f5b82e; --serious: #ef9068; --critical: #e25a5a; --neutral: #6e6c66;
+    --c-reject: #85837c; --c-static: #e8964a; --c-mv: #35b9a2; --c-cvar: #3987e5;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+.num, td.n, th.n { font-variant-numeric: tabular-nums; }
+code, .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 12.5px; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+header.top { border-bottom: 1px solid var(--grid); background: var(--surface); position: sticky; top: 0; z-index: 10; }
+header.top .wrap { display: flex; align-items: center; gap: 24px; min-height: 52px; flex-wrap: wrap; }
+.brand { font-weight: 650; letter-spacing: .04em; font-size: 13px; }
+.brand span { color: var(--ink-3); font-weight: 400; letter-spacing: 0; margin-left: 6px; }
+nav.sections { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+nav.sections a { color: var(--ink-2); text-decoration: none; padding: 6px 10px; border-radius: 4px; font-size: 13px; }
+nav.sections a:hover { background: var(--hover); color: var(--ink); }
+.intro { padding: 28px 0 8px; }
+.intro h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; letter-spacing: -.01em; }
+.intro p { margin: 0; color: var(--ink-2); max-width: 760px; }
+section { padding: 22px 0 8px; scroll-margin-top: 60px; }
+section > h2 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+section > p.lede { margin: 0 0 14px; color: var(--ink-2); font-size: 13px; max-width: 780px; }
+.panel { background: var(--surface); border: 1px solid var(--grid); border-radius: 6px; }
+.panel + .panel, .grid2 + .panel, .panel + .grid2 { margin-top: 16px; }
+.hero { display: grid; grid-template-columns: 1.35fr 1fr; }
+.hero .zero-block { padding: 20px 22px 18px; border-right: 1px solid var(--grid); }
+.hero .label { color: var(--ink-2); font-size: 12.5px; }
+.zeros-big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
+.zt { border: 1px solid var(--grid); border-radius: 6px; padding: 10px 12px 12px; background: var(--page); }
+.zt .v { font-size: 44px; line-height: 1.05; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.zt .v.ok { color: var(--good); } .zt .v.bad { color: var(--critical); } .zt .v.na { color: var(--ink-3); font-size: 22px; padding: 10px 0 9px; }
+.zt .l { color: var(--ink-2); font-size: 12.5px; margin-top: 4px; }
+.hero .facts { padding: 16px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; align-content: start; }
+.fact .l { color: var(--ink-2); font-size: 12.5px; }
+.fact .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.fact .s { color: var(--ink-3); font-size: 12px; }
+.chart-block { padding: 14px 16px 10px; }
+.chart-block + .chart-block { border-top: 1px solid var(--grid); }
+.chart-head { display: flex; align-items: baseline; gap: 12px 16px; flex-wrap: wrap; margin-bottom: 6px; }
+.chart-head h3 { font-size: 13.5px; font-weight: 600; margin: 0; }
+.chart-head .note { color: var(--ink-3); font-size: 12.5px; }
+.legend { display: flex; gap: 14px; margin-left: auto; font-size: 12.5px; color: var(--ink-2); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
+.legend i.ln { width: 14px; height: 0; border-top: 2px solid; border-radius: 0; vertical-align: middle; }
+.legend i.dash { border-top-style: dashed; }
+svg.c { display: block; width: 100%; height: auto; overflow: visible; }
+svg.c text { fill: var(--ink-3); font-size: 11px; font-family: inherit; }
+svg.c text.lab { fill: var(--ink-2); font-size: 12px; }
+svg.c text.val { fill: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; }
+svg.c .gl { stroke: var(--grid); stroke-width: 1; }
+svg.c .bl { stroke: var(--base); stroke-width: 1; }
+svg.c .zero { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
+svg.c g.row:hover rect.hov { fill: var(--hover); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+.grid3 > div { border-right: 1px solid var(--grid); }
+.grid3 > div:last-child { border-right: 0; }
+.forest { display: grid; grid-template-columns: repeat(3, 1fr); }
+.forest > div { padding: 12px 14px 8px; border-right: 1px solid var(--grid); border-bottom: 1px solid var(--grid); }
+.forest > div:nth-child(3n) { border-right: 0; }
+.forest h4 { margin: 0; font-size: 13px; font-weight: 600; }
+.forest .dir { color: var(--ink-3); font-size: 12px; }
+.bars { padding: 4px 16px 14px; }
+.bar-row { display: grid; grid-template-columns: 150px 1fr 64px; align-items: center; gap: 10px; padding: 3px 0; font-size: 13px; }
+.bar-row .name { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-row .name b { color: var(--ink); font-weight: 600; margin-right: 6px; }
+.bar-row .track { height: 12px; }
+.bar-row .fill { height: 12px; background: var(--s1); border-radius: 0 3px 3px 0; min-width: 2px; }
+.bar-row .fill.bad { background: var(--critical); }
+.bar-row .fill.neg { background: var(--critical); }
+.bar-row:hover .fill { filter: brightness(1.12); }
+.bar-row .v { text-align: right; font-variant-numeric: tabular-nums; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+th { color: var(--ink-2); font-weight: 500; font-size: 12.5px; }
+td.n, th.n { text-align: right; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { box-shadow: inset 0 0 0 9999px rgba(127,127,127,.06); }
+.scroll { overflow-x: auto; }
+.heat th, .heat td { padding: 7px 7px; }
+.heat td.h { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.heat th { white-space: normal; vertical-align: bottom; line-height: 1.25; }
+.heat td:first-child { font-weight: 500; white-space: nowrap; }
+.sev { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 500; font-size: 12.5px; }
+.sev.ok { color: var(--good); } .sev.bad { color: var(--critical); } .sev.na { color: var(--ink-3); }
+.muted { color: var(--ink-3); }
+.ex { font-weight: 650; }
+.tagline { display: inline-block; font-size: 11.5px; color: var(--ink-2); border: 1px solid var(--grid); border-radius: 999px; padding: 0 7px; margin-left: 6px; white-space: nowrap; }
+.repro { padding: 9px 16px; border-top: 1px solid var(--grid); color: var(--ink-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.repro code { background: var(--hover); padding: 1px 5px; border-radius: 3px; }
+.missing { padding: 16px; color: var(--ink-2); font-size: 13px; display: flex; gap: 10px; align-items: flex-start; }
+.missing code { background: var(--hover); padding: 1px 5px; border-radius: 3px; }
+.hero .facts.facts4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.foot { color: var(--ink-3); font-size: 12px; padding: 0 16px 12px; }
+.seg { display: inline-flex; border: 1px solid var(--grid); border-radius: 4px; overflow: hidden; flex-wrap: wrap; }
+.seg button { font: inherit; font-size: 12.5px; border: 0; background: transparent; color: var(--ink-2); padding: 4px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--grid); }
+.seg button[aria-pressed="true"] { background: var(--hover); color: var(--ink); font-weight: 500; }
+footer { color: var(--ink-3); font-size: 12px; padding: 28px 0 40px; }
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero .zero-block { border-right: 0; border-bottom: 1px solid var(--grid); }
+  .grid2 { grid-template-columns: 1fr; }
+  .grid3 { grid-template-columns: 1fr; }
+  .grid3 > div { border-right: 0; border-bottom: 1px solid var(--grid); }
+  .grid3 > div:last-child { border-bottom: 0; }
+  .forest { grid-template-columns: 1fr 1fr; }
+  .forest > div:nth-child(3n) { border-right: 1px solid var(--grid); }
+  .forest > div:nth-child(2n) { border-right: 0; }
+  nav.sections { display: none; }
+}
+@media (max-width: 600px) {
+  .wrap { padding: 0 16px; }
+  .zt .v { font-size: 34px; }
+  .zeros-big { gap: 8px; }
+  .zt { padding: 8px 9px 10px; }
+  .hero .facts, .hero .facts.facts4 { grid-template-columns: 1fr 1fr; }
+  .forest { grid-template-columns: 1fr; }
+  .forest > div { border-right: 0 !important; }
+  .bar-row { grid-template-columns: 110px 1fr 54px; }
+}
+@media print {
+  header.top { position: static; }
+  nav.sections { display: none; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">ATLAS<span>Evidence dashboard</span></div>
+  <nav class="sections" aria-label="Sections">
+    <a href="#stress">Stress</a><a href="#seeds">Seeds</a><a href="#deltas">Deltas</a><a href="#ablation">Ablation</a><a href="#perf">Performance</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>ATLAS evidence dashboard</h1>
+    <p>Every figure on this page is read from a committed benchmark result file. Each section names the command that produced its file. A file that was not produced is shown as missing, never as zero.</p>
+  </div>
+
+  <section id="overview"><div class="panel hero" id="hero"></div></section>
+
+  <section id="stress">
+    <h2>Stress matrix</h2>
+    <p class="lede">Each shipped scenario runs alone through the full system, then the independent verifier re-derives every claim from the evidence. Cell shading is relative within each column: darker means larger.</p>
+    <div id="stress-body"></div>
+  </section>
+
+  <section id="seeds">
+    <h2>Seed statistics</h2>
+    <p class="lede" id="seeds-lede">Mean over seeds per strategy. The thick whisker is the bootstrap confidence interval of the mean; the faint line spans the lowest and highest seed.</p>
+    <div id="seeds-body"></div>
+  </section>
+
+  <section id="deltas">
+    <h2>Paired deltas: atlas_cvar minus each baseline</h2>
+    <p class="lede">Per-seed differences on the same market path. Bold rows have a confidence interval that excludes zero. Wins count the seeds on which atlas_cvar was better in the metric's direction.</p>
+    <div id="deltas-body"></div>
+  </section>
+
+  <section id="ablation">
+    <h2>Rogue-agent ablation</h2>
+    <p class="lede">A deliberately rogue allocator proposes rule-breaking baskets. With the gate off, the sandbox counterfactual executes them; with the gate on, the real run executes none.</p>
+    <div id="ablation-body"></div>
+  </section>
+
+  <section id="perf">
+    <h2>Performance and worker scaling</h2>
+    <p class="lede">One run per worker count with stage timers. The logical ledger hash must not change with the worker count.</p>
+    <div id="perf-body"></div>
+  </section>
+
+  <footer>Generated offline from the files in benchmarks/results. The page makes no network requests.</footer>
+</main>
+
+<script type="application/json" id="atlas-data">/*__ATLAS_DATA__*/</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("atlas-data").textContent);
+const $ = (s, el) => (el || document).querySelector(s);
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isNum = (v) => typeof v === "number" && isFinite(v);
+const get = (o, path) => path.split(".").reduce((a, k) => (a != null && typeof a === "object" ? a[k] : undefined), o);
+const int = (v) => isNum(v) ? Number(v).toLocaleString("en-IN") : "–";
+function fix(v, d) {
+  if (!isNum(v)) return "–";
+  const s = Math.abs(v).toFixed(d == null ? 2 : d);
+  return (v < 0 && Number(s) !== 0 ? "−" : "") + s;
+}
+const human = (s) => String(s || "").toLowerCase().replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+const ICON = {
+  ok: '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--good)"/><path d="M4.8 8.2l2.1 2.1 4.3-4.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  bad: '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--critical)"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  na: '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="var(--ink-3)" stroke-width="1.6"/><path d="M5 8h6" stroke="var(--ink-3)" stroke-width="1.6" stroke-linecap="round"/></svg>',
+};
+const status = (s) => s === "PASS" ? '<span class="sev ok">' + ICON.ok + "Pass</span>" : s == null ? '<span class="sev na">' + ICON.na + "Not run</span>" : '<span class="sev bad">' + ICON.bad + esc(human(s)) + "</span>";
+function repro(doc) {
+  const cmd = doc && doc.header && doc.header.command;
+  return '<div class="repro">Reproduce: ' + (cmd ? "<code>" + esc(cmd) + "</code>" : '<span class="muted">command not recorded in file</span>') + "</div>";
+}
+function missing(file, cmd) {
+  return '<div class="panel missing">' + ICON.na + "<div><b>Not produced in this build.</b> <code>benchmarks/results/" + esc(file) +
+    "</code> is not in this folder, so this section shows no numbers." + (cmd ? " It is written by <code>" + esc(cmd) + "</code>." : "") + "</div></div>";
+}
+function niceTicks(lo, hi, count) {
+  if (hi === lo) { lo -= 1; hi += 1; }
+  const span = hi - lo, raw = span / count, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => span / s <= count) || 10 * mag;
+  const start = Math.floor(lo / step) * step, out = [];
+  for (let v = start; v <= hi + step * 0.5; v += step) out.push(Math.round(v * 1e6) / 1e6);
+  return out;
+}
+const tickFmt = (t) => { const a = Math.abs(t); return a >= 1000 ? int(t) : a >= 10 ? fix(t, 0) : a >= 1 ? fix(t, 1) : fix(t, 2); };
+function bars(rows, opts) {
+  opts = opts || {};
+  const vals = rows.map((r) => r.v).filter(isNum);
+  const max = Math.max(1e-9, ...vals.map(Math.abs));
+  return '<div class="bars">' + rows.map((r) => '<div class="bar-row" title="' + esc(r.name + ": " + (isNum(r.v) ? r.v : "not in file")) + '"><div class="name">' + (r.b ? "<b>" + esc(r.b) + "</b>" : "") + esc(r.name) +
+    '</div><div class="track">' + (isNum(r.v) ? '<div class="fill' + (opts.bad || r.v < 0 ? " bad" : "") + '" style="width:' + (100 * Math.abs(r.v) / max).toFixed(1) + '%"></div>' : "") +
+    '</div><div class="v">' + (isNum(r.v) ? (opts.fmt || int)(r.v) : "–") + "</div></div>").join("") + "</div>";
+}
+const STRAT = {
+  reject_all: {c: "--c-reject", l: "reject_all"}, static_policy: {c: "--c-static", l: "static_policy"},
+  atlas_mv: {c: "--c-mv", l: "atlas_mv"}, atlas_cvar: {c: "--c-cvar", l: "atlas_cvar"},
+};
+const STRAT_ORDER = ["reject_all", "static_policy", "atlas_mv", "atlas_cvar"];
+const stratColor = (s) => "var(" + (STRAT[s] ? STRAT[s].c : "--neutral") + ")";
+const sortStrats = (list) => list.slice().sort((a, b) => {
+  const x = STRAT_ORDER.indexOf(a), y = STRAT_ORDER.indexOf(b);
+  return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) || (a < b ? -1 : 1);
+});
+const METRIC_LABEL = {
+  "aggregate.annualised_return_pct": "Annualised return, %", "aggregate.sharpe": "Sharpe ratio", "aggregate.sortino": "Sortino ratio",
+  "aggregate.volatility_pct": "Volatility, %", "aggregate.max_drawdown_pct": "Max drawdown, %", "aggregate.cvar95_21s_bps": "CVaR 95%, 21 sessions, bps",
+  "median_client_return_pct": "Median client return, %", "bottom_decile_client_return_pct": "Bottom-decile client return, %",
+  "worst_client_drawdown_pct": "Worst client drawdown, %", "cost_drag_bps_per_year": "Cost drag, bps per year",
+  "passive_breach_sessions": "Breach account-sessions", "withdrawal_shortfall_count": "Withdrawal shortfalls",
+  "announced_withdrawal_shortfall_count": "Announced withdrawal shortfalls",
+};
+const LIVE = {};
+let liveN = 0;
+function slot(draw) { const id = "lv" + (liveN++); LIVE[id] = draw; return '<div class="live" id="' + id + '"></div>'; }
+function mountLive() {
+  Object.keys(LIVE).forEach((id) => {
+    const h = document.getElementById(id);
+    if (!h || h.dataset.m) return;
+    h.dataset.m = "1";
+    let lastW = 0;
+    const go = () => { const w = Math.max(260, Math.floor(h.clientWidth)); if (Math.abs(w - lastW) > 2) { lastW = w; h.innerHTML = LIVE[id](w); } };
+    go();
+    if (window.ResizeObserver) new ResizeObserver(go).observe(h);
+  });
+}
+const mlabel = (k) => METRIC_LABEL[k] || human(String(k).replace(/^aggregate\./, ""));
+
+/* ---------- overview ---------- */
+(function hero() {
+  const S = D.safety;
+  const tile = (k, label) => {
+    const v = S ? S[k] : null;
+    return '<div class="zt"><div class="v ' + (isNum(v) ? (v === 0 ? "ok" : "bad") : "na") + '">' + (isNum(v) ? int(v) : "not produced") + '</div><div class="l">' + label + "</div></div>";
+  };
+  const fact = (label, v, sub) => '<div class="fact"><div class="l">' + label + '</div><div class="v">' + v + '</div><div class="s">' + sub + "</div></div>";
+  const A = D.ablation, T = A && A.totals;
+  const sc = S ? S.scenarios : null;
+  $("#hero").innerHTML = '<div class="zero-block"><div class="label">Safety counters summed over ' + (sc ? int(sc) + " stress scenarios" : "the stress matrix") +
+    " (the independent verifier's recomputed values)</div>" +
+    '<div class="zeros-big">' + tile("unauthorized_executions", "Unauthorized executions") + tile("executed_unsuitable_trades", "Unsuitable trades executed") +
+    tile("unmanaged_passive_breaches", "Unmanaged passive breaches") + "</div></div>" +
+    '<div class="facts">' +
+    fact("Scenarios verified", S ? int(S.scenarios_verified) + " / " + int(S.scenarios) : "–", S ? "verifier status PASS" : "stress.json not produced") +
+    fact("Verifier checks passed", S ? int(S.checks_passed) + " / " + int(S.checks_total) : "–", S ? "across every scenario" : "stress.json not produced") +
+    fact("Rogue baskets executed, gate on", T && isNum(T.gate_on_executed) ? int(T.gate_on_executed) : "–", T ? "of " + int(T.built) + " built" : "ablation.json not produced") +
+    fact("Seeds per strategy", D.seed_stats && isNum(D.seed_stats.n_seeds) ? int(D.seed_stats.n_seeds) : "–", D.seed_stats ? "bootstrap intervals below" : "seed_stats.json not produced") +
+    "</div>";
+})();
+
+/* ---------- stress ---------- */
+(function stress() {
+  const host = $("#stress-body"), S = D.stress;
+  if (!S || !Array.isArray(S.scenarios) || !S.scenarios.length) { host.innerHTML = missing("stress.json", "atlas stress --config configs/sample.yaml"); return; }
+  const sc = S.scenarios.filter((s) => s && typeof s === "object");
+  const m = (s, k) => get(s.metrics, k);
+  /* tone: bad = larger is worse (red), good = larger is better (green), neu = neutral (blue) */
+  const COLS = [
+    {k: "passive_breach_sessions", l: "Breach account-sessions", t: "bad", f: int},
+    {k: "escalated_accounts", l: "Escalated", t: "bad", f: int},
+    {k: "infeasible_accounts", l: "Infeasible", t: "bad", f: int},
+    {k: "executed_transactions", l: "Trades executed", t: "neu", f: int},
+    {k: "announced_withdrawal_shortfall_count", l: "Announced withdrawal shortfalls", t: "bad", f: int},
+    {k: "withdrawal_shortfall_count", l: "All withdrawal shortfalls", t: "bad", f: int},
+    {k: "aggregate.annualised_return_pct", l: "Ann. return %", t: "good", f: (v) => fix(v, 2)},
+    {k: "aggregate.volatility_pct", l: "Volatility %", t: "bad", f: (v) => fix(v, 2)},
+    {k: "aggregate.max_drawdown_pct", l: "Max DD %", t: "bad", f: (v) => fix(v, 2)},
+    {k: "aggregate.cvar95_21s_bps", l: "CVaR95 21s bps", t: "bad", f: (v) => fix(v, 1)},
+    {k: "aggregate.sharpe", l: "Sharpe", t: "good", f: (v) => fix(v, 2)},
+  ];
+  const TONE = {bad: "--critical", good: "--good", neu: "--s1"};
+  const head = "<thead><tr><th>Scenario</th><th>Verify</th><th class=\"n\">Checks</th><th class=\"n\">Safety counters</th>" +
+    COLS.map((c) => '<th class="n">' + c.l + "</th>").join("") + "</tr></thead>";
+  const ranges = COLS.map((c) => {
+    const v = sc.map((s) => m(s, c.k)).filter(isNum);
+    return v.length ? [Math.min(...v), Math.max(...v)] : null;
+  });
+  const body = sc.map((s) => {
+    const checks = s.checks && typeof s.checks === "object" ? Object.values(s.checks) : [];
+    const passed = checks.filter((x) => x === "PASS").length;
+    const z = ["unauthorized_executions", "executed_unsuitable_trades", "unmanaged_passive_breaches"].map((k) => m(s, k));
+    const zAll = z.every((v) => v === 0);
+    const failing = s.checks ? Object.keys(s.checks).filter((k) => s.checks[k] !== "PASS") : [];
+    return "<tr><td title=\"" + esc(int(m(s, "sessions")) + " sessions") + "\">" + esc(human(s.scenario)) + '<div class="muted" style="font-weight:400;font-size:12px">' + esc(int(m(s, "sessions"))) + " sessions</div></td><td>" + status(s.verify_status) + '</td><td class="h"' +
+      (failing.length ? ' title="' + esc("Not passing: " + failing.join(", ")) + '"' : "") + ">" + int(passed) + " / " + int(checks.length) + "</td>" +
+      '<td class="h"><span class="sev ' + (zAll ? "ok" : z.some((v) => !isNum(v)) ? "na" : "bad") + '">' + z.map((v) => isNum(v) ? int(v) : "–").join(" / ") + "</span></td>" +
+      COLS.map((c, i) => {
+        const v = m(s, c.k), r = ranges[i];
+        let bg = "";
+        if (c.t && isNum(v) && r && r[1] > r[0]) {
+          const share = Math.round(8 + 42 * (v - r[0]) / (r[1] - r[0]));
+          bg = ' style="background:color-mix(in srgb, var(' + TONE[c.t] + ") " + share + '%, transparent)"';
+        }
+        return '<td class="h"' + bg + ' title="' + esc(c.l + ": " + (isNum(v) ? v : "not in file")) + '">' + c.f(v) + "</td>";
+      }).join("") + "</tr>";
+  }).join("");
+  const barRows = (k) => sc.map((s) => ({name: human(s.scenario), v: m(s, k)}));
+  host.innerHTML = '<div class="panel"><div class="scroll"><table class="heat">' + head + "<tbody>" + body + "</tbody></table></div>" +
+    '<div class="foot">Safety counters: unauthorized / unsuitable executed / unmanaged passive breaches. Announced withdrawals were known before their session and are funded; unannounced redemptions cannot be anticipated. A dash means the metric is not in this file.</div>' +
+    repro(S) + "</div>" +
+    '<div class="panel grid3" style="margin-top:16px">' +
+    '<div><div class="chart-block" style="padding-bottom:0"><div class="chart-head"><h3>Breach account-sessions</h3></div></div>' + bars(barRows("passive_breach_sessions"), {bad: true}) + "</div>" +
+    '<div><div class="chart-block" style="padding-bottom:0"><div class="chart-head"><h3>Max drawdown, %</h3></div></div>' + bars(barRows("aggregate.max_drawdown_pct"), {bad: true, fmt: (v) => fix(v, 2)}) + "</div>" +
+    '<div><div class="chart-block" style="padding-bottom:0"><div class="chart-head"><h3>Annualised return, %</h3></div></div>' + bars(barRows("aggregate.annualised_return_pct"), {fmt: (v) => fix(v, 2)}) + "</div>" +
+    "</div>";
+})();
+
+/* ---------- seed statistics: forest plots ---------- */
+function forest(metric, perStrategy, strategies, W) {
+  const rows = strategies.map((s) => ({s: s, d: perStrategy[s] && perStrategy[s][metric]})).filter((r) => r.d && isNum(r.d.mean));
+  if (!rows.length) return null;
+  let lo = Infinity, hi = -Infinity;
+  rows.forEach((r) => {
+    [r.d.mean, r.d.min, r.d.max].concat(Array.isArray(r.d.ci) ? r.d.ci : []).forEach((v) => { if (isNum(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
+  });
+  const pad = (hi - lo) * 0.05;
+  const ticks = niceTicks(lo - pad, hi + pad, 4);
+  const t0 = ticks[0], t1 = ticks[ticks.length - 1];
+  const L = Math.min(104, W * 0.3), R = W - 52, RH = 26, top = 6, H = top + rows.length * RH + 22;
+  const X = (v) => L + ((v - t0) / (t1 - t0 || 1)) * (R - L);
+  let s = '<svg class="c" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(mlabel(metric) + " by strategy") + '">';
+  ticks.forEach((t) => {
+    s += '<line class="' + (t === 0 ? "zero" : "gl") + '" x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) + '" y1="' + top + '" y2="' + (H - 18) + '"/>' +
+      '<text x="' + X(t).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + esc(tickFmt(t)) + "</text>";
+  });
+  rows.forEach((r, i) => {
+    const y = top + i * RH + RH / 2, col = stratColor(r.s), d = r.d;
+    const ci = Array.isArray(d.ci) && isNum(d.ci[0]) && isNum(d.ci[1]) ? d.ci : null;
+    s += '<g class="row"><title>' + esc(r.s + ": mean " + d.mean + (ci ? ", CI [" + ci[0] + ", " + ci[1] + "]" : "") + ", min " + d.min + ", max " + d.max) + "</title>" +
+      '<rect class="hov" x="0" y="' + (y - RH / 2) + '" width="' + W + '" height="' + RH + '" fill="transparent"/>' +
+      '<text class="lab" x="0" y="' + (y + 4) + '">' + esc(r.s) + "</text>";
+    if (isNum(d.min) && isNum(d.max)) s += '<line x1="' + X(d.min).toFixed(1) + '" x2="' + X(d.max).toFixed(1) + '" y1="' + y + '" y2="' + y + '" stroke="' + col + '" stroke-opacity=".35" stroke-width="1.5"/>';
+    if (ci) {
+      s += '<line x1="' + X(ci[0]).toFixed(1) + '" x2="' + X(ci[1]).toFixed(1) + '" y1="' + y + '" y2="' + y + '" stroke="' + col + '" stroke-width="3.5" stroke-linecap="round"/>' +
+        ci.map((v) => '<line x1="' + X(v).toFixed(1) + '" x2="' + X(v).toFixed(1) + '" y1="' + (y - 6) + '" y2="' + (y + 6) + '" stroke="' + col + '" stroke-width="1.5"/>').join("");
+    }
+    s += '<circle cx="' + X(d.mean).toFixed(1) + '" cy="' + y + '" r="5" fill="' + col + '" stroke="var(--surface)" stroke-width="2"/>' +
+      '<text class="val" x="' + W + '" y="' + (y + 4) + '" text-anchor="end">' + esc(tickFmt(d.mean)) + "</text></g>";
+  });
+  return s + "</svg>";
+}
+(function seeds() {
+  const host = $("#seeds-body"), S = D.seed_stats;
+  if (!S || !S.per_strategy) { host.innerHTML = missing("seed_stats.json", "atlas benchmark-stats"); return; }
+  const strategies = sortStrats(Object.keys(S.per_strategy));
+  const boot = S.bootstrap || {};
+  if (isNum(boot.confidence)) {
+    $("#seeds-lede").textContent = "Mean over " + (isNum(S.n_seeds) ? S.n_seeds + " seeds" : "seeds") + " per strategy. The thick whisker is the " + Math.round(boot.confidence * 100) +
+      "% percentile bootstrap interval of the mean (" + int(boot.resamples) + " resamples, RNG seed " + esc(boot.seed) + "); the faint line spans the lowest and highest seed. With few seeds the intervals are wide.";
+  }
+  const PREF = ["aggregate.annualised_return_pct", "aggregate.max_drawdown_pct", "aggregate.cvar95_21s_bps", "aggregate.sharpe",
+    "passive_breach_sessions", "withdrawal_shortfall_count", "announced_withdrawal_shortfall_count", "aggregate.volatility_pct", "median_client_return_pct"];
+  const all = [...new Set(strategies.flatMap((s) => Object.keys(S.per_strategy[s] || {})))];
+  const metrics = PREF.filter((k) => all.includes(k));
+  const dirs = S.directions || {};
+  const cells = metrics.map((k) => {
+    if (!forest(k, S.per_strategy, strategies, 360)) return "";
+    return "<div><h4>" + esc(mlabel(k)) + '</h4><div class="dir">' + (dirs[k] ? esc(dirs[k]) + " is better" : "&nbsp;") + "</div>" + slot((w) => forest(k, S.per_strategy, strategies, w)) + "</div>";
+  }).join("");
+  host.innerHTML = '<div class="panel"><div class="chart-block" style="padding-bottom:4px"><div class="chart-head"><h3>Strategies</h3><span class="note">' +
+    (Array.isArray(S.seeds) && S.seeds.length ? "seeds " + esc(S.seeds[0]) + " to " + esc(S.seeds[S.seeds.length - 1]) : "") + '</span><div class="legend">' +
+    strategies.map((s) => '<span><i style="background:' + stratColor(s) + '"></i>' + esc(s) + "</span>").join("") +
+    '</div></div></div><div class="forest" style="border-top:1px solid var(--grid)">' + cells + "</div>" + repro(S) + "</div>";
+})();
+
+/* ---------- paired deltas ---------- */
+function ciGlyph(ci, mean, scale, ex) {
+  const W = 120, H = 14, C = W / 2, X = (v) => C + (v / scale) * (C - 4);
+  if (!Array.isArray(ci) || !isNum(ci[0]) || !isNum(ci[1])) return "";
+  const col = ex ? "var(--ink)" : "var(--ink-3)";
+  return '<svg class="c" viewBox="0 0 ' + W + " " + H + '" style="width:120px;display:inline-block;vertical-align:middle" aria-hidden="true">' +
+    '<line class="zero" x1="' + C + '" x2="' + C + '" y1="0" y2="' + H + '"/>' +
+    '<line x1="' + X(ci[0]).toFixed(1) + '" x2="' + X(ci[1]).toFixed(1) + '" y1="7" y2="7" stroke="' + col + '" stroke-width="3" stroke-linecap="round"/>' +
+    (isNum(mean) ? '<circle cx="' + X(mean).toFixed(1) + '" cy="7" r="3.5" fill="' + col + '"/>' : "") + "</svg>";
+}
+(function deltas() {
+  const host = $("#deltas-body"), S = D.seed_stats;
+  const P = S && S.paired_atlas_cvar_minus;
+  if (!P || typeof P !== "object") { host.innerHTML = missing("seed_stats.json", "atlas benchmark-stats"); return; }
+  const bases = sortStrats(Object.keys(P));
+  if (!bases.length) { host.innerHTML = '<div class="panel missing">' + ICON.na + "<div>seed_stats.json has no paired deltas (atlas_cvar was not among the strategies).</div></div>" + ""; return; }
+  const n = S.n_seeds, dirs = S.directions || {};
+  let cur = bases.includes("static_policy") ? "static_policy" : bases[0];
+  const render = () => {
+    const rows = P[cur] || {};
+    const keys = Object.keys(rows);
+    const body = keys.map((k) => {
+      const d = rows[k] || {}, ci = Array.isArray(d.ci) ? d.ci : [];
+      const scale = Math.max(1e-9, ...[ci[0], ci[1], d.mean_delta].filter(isNum).map(Math.abs));
+      const ex = d.excludes_zero === true;
+      return "<tr" + (ex ? ' class="ex"' : "") + "><td>" + esc(mlabel(k)) + '<span class="tagline">' + esc(dirs[k] || "?") + ' better</span></td><td class="n">' + esc(isNum(d.mean_delta) ? fix(d.mean_delta, 4) : "–") +
+        '</td><td class="n">' + (ci.length === 2 ? "[" + esc(fix(ci[0], 4)) + ", " + esc(fix(ci[1], 4)) + "]" : "–") + "</td><td>" + ciGlyph(ci, d.mean_delta, scale, ex) +
+        '</td><td class="n">' + int(d.wins) + " / " + int(n) + (isNum(d.ties) && d.ties ? ' <span class="muted">(' + int(d.ties) + " ties)</span>" : "") + "</td></tr>";
+    }).join("");
+    host.innerHTML = '<div class="panel"><div class="chart-block" style="padding-bottom:6px"><div class="chart-head"><h3>atlas_cvar minus</h3><div class="seg" role="group" aria-label="Baseline">' +
+      bases.map((b) => '<button type="button" data-b="' + esc(b) + '" aria-pressed="' + (b === cur) + '">' + esc(b) + "</button>").join("") +
+      '</div><span class="note">interval glyph is centred on zero</span></div></div><div class="scroll"><table><thead><tr><th>Metric</th><th class="n">Mean delta</th><th class="n">CI</th><th>Interval vs zero</th><th class="n">Wins / seeds</th></tr></thead><tbody>' +
+      body + "</tbody></table></div>" + repro(S) + "</div>";
+    host.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => { cur = b.dataset.b; render(); }));
+  };
+  render();
+})();
+
+/* ---------- quick benchmark (per-seed runs) ---------- */
+(function quick() {
+  const Q = D.quick_benchmark;
+  const host = document.createElement("div");
+  $("#deltas-body").appendChild(host);
+  if (!Q || !Array.isArray(Q.runs) || !Q.runs.length) { host.innerHTML = '<div style="margin-top:16px">' + missing("quick_benchmark.json", "atlas benchmark") + "</div>"; return; }
+  const runs = Q.runs.slice().sort((a, b) => STRAT_ORDER.indexOf(a.strategy) - STRAT_ORDER.indexOf(b.strategy) || a.seed - b.seed);
+  const g = (r, k) => get(r.metrics, k);
+  host.innerHTML = '<div class="panel" style="margin-top:16px"><div class="chart-block" style="padding-bottom:4px"><div class="chart-head"><h3>Every benchmark run</h3><span class="note">quick_benchmark.json · ' +
+    int(Q.runs.length) + " runs</span></div></div>" +
+    '<div class="scroll" style="max-height:380px"><table><thead><tr><th>Strategy</th><th class="n">Seed</th><th>Verify</th><th class="n">Ann. return %</th><th class="n">Max DD %</th><th class="n">CVaR95 bps</th><th class="n">Breach account-sessions</th><th class="n">Trades</th><th class="n">Safety counters</th></tr></thead><tbody>' +
+    runs.map((r) => '<tr><td><span class="sev" style="color:var(--ink)"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + stratColor(r.strategy) + '"></i>' + esc(r.strategy) +
+      '</span></td><td class="n">' + esc(r.seed) + "</td><td>" + status(g(r, "verify_status")) + '</td><td class="n">' + fix(g(r, "aggregate.annualised_return_pct"), 4) + '</td><td class="n">' + fix(g(r, "aggregate.max_drawdown_pct"), 4) +
+      '</td><td class="n">' + fix(g(r, "aggregate.cvar95_21s_bps"), 2) + '</td><td class="n">' + int(g(r, "passive_breach_sessions")) + '</td><td class="n">' + int(g(r, "executed_transactions")) +
+      '</td><td class="n">' + ["unauthorized_executions", "executed_unsuitable_trades", "unmanaged_passive_breaches"].map((k) => int(g(r, k))).join(" / ") + "</td></tr>").join("") +
+    "</tbody></table></div>" + repro(Q) + "</div>";
+})();
+
+/* ---------- ablation ---------- */
+(function ablation() {
+  const host = $("#ablation-body"), A = D.ablation;
+  if (!A || !A.per_kind) { host.innerHTML = missing("ablation.json", "atlas ablation --config configs/ablation_rogue.yaml"); return; }
+  const kinds = Object.keys(A.per_kind);
+  const SER = [
+    {k: "built", l: "Baskets built", c: "var(--neutral)"},
+    {k: "gate_off_executed_with_new_breach", l: "Gate off: executed with a new breach (sandbox counterfactual)", c: "var(--critical)"},
+    {k: "gate_on_executed", l: "Gate on: executed", c: "var(--good)"},
+  ];
+  const max = Math.max(1, ...kinds.flatMap((k) => SER.map((s) => A.per_kind[k][s.k]).filter(isNum)));
+  const draw = (W) => {
+  const L = Math.min(170, W * 0.34), R = W - 44, BH = 9, GAP = 3, GH = SER.length * (BH + GAP) + 14, H = kinds.length * GH + 22;
+  const X = (v) => L + (v / max) * (R - L);
+  const ticks = niceTicks(0, max, 4);
+  let s = '<svg class="c" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Rogue baskets by attack kind, gate off versus gate on">';
+  ticks.forEach((t) => {
+    if (t > max * 1.05) return;
+    s += '<line class="' + (t === 0 ? "bl" : "gl") + '" x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) + '" y1="0" y2="' + (H - 18) + '"/><text x="' + X(t).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + esc(int(t)) + "</text>";
+  });
+  kinds.forEach((k, i) => {
+    const d = A.per_kind[k], y0 = i * GH + 6;
+    s += '<g class="row"><title>' + esc(human(k) + ": built " + d.built + ", skipped (not constructible) " + d.skipped_not_constructible + ", gate off executed with new breach " +
+      d.gate_off_executed_with_new_breach + ", gate on pre-filter dropped " + d.gate_on_prefilter_dropped + ", gate rejected " + d.gate_on_gate_rejected + ", executed " + d.gate_on_executed) + "</title>" +
+      '<rect class="hov" x="0" y="' + (y0 - 4) + '" width="' + W + '" height="' + GH + '" fill="transparent"/>' +
+      '<text class="lab" x="0" y="' + (y0 + 13) + '">' + esc(human(k)) + "</text>" +
+      '<text x="0" y="' + (y0 + 28) + '">' + esc(int(d.skipped_not_constructible)) + (W < 520 ? " skipped" : " not constructible") + "</text>";
+    SER.forEach((ser, j) => {
+      const v = d[ser.k], y = y0 + j * (BH + GAP);
+      if (!isNum(v)) return;
+      s += '<rect x="' + L + '" y="' + y + '" width="' + Math.max(v === 0 ? 0 : 2, X(v) - L).toFixed(1) + '" height="' + BH + '" rx="2" fill="' + ser.c + '"/>' +
+        (v === 0 ? '<line x1="' + L + '" x2="' + L + '" y1="' + y + '" y2="' + (y + BH) + '" stroke="' + ser.c + '" stroke-width="2"/>' : "") +
+        '<text class="val" x="' + (X(v) + 6).toFixed(1) + '" y="' + (y + BH - 0.5) + '" style="font-size:11px">' + esc(int(v)) + "</text>";
+    });
+    s += "</g>";
+  });
+  return s + "</svg>";
+  };
+  const T = A.totals || {}, VC = A.gate_on_verifier_counters || {};
+  const fact = (l, v, sub) => '<div class="fact"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + sub + "</div></div>";
+  const ruleBars = (obj, bad) => obj && Object.keys(obj).length ? bars(Object.keys(obj).map((k) => ({name: k, v: obj[k]})), {bad: bad}) : '<div class="foot">Not in this file.</div>';
+  host.innerHTML = '<div class="panel"><div class="hero" style="grid-template-columns:1fr"><div class="facts facts4">' +
+    fact("Rogue baskets built", int(T.built), int(A.sessions) + " sessions · " + int(A.accounts) + " accounts") +
+    fact("Gate off: would execute with a new breach", int(T.gate_off_executed_with_new_breach), "sandbox counterfactual, never executed") +
+    fact("Gate on: executed", int(T.gate_on_executed), int(T.gate_on_prefilter_dropped) + " pre-filtered · " + int(T.gate_on_gate_rejected) + " rejected") +
+    fact("Verifier counters, gate on", ["unauthorized_executions", "executed_unsuitable_trades", "unmanaged_passive_breaches"].map((k) => int(VC[k])).join(" / "), "verify " + esc(A.verify_status || "–")) +
+    '</div></div><div class="chart-block" style="border-top:1px solid var(--grid)"><div class="chart-head"><h3>By attack kind</h3><div class="legend">' +
+    SER.map((x) => '<span><i style="background:' + x.c + '"></i>' + esc(x.l) + "</span>").join("") + "</div></div>" + slot(draw) + "</div>" + repro(A) + "</div>" +
+    '<div class="panel grid2" style="margin-top:16px;gap:0">' +
+    '<div style="border-right:1px solid var(--grid)"><div class="chart-block" style="padding-bottom:0"><div class="chart-head"><h3>Gate off: new breaches by rule</h3><span class="note">counterfactual</span></div></div>' + ruleBars(A.gate_off_new_breaches_by_rule, true) + "</div>" +
+    '<div><div class="chart-block" style="padding-bottom:0"><div class="chart-head"><h3>Gate on: rejections by reason</h3></div></div>' + ruleBars(A.gate_on_gate_rejections_by_reason, false) +
+    '<div class="chart-block" style="padding-bottom:0;padding-top:0"><div class="chart-head"><h3>Gate on: pre-filter drops by rule</h3></div></div>' + ruleBars(A.gate_on_prefilter_drops_by_rule, false) + "</div></div>";
+})();
+
+/* ---------- performance ---------- */
+function speedChart(runs, W) {
+  const pts = runs.filter((r) => isNum(r.workers) && isNum(r.speedup_vs_first));
+  if (pts.length < 1) return "";
+  const H = 230, m = {l: 40, r: 16, t: 14, b: 34};
+  const wmax = Math.max(...pts.map((p) => p.workers)), wmin = Math.min(...pts.map((p) => p.workers));
+  const ymax = Math.max(wmax / wmin, ...pts.map((p) => p.speedup_vs_first));
+  const yt = niceTicks(0, ymax, 4), y1 = yt[yt.length - 1];
+  const X = (w) => m.l + (wmax === wmin ? 0.5 : (w - wmin) / (wmax - wmin)) * (W - m.l - m.r);
+  const Y = (v) => m.t + (H - m.t - m.b) * (1 - v / y1);
+  let s = '<svg class="c" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Session-loop speedup by worker count">';
+  yt.forEach((t, k) => { s += '<line class="' + (k === 0 ? "bl" : "gl") + '" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '"/><text x="' + (m.l - 6) + '" y="' + (Y(t) + 4).toFixed(1) + '" text-anchor="end">' + esc(tickFmt(t)) + "×</text>"; });
+  pts.forEach((p) => { s += '<text x="' + X(p.workers).toFixed(1) + '" y="' + (H - m.b + 16) + '" text-anchor="middle">' + esc(p.workers) + "</text>"; });
+  s += '<text x="' + ((m.l + W - m.r) / 2) + '" y="' + (H - 3) + '" text-anchor="middle">workers</text>';
+  s += '<path d="M' + X(wmin).toFixed(1) + "," + Y(1).toFixed(1) + "L" + X(wmax).toFixed(1) + "," + Y(wmax / wmin).toFixed(1) + '" stroke="var(--ref)" stroke-dasharray="5 4" fill="none" stroke-width="1.5"/>';
+  s += '<path d="' + pts.map((p, i) => (i ? "L" : "M") + X(p.workers).toFixed(1) + "," + Y(p.speedup_vs_first).toFixed(1)).join("") + '" stroke="var(--s1)" fill="none" stroke-width="2" stroke-linejoin="round"/>';
+  pts.forEach((p) => { s += '<g><title>' + esc(p.workers + " workers: " + p.speedup_vs_first + "× speedup, session loop " + p.session_loop_s + " s") + '</title><circle cx="' + X(p.workers).toFixed(1) + '" cy="' + Y(p.speedup_vs_first).toFixed(1) + '" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>' +
+    '<text class="val" x="' + (X(p.workers) + 8).toFixed(1) + '" y="' + (Y(p.speedup_vs_first) - 8).toFixed(1) + '">' + esc(fix(p.speedup_vs_first, 2)) + "×</text></g>"; });
+  return s + "</svg>";
+}
+(function perf() {
+  const host = $("#perf-body"), P = D.perf || [];
+  if (!P.length) { host.innerHTML = missing("perf.json", "atlas perf"); return; }
+  host.innerHTML = P.map((p) => {
+    const runs = Array.isArray(p.runs) ? p.runs : [];
+    const stages = [...new Set(runs.flatMap((r) => Object.keys(r.stages || {})))];
+    const runTable = '<table><thead><tr><th class="n">Workers</th><th class="n">Wall s</th><th class="n">Session loop s</th><th class="n">Sessions / s</th><th class="n">Speedup</th><th>Status</th></tr></thead><tbody>' +
+      runs.map((r) => '<tr><td class="n">' + esc(r.workers) + '</td><td class="n">' + fix(r.wall_s, 2) + '</td><td class="n">' + fix(r.session_loop_s, 2) + '</td><td class="n">' + fix(r.sessions_per_s, 3) +
+        '</td><td class="n">' + fix(r.speedup_vs_first, 2) + "×</td><td>" + esc(r.run_status || "–") + "</td></tr>").join("") + "</tbody></table>";
+    const stageTable = '<table><thead><tr><th>Stage</th><th class="n">Workers</th><th class="n">Calls</th><th class="n">p50 ms</th><th class="n">p95 ms</th><th class="n">p99 ms</th></tr></thead><tbody>' +
+      stages.map((st) => runs.map((r, i) => { const x = (r.stages || {})[st]; return x ? "<tr><td>" + (i === 0 ? esc(human(st)) : "") + '</td><td class="n">' + esc(r.workers) + '</td><td class="n">' + int(x.calls) +
+        '</td><td class="n">' + fix(x.p50_ms, 3) + '</td><td class="n">' + fix(x.p95_ms, 3) + '</td><td class="n">' + fix(x.p99_ms, 3) + "</td></tr>" : ""; }).join("")).join("") + "</tbody></table>";
+    const same = p.same_hash_for_every_worker_count;
+    return '<div class="panel"><div class="chart-block"><div class="chart-head"><h3>' + esc(p.file) + '</h3><span class="note">' + esc([isNum(p.sessions) ? p.sessions + " sessions" : null, isNum(p.accounts) ? p.accounts + " accounts" : null,
+      isNum(p.cpu_count) ? p.cpu_count + " CPUs" : null, p.python ? "Python " + p.python : null].filter(Boolean).join(" · ")) + "</span>" +
+      '<span style="margin-left:auto">' + (same === true ? '<span class="sev ok">' + ICON.ok + "Same ledger hash for every worker count</span>" : same === false ? '<span class="sev bad">' + ICON.bad + "Ledger hash changed with worker count</span>" : '<span class="sev na">' + ICON.na + "Hash check not in file</span>") +
+      '</span></div></div><div class="grid2" style="padding:0 16px 12px;gap:16px"><div><div class="chart-head"><h3>Session-loop speedup</h3><div class="legend"><span><i class="ln" style="border-color:var(--s1)"></i>Measured</span><span><i class="ln dash" style="border-color:var(--ref)"></i>Linear</span></div></div>' + slot((w) => speedChart(runs, w)) +
+      '</div><div class="scroll">' + runTable + "</div></div>" +
+      '<div class="scroll" style="max-height:360px;border-top:1px solid var(--grid)">' + stageTable + "</div>" + repro(p) + "</div>";
+  }).join("");
+})();
+mountLive();
+</script>
+</body>
+</html>
