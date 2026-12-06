@@ -3,7 +3,7 @@
 Candidate Name: Basel Ali Khan  
 Institution & Roll Identifier: VIT, 23BCE1981  
 GitHub Repository Link: https://github.com/Basel205/yubi-challenge-atlas  
-Target Commit Hash: this commit
+Target Commit Hash: 583b1747d0e0aa723ce9826c2dee6106493db266
 
 ## 1. Problem Definition
 
@@ -68,8 +68,8 @@ withdrawals: 0.2 versus 24.9 per run (34 to 46 before ADR-0011). Stress matrix
 (`stress.md`, 6 scenarios, 500 sessions): all verify PASS 12/12, counters 0/0/0, 0 unpaid
 announced withdrawals (13 unannounced redemptions short). Rogue-agent ablation: 3,711 illegal baskets, 0
 executed with the gate, 3,283 would have breached without it. Out-of-sample (60 unseen clients, other seed): 2,194 trades, verify PASS, counters 0.
-Docker (clean clone of `21d1d5e`, Windows host, other runs in parallel): build 22 s, run
-130 s, total 152 s within 180 s, golden hash MATCH; verify 12.0 s.
+Docker (clean clone of `583b174`, Windows host, warm layer cache): build 6 s, run 131 s, total
+137 s within 180 s, golden hash MATCH; verify 12.0 s.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 

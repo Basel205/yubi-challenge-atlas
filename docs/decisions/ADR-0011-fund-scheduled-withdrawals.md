@@ -55,6 +55,13 @@ Scope limits:
 
 - Unannounced redemptions (`redemption_pressure` scenario) cannot be anticipated and are not
   funded.
+- Accounts in cure mode (breach detected, curing, infeasible, escalated) are planned by the
+  cure planner, not by the rebalancing agent (`is_cure_mode` in
+  `src/atlas/orchestration/parallel.py` and `src/atlas/agents/rebalancing.py`), so their
+  withdrawals are not funded. Found in a review after the 10-seed rerun: every remaining
+  unpaid announced withdrawal (8 in seed 1006, 1 out of sample) is on such an account.
+  Funding inside the cure planner would have to pass the cure-mode gate (trade rules and
+  R24) and changes the golden hash, so it needs its own ADR.
 - `static_policy` and `reject_all` are unchanged, so the baselines stay comparable to earlier
   runs.
 

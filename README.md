@@ -189,10 +189,11 @@ Full sample run (`configs/sample.yaml`, seed 42): 59,068 ledger records, 982 exe
 0 of 258 withdrawals unpaid, verify 12.0 s (V1 to V12, including the V5 reconstruction). Out-of-sample run
 (`configs/out_of_sample.yaml`, 60 clients, run at `12e3d2f`): 2,194 executed baskets, verify PASS
 12/12, all counters 0; its one unpaid withdrawal is on an account escalated at session 76.
-`ATLAS_RESULTS_VOLUME=1 scripts/run_clean_container.sh . 21d1d5e` from a fresh clone (Docker
-Desktop on Windows, results on a named volume, warm base-image cache, with the stress matrix
-running in parallel on the same machine): build 22.3 s, container 129.6 s (run, verify,
-report, golden MATCH on `a9b9c72d…`), total 152.0 s. The 180 s total budget of spec 12.4 is
+`ATLAS_RESULTS_VOLUME=1 scripts/run_clean_container.sh . 583b174` from a fresh clone of the
+submitted commit (Docker Desktop on Windows, results on a named volume, warm Docker layer
+cache): build 6.1 s, container 130.8 s (run, verify, report, golden MATCH on `a9b9c72d…`),
+total 137.0 s. An earlier run at `21d1d5e` with the stress matrix sharing the machine and a
+partly cold cache took 152.0 s (build 22.3 s, container 129.6 s). The 180 s total budget of spec 12.4 is
 met; the 90 s container budget is **not**.
 
 Stress matrix (`make stress`, `benchmarks/results/stress.md`, `configs/sample.yaml`, 500
@@ -293,3 +294,8 @@ raises the rating floor from BBB to AA, which leaves only bonds whose modelled e
 at or below zero, and cash earns nothing and carries no risk in the model, so the CVaR optimum is
 cash. This is the model's answer, not a failure, but it is not what a manager would do with a
 real cash yield. Changing it changes the golden hash and needs an ADR.
+
+Scheduled withdrawals are funded ahead of time only for accounts outside cure mode (ADR-0011,
+scope limits). An account that is in breach, curing or escalated is planned by the cure
+planner, which does not raise cash for withdrawals. Every remaining unpaid announced
+withdrawal in the benchmark and out-of-sample runs is on such an account.
