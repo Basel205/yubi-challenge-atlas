@@ -2,7 +2,7 @@ Submission Header: Problem 5 - Autonomous Portfolio Management System (ATLAS)
 Candidate Name: Basel Ali Khan  
 Institution & Roll Identifier: VIT | 23BCE1981  
 GitHub Repository Link: https://github.com/Basel205/yubi-challenge-atlas  
-Target Commit Hash: this commit
+Target Commit Hash: 8eb5dbc1864ad82187478701fdc7190cd9e499e5
 
 ## 1. Problem Definition
 
@@ -61,7 +61,7 @@ verify PASS with 0 unauthorized, 0 unsuitable, 0 unmanaged. `atlas_cvar` versus
 CVaR95 30 versus 487 bps, both lower on 10 of 10 seeds. Stress matrix (6 scenarios): all PASS 12/12, counters 0/0/0. Rogue-agent
 ablation: 3,711 illegal baskets, 0 executed, 3,283 would have breached without the gate.
 Out-of-sample (60 unseen clients): 2,194 trades, PASS, counters 0. Gate p99 1.1 ms
-(`perf.md`). Clean-clone Docker run: 122 s, golden hash MATCH.
+(`perf.md`). Clean-clone Docker run: 143 s, golden hash MATCH.
 
 Environment: Intel i7-13650HX (14 cores, 20 threads), 15.6 GB RAM, Windows 11 build 26300,
 Python 3.12.3; Docker 29.7.2 (Linux VM, 20 CPUs, 11.7 GB); synthetic data only.
