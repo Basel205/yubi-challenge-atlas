@@ -36,6 +36,14 @@ counters at the top.*
 make run
 ```
 
+Needs Docker; `make run` also needs `make`. Without `make` (for example on Windows), run the
+same two steps it runs, from the repository root (works in bash, zsh and PowerShell):
+
+```sh
+docker build -t atlas:local .
+docker run --rm --network none -v "$PWD/results:/app/results" atlas:local
+```
+
 This builds the pinned image and runs `atlas run-all --config configs/sample.yaml --golden
 benchmarks/golden/sample_logical_hash.txt` with no network. The container runs the 500-session
 sample (50 clients), verifies the package independently, writes `results/report.html`, and
