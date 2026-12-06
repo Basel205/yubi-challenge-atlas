@@ -8,6 +8,22 @@ single-use, account-, snapshot- and ruleset-bound Ed25519 approval. One executor
 transactions to a hash-chained ledger. An independent verifier, which imports none of the
 run code, re-derives the safety counters from the evidence package.
 
+## Five-minute tour
+
+| Look at | What it shows |
+|---|---|
+| `make run` | The one command: pinned image build, 500-session sample run, independent verify, report, golden-hash check. |
+| [`benchmarks/results/sample_report.html`](benchmarks/results/sample_report.html) | A snapshot of the report `make run` writes, with the session replay (play, pause, scrubber, live readout). Download it and open it in a browser; GitHub shows HTML files as source. |
+| [`benchmarks/results/dashboard.html`](benchmarks/results/dashboard.html) | Offline evidence dashboard over every committed result: 10-seed statistics, stress matrix, rogue-agent ablation, mutation and Z3 results (`make dashboard`). |
+| [`benchmarks/results/seed_stats.md`](benchmarks/results/seed_stats.md) | 4 strategies on 10 seeds with bootstrap intervals (section Results below). |
+| [`benchmarks/results/stress.md`](benchmarks/results/stress.md) | 6 stress scenarios, each run alone and verified. |
+| [`docs/decisions/`](docs/decisions/) | ADR-0001 to ADR-0011, one per decision that changes behaviour or the golden hash. |
+
+In 40 benchmark runs, 6 stress scenarios and the out-of-sample run, the independent verifier
+counts 0 unauthorized executions, 0 executed unsuitable trades and 0 unmanaged passive
+breaches. Against a static policy on the same 10 seeds, `atlas_cvar` cuts max drawdown from
+8.06% to 0.49% and CVaR95 from 487 to 30 bps at a return that is not distinguishable.
+
 ## One command
 
 ```sh
@@ -178,6 +194,22 @@ Desktop on Windows, results on a named volume, warm base-image cache, with the s
 running in parallel on the same machine): build 22.3 s, container 129.6 s (run, verify,
 report, golden MATCH on `a9b9c72d…`), total 152.0 s. The 180 s total budget of spec 12.4 is
 met; the 90 s container budget is **not**.
+
+Stress matrix (`make stress`, `benchmarks/results/stress.md`, `configs/sample.yaml`, 500
+sessions, CVaR allocation, run at `12e3d2f`): every scenario verifies PASS 12/12 with safety
+counters 0 / 0 / 0.
+
+| Scenario | Breach account-sessions | Escalated | Executed TXNs | Unpaid withdrawals (announced/all) | Ann. return % | Max DD % |
+|---|---|---|---|---|---|---|
+| baseline | 424 | 0 | 954 | 0/0 | 2.31 | 0.17 |
+| rate_shock | 1,270 | 0 | 1,595 | 0/0 | 2.87 | 0.14 |
+| credit_deterioration | 439 | 0 | 1,071 | 0/0 | 2.75 | 0.17 |
+| liquidity_freeze | 1,308 | 0 | 1,163 | 0/0 | 2.38 | 0.16 |
+| redemption_pressure | 465 | 0 | 1,043 | 0/13 | 2.49 | 0.18 |
+| systemic_combined | 438 | 0 | 1,078 | 0/0 | 2.51 | 0.17 |
+
+The 13 short payments under `redemption_pressure` are unannounced redemptions, which no
+policy can see in advance (ADR-0011, scope limits).
 
 ### Rogue-agent ablation
 

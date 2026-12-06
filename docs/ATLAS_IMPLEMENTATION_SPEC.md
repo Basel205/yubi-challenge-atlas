@@ -2197,3 +2197,5 @@ Run 2 outcome: aggregate return 27.17% over the run; 401 passive breach account-
 `--workers 1` vs `--workers 4` (50 sessions, 7,047 records each): every record is identical except the two `CHECKPOINT` records. These differ only in `key_id` and in `through_hash`, which descends from the `RUN_HEADER` key fields. ADR-0010 removes this difference.
 
 Times are wall-clock on the Windows development host, including `uv run` start-up. The 90 s budget applies to a 4-vCPU Linux container and is not yet measured there (Docker was not running).
+
+Update 2026-12-06: since measured in the Linux container from a clean clone with `scripts/run_clean_container.sh`. The 180 s total budget is met and the 90 s container budget is not; current figures are in `README.md` (Results).

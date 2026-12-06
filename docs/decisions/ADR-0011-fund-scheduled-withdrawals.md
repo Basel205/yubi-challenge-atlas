@@ -85,7 +85,12 @@ Full sample run (`atlas run --config configs/sample.yaml`, 500 sessions, seed 42
 
 Old code, `atlas_cvar`, 500 sessions, seeds 1000 to 1009 (packages from the 10-seed benchmark at
 `043c967`): 34 to 46 of 258 withdrawals short per seed, 81,854,830 to 125,088,966 paise unpaid
-per seed. The rerun of these seeds on the new code is in `benchmarks/results/seed_stats.md`.
+per seed. Rerun on the new code at `12e3d2f` (`benchmarks/results/seed_stats.md`): 0.2 unpaid
+announced withdrawals per run for `atlas_cvar` and 0.6 for `atlas_mv`, against 24.9 for
+`static_policy`. 18 of 20 optimizer runs pay every announced withdrawal. The 8 left (seed 1006)
+are on accounts already escalated to a human after an infeasible cure, which ATLAS does not
+trade. Stress matrix (`benchmarks/results/stress.md`): 0 announced withdrawals unpaid in all 6
+scenarios; the 13 under `redemption_pressure` are unannounced.
 
 Scope proof: 30-session runs of `static` and `reject_all` produce the same logical hashes
 before and after the change (`852714f8…` and `4f5d69cb…`).
