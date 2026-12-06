@@ -3,7 +3,7 @@
 Candidate Name: Basel Ali Khan  
 Institution & Roll Identifier: VIT, 23BCE1981  
 GitHub Repository Link: https://github.com/Basel205/yubi-challenge-atlas  
-Target Commit Hash: pending submission freeze
+Target Commit Hash: 0b7f52f2eb5ae52f585496b6e271f32aa7b2e8a1
 
 ## 1. Problem Definition
 
