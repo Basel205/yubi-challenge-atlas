@@ -4,12 +4,22 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from atlas.agents.base import AgentContext, trace_step
+from atlas.agents.withdrawal_funding import (
+    DEFAULT_SETTLEMENT_LAG,
+    FUNDED_STRATEGIES,
+    FundingNeed,
+    funding_need,
+    lead_sessions,
+    net_sale_fraction,
+    settlement_lags,
+)
 from atlas.compliance.cure_validation import is_cure_mode
 from atlas.contracts.enums import Purpose, Side
 from atlas.contracts.messages import TradeBasketProposedPayload
 from atlas.contracts.trades import TradeBasket, TradeLeg
 from atlas.core.decimal_ctx import q6
 from atlas.core.money import bps_of_half_even, position_value
+from atlas.domain.market import InstrumentQuote
 from atlas.optimization.rounding import round_target_weights
 
 
@@ -58,7 +68,14 @@ class RebalancingAgent:
             band_bps=band_bps,
             min_trade_bps=min_trade_bps,
         )
-        if not deltas:
+        funding = (
+            funding_need(
+                account=ctx.account, session=ctx.session, lead=lead_sessions(ctx.optimizer_cfg)
+            )
+            if ctx.strategy in FUNDED_STRATEGIES
+            else FundingNeed(0, 0, None)
+        )
+        if not deltas and funding.gap_paise <= 0:
             return RebalancingOutput(
                 payload=None,
                 trace=(trace_step("REBALANCING", "within_no_trade_band"),),
@@ -107,8 +124,16 @@ class RebalancingAgent:
             else:
                 raw_buys.append((d, inst, q))
 
+        funding_legs = _funding_sells(
+            ctx=ctx, funding=funding, sell_legs=sell_legs, quotes=quotes, fee_map=fee_map
+        )
+        sell_legs.extend(funding_legs)
+        if funding_legs:
+            trigger_codes = (*trigger_codes, "WITHDRAWAL_FUNDING")
+
         # Sells execute to receivables (cash stays <= current cash_paise for same-session buys).
-        cash_avail = ctx.account.cash_paise
+        # Cash reserved for announced withdrawals is never spent on buys (ADR-0011).
+        cash_avail = ctx.account.cash_paise - funding.reserve_paise
         buy_legs: list[TradeLeg] = []
         # Deterministic largest-target buys first, ties by instrument_id
         for d, inst, q in sorted(
@@ -210,6 +235,87 @@ class RebalancingAgent:
                 ),
             ),
         )
+
+
+def _funding_sells(
+    *,
+    ctx: AgentContext,
+    funding: FundingNeed,
+    sell_legs: list[TradeLeg],
+    quotes: dict[str, InstrumentQuote],
+    fee_map: dict[str, int],
+) -> list[TradeLeg]:
+    """SELL legs that raise ``funding.gap_paise`` before ``funding.deadline_session``.
+
+    Proceeds of the planned sells that settle in time count first. Then held instruments are
+    sold in order of settlement lag, liquidity tier and instrument id, in whole lots, rounded
+    up so the estimated net proceeds (after spread and fee) cover the gap.
+    """
+    if funding.gap_paise <= 0 or funding.deadline_session is None:
+        return []
+    window = funding.deadline_session - ctx.session
+    lags = settlement_lags(ctx.costs_config)
+
+    def lag_of(iid: str) -> int:
+        return lags.get(ctx.book[iid].asset_class.value, DEFAULT_SETTLEMENT_LAG)
+
+    def net_value(iid: str, qty: int) -> int:
+        inst, q = ctx.book[iid], quotes[iid]
+        assert q.dirty_price is not None
+        frac = net_sale_fraction(q.half_spread_bps, fee_map.get(inst.asset_class.value, 10))
+        return int(Decimal(position_value(inst, qty, q.dirty_price)) * frac)
+
+    remaining = funding.gap_paise - sum(
+        net_value(leg.instrument_id, leg.quantity)
+        for leg in sell_legs
+        if lag_of(leg.instrument_id) <= window
+    )
+    planned = {leg.instrument_id for leg in sell_legs}
+    candidates = sorted(
+        (
+            iid
+            for iid, pos in ctx.account.positions.items()
+            if pos.quantity > 0 and iid in ctx.book and iid not in planned
+        ),
+        key=lambda iid: (lag_of(iid), ctx.book[iid].liquidity_tier, iid),
+    )
+    legs: list[TradeLeg] = []
+    for iid in candidates:
+        if remaining <= 0:
+            break
+        if lag_of(iid) > window:
+            continue
+        inst = ctx.book[iid]
+        q = quotes.get(iid)
+        if q is None or q.dirty_price is None or q.dirty_price <= 0:
+            continue
+        max_s = ctx.max_sell_qty_fn(ctx.account, iid)
+        if max_s <= 0:
+            continue
+        lot_net = net_value(iid, inst.lot_size)
+        if lot_net <= 0:
+            continue
+        qty = -(-remaining // lot_net) * inst.lot_size
+        lot_gross = position_value(inst, inst.lot_size, q.dirty_price)
+        if position_value(inst, qty, q.dirty_price) < inst.min_ticket_paise and lot_gross > 0:
+            qty = -(-inst.min_ticket_paise // lot_gross) * inst.lot_size
+        held = ctx.account.positions[iid].quantity
+        qty = min(qty, max_s, held)
+        if qty < held:
+            qty = (qty // inst.lot_size) * inst.lot_size
+            if qty <= 0 or position_value(inst, qty, q.dirty_price) < inst.min_ticket_paise:
+                continue
+        slip = Decimal(q.half_spread_bps + 25) / Decimal("10000")
+        legs.append(
+            TradeLeg(
+                instrument_id=iid,
+                side=Side.SELL,
+                quantity=qty,
+                limit_price=max(Decimal("0.000001"), q6(q.dirty_price * (Decimal("1") - slip))),
+            )
+        )
+        remaining -= net_value(iid, qty)
+    return legs
 
 
 def _trim_rebalance_until_approved(

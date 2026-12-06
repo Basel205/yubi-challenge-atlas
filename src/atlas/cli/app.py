@@ -11,6 +11,14 @@ import typer
 
 from atlas.evaluation.ablation import run_ablation, write_ablation
 from atlas.evaluation.benchmark import run_benchmark, write_results
+from atlas.evaluation.seed_stats import (
+    discover_seeds,
+    load_bootstrap_settings,
+    load_runs,
+    seed_statistics,
+    write_seed_stats,
+)
+from atlas.evaluation.stress import STRESS_SCENARIOS, run_stress, write_stress_summary
 from atlas.orchestration.config import load_run_config
 from atlas.orchestration.runner import run_simulation
 from atlas.reporting import write_report
@@ -170,6 +178,132 @@ def benchmark(
     typer.echo(f"{json_path}\n{md_path}")
     if any(r.metrics.verify_status != "PASS" for r in runs):
         typer.echo("benchmark: a run failed independent verification", err=True)
+        raise typer.Exit(1)
+
+
+@app.command("benchmark-stats")
+def benchmark_stats(
+    runs_dir: Path = typer.Option(Path("results/benchmark_runs"), exists=True),
+    strategies: str = typer.Option("reject_all,static_policy,atlas_cvar"),
+    seeds: int | None = typer.Option(
+        None, min=1, help="Seeds seed_base .. seed_base+N-1; default: every atlas_cvar package."
+    ),
+    seed_base: int = typer.Option(1000),
+    bench_config: Path = typer.Option(Path("configs/benchmark.yaml"), exists=True),
+    out: Path = typer.Option(Path("benchmarks/results")),
+    source: str = typer.Option("", help="How the packages were produced, for the header."),
+) -> None:
+    """Seed statistics from finished benchmark packages: bootstrap CIs and win counts.
+
+    Also rewrites quick_benchmark.{json,md} over the same packages, so the per-seed table and
+    the statistics cover the same runs.
+    """
+    names = [s.strip() for s in strategies.split(",") if s.strip()]
+    seed_list = (
+        list(range(seed_base, seed_base + seeds))
+        if seeds is not None
+        else discover_seeds(runs_dir, "atlas_cvar")
+    )
+    try:
+        resamples, rng_seed, confidence = load_bootstrap_settings(bench_config)
+        runs, commits = load_runs(runs_dir, strategies=names, seeds=seed_list)
+    except (OSError, ValueError, KeyError) as exc:
+        typer.echo(f"input error: {exc}", err=True)
+        raise typer.Exit(3) from exc
+    header: dict[str, object] = {
+        "command": f"atlas benchmark-stats --runs-dir {runs_dir.as_posix()} "
+        f"--strategies {','.join(names)} --seeds {len(seed_list)} --seed-base {seed_list[0]}",
+        "source": source or "atlas benchmark packages",
+        "code_commit": ",".join(sorted(commits)),
+        "seeds": seed_list,
+        "strategies": names,
+        "sessions": runs[0].metrics.sessions,
+        "accounts": runs[0].metrics.accounts,
+    }
+    stats = seed_statistics(runs, resamples=resamples, seed=rng_seed, confidence=confidence)
+    paths = [
+        *write_seed_stats(stats, out_dir=out, header=header),
+        *write_results(runs, out_dir=out, header=header),
+    ]
+    typer.echo("\n".join(str(p) for p in paths))
+    if any(r.metrics.verify_status != "PASS" for r in runs):
+        typer.echo("benchmark-stats: a package failed independent verification", err=True)
+        raise typer.Exit(1)
+
+
+@app.command()
+def perf(
+    config: Path = typer.Option(Path("configs/sample.yaml"), exists=True),
+    workers: str = typer.Option("1,2,4", help="Comma-separated worker counts, one run each."),
+    sessions: int = typer.Option(50, min=2),
+    runs_dir: Path = typer.Option(Path("results/perf_runs")),
+    out: Path = typer.Option(Path("benchmarks/results")),
+    name: str = typer.Option("perf", help="Output file stem: <name>.json and <name>.md."),
+) -> None:
+    """Per-stage latency percentiles, throughput and worker scaling (hash checked per run)."""
+    from atlas.evaluation.perf import run_perf, write_perf
+
+    counts = [int(w) for w in workers.split(",") if w.strip()]
+    if not counts or min(counts) < 1:
+        typer.echo("input error: --workers needs positive integers", err=True)
+        raise typer.Exit(3)
+    try:
+        report = run_perf(config=config, worker_counts=counts, sessions=sessions, runs_dir=runs_dir)
+    except (OSError, ValueError) as exc:
+        typer.echo(f"input error: {exc}", err=True)
+        raise typer.Exit(3) from exc
+    header: dict[str, object] = {
+        "command": f"atlas perf --config {config.as_posix()} --workers {workers} "
+        f"--sessions {sessions} --name {name}",
+    }
+    json_path, md_path = write_perf(report, out_dir=out, name=name, header=header)
+    typer.echo(f"{json_path}\n{md_path}")
+    runs = report["runs"]
+    assert isinstance(runs, list)
+    if not report["same_hash_for_every_worker_count"] or any(r["run_status"] != "OK" for r in runs):
+        typer.echo("perf: a run failed or the worker count changed the hash", err=True)
+        raise typer.Exit(1)
+
+
+@app.command()
+def stress(
+    config: Path = typer.Option(Path("configs/sample.yaml"), exists=True),
+    scenarios: str = typer.Option(",".join(STRESS_SCENARIOS), help="Comma-separated names."),
+    sessions: int | None = typer.Option(None, min=1),
+    workers: int | None = typer.Option(None, min=1),
+    runs_dir: Path = typer.Option(Path("results/stress_runs")),
+    out: Path = typer.Option(Path("benchmarks/results")),
+    summary_only: bool = typer.Option(
+        False, help="Only rebuild stress.json and stress.md from the per-scenario files."
+    ),
+) -> None:
+    """Stress matrix: run, verify and measure each shipped scenario on its own."""
+    names = [s.strip() for s in scenarios.split(",") if s.strip()]
+    docs: list[dict[str, object]] = []
+    if not summary_only:
+        try:
+            docs = run_stress(
+                config=config,
+                scenarios=names,
+                runs_dir=runs_dir,
+                out_dir=out,
+                sessions=sessions,
+                workers=workers,
+            )
+        except (OSError, ValueError) as exc:
+            typer.echo(f"input error: {exc}", err=True)
+            raise typer.Exit(3) from exc
+        for d in docs:
+            typer.echo(f"{d['scenario']}: {d['run_status']} verify {d['verify_status']}")
+    header: dict[str, object] = {
+        "command": f"atlas stress --config {config.as_posix()}"
+        + (f" --sessions {sessions}" if sessions else ""),
+        "config": config.as_posix(),
+    }
+    json_path, md_path = write_stress_summary(out, header)
+    typer.echo(f"{json_path}\n{md_path}")
+    if any(d["run_status"] != "OK" or d["verify_status"] != "PASS" for d in docs):
+        typer.echo("stress: a scenario failed its run or independent verification", err=True)
         raise typer.Exit(1)
 
 

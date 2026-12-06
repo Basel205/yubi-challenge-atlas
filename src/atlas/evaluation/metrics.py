@@ -13,11 +13,17 @@ Conventions:
   amount in session ``t``.
 - Return (10.3): ``r_t = (NAV_t - NAV_{t-1} - f_t) / (NAV_{t-1} + f_t)``.
 - Annualised return: geometric over 252 sessions per year. Volatility: ``stdev(r) * sqrt(252)``.
+- Sharpe: ``mean(r) / stdev(r) * sqrt(252)``. Sortino: ``mean(r) / dd(r) * sqrt(252)`` with the
+  downside deviation ``dd(r) = sqrt(mean(min(r, 0)^2))``. Both use a zero risk-free rate: the
+  simulated cash leg earns nothing, so cash is the zero-return alternative.
 - Maximum drawdown: largest fall of the cumulative return index from its running peak.
 - CVaR 95%: mean of the worst 5% of overlapping 21-session returns of the index, as a loss in
   basis points (positive = loss).
 - Cost: sum of ``TXN`` leg ``fee_paise`` and ``penalty_paise``. Cost drag and turnover are
   annualised against the average aggregate NAV.
+- Withdrawal shortfall: a ``CLIENT_WITHDRAWAL`` paid less than requested. *Announced* ones were
+  known before their session (``available_session < event_session``), so the decision layer
+  could fund them (ADR-0011); unannounced redemptions could not be anticipated.
 """
 
 import json
@@ -40,6 +46,8 @@ class ReturnStats:
     volatility_pct: float
     max_drawdown_pct: float
     cvar95_21s_bps: float
+    sharpe: float
+    sortino: float
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +66,7 @@ class RunMetrics:
     executed_transactions: int
     withdrawal_shortfall_count: int
     withdrawal_shortfall_paise: int
+    announced_withdrawal_shortfall_count: int
     passive_breach_sessions: int
     escalated_accounts: int
     infeasible_accounts: int
@@ -98,11 +107,17 @@ def return_stats(navs: list[int], flows: list[int]) -> ReturnStats:
     if window:
         tail = sorted(window)[: max(1, math.ceil(len(window) * (1.0 - CVAR_LEVEL)))]
         cvar = -statistics.fmean(tail) * 10_000
+    mean = statistics.fmean(rets) if rets else 0.0
+    sd = statistics.pstdev(rets) if len(rets) > 1 else 0.0
+    downside = math.sqrt(statistics.fmean([min(r, 0.0) ** 2 for r in rets])) if rets else 0.0
+    root = math.sqrt(SESSIONS_PER_YEAR)
     return ReturnStats(
         annualised_return_pct=round(ann * 100, 4),
         volatility_pct=round(vol * 100, 4),
         max_drawdown_pct=round(mdd * 100, 4),
         cvar95_21s_bps=round(cvar, 2),
+        sharpe=round(mean / sd * root, 4) if sd > 0 else 0.0,
+        sortino=round(mean / downside * root, 4) if downside > 0 else 0.0,
     )
 
 
@@ -115,7 +130,7 @@ def compute_run_metrics(results_dir: Path) -> RunMetrics:
     """Compute :class:`RunMetrics` from one evidence package."""
     nav: dict[str, dict[int, int]] = defaultdict(dict)
     flow: dict[str, dict[int, int]] = defaultdict(lambda: defaultdict(int))
-    cost = traded = txns = short_n = short_p = 0
+    cost = traded = txns = short_n = short_p = short_ann = 0
     with (results_dir / "ledger.jsonl").open(encoding="utf-8") as fh:
         for line in fh:
             rec = json.loads(line)
@@ -131,6 +146,9 @@ def compute_run_metrics(results_dir: Path) -> RunMetrics:
                     if p.get("shortfall_paise"):
                         short_n += 1
                         short_p += int(p["shortfall_paise"])
+                        ev = p["event"]
+                        if int(ev["available_session"]) < int(ev["event_session"]):
+                            short_ann += 1
             elif kind == "TXN":
                 txns += 1
                 for leg in p["legs"]:
@@ -168,6 +186,7 @@ def compute_run_metrics(results_dir: Path) -> RunMetrics:
         executed_transactions=txns,
         withdrawal_shortfall_count=short_n,
         withdrawal_shortfall_paise=short_p,
+        announced_withdrawal_shortfall_count=short_ann,
         passive_breach_sessions=int(recomputed["passive_breach_sessions"]),
         escalated_accounts=int(recomputed["escalated_accounts"]),
         infeasible_accounts=int(recomputed["infeasible_accounts"]),

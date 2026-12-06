@@ -1,4 +1,4 @@
-.PHONY: lint format-check typecheck schemas-check schemas test check run run-local verify report benchmark prove tamper-demo mutation words clean
+.PHONY: lint format-check typecheck schemas-check schemas test check run run-local verify report benchmark benchmark-stats stress perf scale prove tamper-demo mutation words clean
 
 lint:
 	uv run ruff check .
@@ -33,7 +33,20 @@ report:
 	uv run atlas report results
 
 benchmark:
-	uv run atlas benchmark --seeds 3 --strategies reject_all,static_policy,atlas_cvar --runs-dir results/benchmark_runs --out benchmarks/results
+	uv run atlas benchmark --seeds 10 --strategies reject_all,static_policy,atlas_cvar --runs-dir results/benchmark_runs --out benchmarks/results
+	uv run atlas benchmark-stats --runs-dir results/benchmark_runs --out benchmarks/results
+
+perf:
+	uv run atlas perf --workers 1,2,4 --sessions 50 --out benchmarks/results
+
+scale:
+	uv run atlas perf --config configs/scale_10x.yaml --workers 4 --sessions 50 --name perf_scale_10x --out benchmarks/results
+
+benchmark-stats:
+	uv run atlas benchmark-stats --runs-dir results/benchmark_runs --out benchmarks/results
+
+stress:
+	uv run atlas stress --runs-dir results/stress_runs --out benchmarks/results
 
 prove:
 	uv run atlas prove --out benchmarks/results

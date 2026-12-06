@@ -5,7 +5,149 @@
 This plan is ordered by risk to the submission first and by feature value second. Every item has
 a time box and says whether it changes the golden hash.
 
-## Progress (updated 09:05 IST)
+## Plan v2 (10:15 IST): status, new findings and every remaining improvement
+
+This section supersedes the progress notes and tiers below; those stay as history.
+Time left to the 15:30 freeze: about 5 h 15 min.
+
+### Status
+
+| Item | State |
+|---|---|
+| Tier 0 (0.1 to 0.5): F1 Linux mount fix, staging, CI `make run` job | **Done**, commit `043c967`, CI green on both jobs. `make run` took 158 s on `ubuntu-latest` (4 vCPU, cold build). |
+| 1.1 cash yield | **Declined** by you. Stays a documented limitation. |
+| 3.1 stress matrix (`atlas stress`, `make stress`) | **Done**, not committed. 6 of 6 scenarios × 500 sessions: verify 12/12, safety counters 0/0/0. `benchmarks/results/stress.md`. Tests in `tests/stress/` (compressed 40-session runs, about 100 s). |
+| 3.2 statistical benchmark | Code **done** (`atlas benchmark-stats`, Sharpe, Sortino, paired bootstrap CI, win counts, 8 tests). 10-seed runs **in progress**, ETA about 10:25. |
+| 3.3 performance benchmark (`atlas perf`) | Code and smoke tests **done**. Runs wait for the benchmark to end (CPU contention would skew them). |
+| 3.4 10x scale | Dataset (`datasets/evaluation/scale`, 500 clients; the 50 sample clients unchanged) and `configs/scale_10x.yaml` **done**. Run pending. |
+| Tier 2 speed-ups | **Deferred** (see "Won't do"). |
+| Uncommitted work | Not yet through `make check` or the full suite. |
+
+### New findings (10:15)
+
+**F10. Scheduled withdrawals are almost entirely unpaid (high; read-only analysis).**
+- In `atlas_cvar` seed 1000 there are 42 shortfalls in 10 accounts (C006 to C010, C026 to C030).
+  They fall on the 21-session schedule in `clients.json`, which is known from session 0.
+- Median unpaid share is 99.8 %. Example: C010 at session 63 asked for ₹49,350 and got ₹63.73.
+- `static_policy` has 25, the stress baseline 32 and `reject_all` 1.
+- Cause: `session.py` pays `min(cash, request)` and drops the rest; nothing pays it later.
+  `optimization/constraints.py` (about line 236) turns the coming obligations into a minimum
+  weight in *liquid securities*, not in settled cash. Sale proceeds settle after the withdrawal
+  step, so the cash is not there on the day.
+- A finance judge will read this as "the client asked for money and did not get it".
+
+**F11. Sharpe will look implausibly high.**
+- `atlas_cvar` volatility is 0.17 to 0.19 % a year with a 2.5 to 3 % return. That gives a Sharpe
+  in the low teens or above at a zero risk-free rate (to be measured).
+- Reasons: smooth accrual, and zero-yield cash for about 35 % of the horizon.
+- Present Sharpe and Sortino only as comparisons inside the model; never headline the absolute
+  number.
+
+**F12. No breach-cure statistics.**
+- Under stress, breach account-sessions rise to 1,264 (`rate_shock`) and 1,303
+  (`liquidity_freeze`), against about 430 in the baseline.
+- Nothing shows how fast breaches are cured, or that each cure happens inside its R25 window.
+- Those figures are the strongest answer to "zero compliance breaches".
+
+**F13. `static_policy` runs take 9 to 12 min; `atlas_cvar` runs take about 2 min.**
+- `make benchmark` at 10 seeds is about 2.5 h serial. The README must say so, or a judge will
+  think it hung.
+- The cause is not yet known.
+
+**F14. `--cpus 2` is untimed.**
+- That is now the real delivery risk; 4 vCPU is measured.
+- `os.cpu_count()` ignores a Docker CPU quota, so automatic worker sizing must read
+  `/sys/fs/cgroup/cpu.max`.
+
+**F15. GitHub `main` is still `daeec8c`.**
+- Anyone opening the repository sees code from before the verifier, golden hash and benchmark.
+
+**F16. Small items.**
+- The stress header says `sessions: configured` instead of 500.
+- V5's stale-quote path is never reached, even under `liquidity_freeze` (0 of 35,611
+  valuations). That confirms re-pricing it is out of scope.
+
+### Corrections to the external suggestions (Antigravity)
+
+- **"Cold builds and 2 to 4 vCPU are untimed":** half wrong. CI measured 158 s cold on 4 vCPU.
+  2 vCPU is untimed (F14).
+- **"Tier 2 pulls the container under 90 s":** not credible. The estimates add up to about 38 %
+  of a roughly 120 s run at best. Items 2.1 and 2.4 touch crash recovery and the final replay
+  check.
+- **"`origin/main` is at `daeec8c`":** correct (F15).
+- **"Sharpe and risk-adjusted returns":** being added, with the framing caveat in F11.
+- **Shortfall and breach questions:** correct, and now root-caused (F10), with a measurement
+  planned (F12).
+
+### Remaining work, in order
+
+"Hash" says whether the golden hash changes. Phases B to E keep the CPU to one heavy job at a time
+(RAM: 15.6 GB, 2 to 3 GB free while runs are going).
+
+**Decision needed now: D1. Fund scheduled withdrawals (ADR-0011). Hash: changes.**
+- Fix: treat scheduled withdrawals due within the settlement lag plus one session as a
+  settled-cash floor in the allocator, and sell ahead so the proceeds settle in time.
+- Expected effect: shortfalls go to about 0 for every trading strategy.
+- Cost:
+  - about 1 h of code and tests;
+  - then rerun the golden hash, the 10-seed benchmark, stress, ablation, out-of-sample, tamper
+    demo and every number in the docs.
+  - If the fix lives only in the CVaR allocator's constraints, the `reject_all` and
+    `static_policy` packages keep their hashes, and the reruns are about 20 min of benchmark plus
+    15 min of stress. Prove that scope by hashing a 20-session `static_policy` run before and
+    after.
+- Bail-out: if it is not green by 13:00, revert and document F10 as a limitation.
+- **Recommendation: yes.**
+- If yes, run phase B's evidence runs after the fix, not before.
+
+| # | Phase | Item | Hash | Time |
+|---|---|---|---|---|
+| A1 | Now (light CPU) | Stress header: write the real session count. | none | 5 min |
+| A2 | Now | Breach-cure metric from the ledger: time to cure per breach (median, p95, max), share cured inside the R25 window, active against passive. Add it to `stress.md` and the benchmark, with tests. | none | 45 min |
+| A3 | Now | `docs/DEFENSE.md`: about 15 likely questions with exact answers. Cover integer paise, why a CVaR LP, TOCTOU and R05, ADR-0010, what the verifier cannot catch, the all-cash book, F10, Sharpe framing and the 10x remedy. | none | 30 min |
+| A4 | Now | Mermaid architecture diagram for the README. | none | 20 min |
+| B1 | After 10:25 | `atlas benchmark-stats` → `seed_stats.md`, plus the 10-seed `quick_benchmark.md`. | none | 5 min |
+| B2 | After 10:25 | `make check` and the full suite, including the slow stress tests, on the new code. Then commit checkpoint 1 (needs your OK). | none | 15 min |
+| B3 | After 10:25 | Docker timing: `--no-cache --pull` build, then runs with `--cpus 2` and `--cpus 4`. **If 2 CPUs goes over 180 s, C5 jumps to the front.** | none | 20 min |
+| B4 | After 10:25 | `atlas perf` at 1, 2, 4 and 8 workers, 50 sessions → `perf.md`. | none | 10 min |
+| B5 | After 10:25 | 10x run: 500 accounts × 50 sessions → `perf_scale_10x.md`. This replaces the asserted bottleneck in SUBMISSION section 7. | none | 15 min |
+| B6 | Background | Add `atlas_mv` (mean-variance) to the 10 seeds: CVaR against MV is the question a quant judge asks. | none | 25 min of runs |
+| B7 | Background, optional | Stress matrix for `static_policy`, so every shock has a baseline beside ATLAS. | none | 60 min of runs |
+| C1 | 11:30 to 14:00 | Live constraint-change drill (`make drill`): tighten one ruleset limit, run 20 sessions, verify, show the new rejections. Rehearse it. | none | 30 min |
+| C2 | 11:30 to 14:00 | Crash-and-resume test at each of the 12 session steps, asserting an identical logical hash. | none | 1 h |
+| C3 | 11:30 to 14:00 | V7 recomputes post-trade rule measures from V5's rebuilt state, with a tamper test. | none | 1.5 h |
+| C4 | 11:30 to 14:00 | V8 re-runs sweeps from rebuilt state, with a tamper test. | none | 1 h |
+| C5 | 11:30 to 14:00 | Worker count from the cgroup CPU quota (capped). Only if B3 or B4 shows a gain or a risk. | none | 30 min |
+| C6 | 11:30 to 14:00 | Coverage: `execution` to 90 % or more; delete or test `settlement.py` and `idempotency.py`; add `--cov-fail-under` to CI. | none | 45 min |
+| C7 | 11:30 to 14:00 | Find why `static_policy` is 5 times slower (F13). One profile; fix only if trivial and hash-neutral. | none | 30 min |
+| C8 | 11:30 to 14:00 | `summary.json`: add a time-weighted return beside `aggregate_return_pct`. The summary changes, the ledger does not. | none | 15 min |
+| E1 | 14:00 to 15:20 | README: Mermaid diagram, report screenshot, and tables for stress, seed CIs, perf and 10x. State `make benchmark`'s runtime. | none | 40 min |
+| E2 | 14:00 to 15:20 | SUBMISSION.md: swap in the new numbers, F10 (fixed or framed), Sharpe framing; stay at 800 words or fewer by replacing text. | none | 30 min |
+| E3 | 14:00 to 15:20 | AI audit log: add F10 and any defect found today. Final status in this file. | none | 10 min |
+| F | 15:30 to 16:30 | Freeze exactly as below (commit A, commit B with the target hash, merge, tag, push by you, submit by 16:30). | none | 1 h |
+
+**GitHub, now (you do the push):** fast-forward `main` to the CI-green `043c967`, so the public
+repository shows the current work. Push `ws/e-hardening` again after each checkpoint commit.
+
+**Drop order if time runs short (first dropped first):** B7, C8, C7, C4, C6, C3, C5, B6, C2.
+Never drop B1 to B5, C1, E1, E2 or the freeze. If D1 is approved and slips past 13:00, revert it.
+
+### Won't do, and why
+
+| Item | Why not |
+|---|---|
+| Cash yield (1.1) | Declined. It would also rerun all 30 benchmark packages and every document. |
+| Tier 2.1 (one ledger handle), 2.3 (validator fast paths), 2.4 (no `read_ledger` re-read) | They touch crash recovery, the P1 float guard that mutation testing covers, and the final replay check. The gain is at most about 38 % and would invalidate the measured Docker timings. 2.2 (`typed_payload` cache) only if C finishes early, with golden, pytest and mutation runs. |
+| Breach headroom buffer (1.2's other half) | The cure statistics (A2) answer the question without changing the hash. |
+| Z3 properties F2 to F8 | Low value per hour compared with the items above. |
+| V5 stale-quote re-pricing | No evidence reaches that path (F16). |
+| Live LLM parser | Out of scope for an offline, deterministic container. |
+| 5,000-account scale | Not enough free RAM on this machine. 10x is measured instead. |
+| 30-seed "full" profile | About 7.5 h of runs. |
+| `calendar_rebalancer` and `unconstrained_sandbox` in the seed benchmark | The sandbox is covered by the ablation. The calendar rebalancer has no allocation mapping yet. |
+| An aggregate HTML dashboard of all benchmark results | The README tables cover it; low value per hour. |
+
+## Progress at 09:05 IST (superseded by Plan v2)
 
 **Done:**
 - 0.1: `ws/e-hardening` pushed at `eb6b1cf`. CI passed on it.

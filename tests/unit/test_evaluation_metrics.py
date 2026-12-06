@@ -36,6 +36,21 @@ def test_annualised_return_is_geometric_over_252_sessions() -> None:
     assert s.annualised_return_pct == pytest.approx((1.1**252 - 1) * 100, rel=1e-6)
 
 
+def test_sharpe_and_sortino_from_daily_returns() -> None:
+    # Returns +2%, -1%, +2%, -1%: mean 0.5%, population stdev 1.5%, downside deviation
+    # sqrt((0.01^2 + 0.01^2) / 4) = 0.7071%.
+    navs = [10_000, 10_200, 10_098, 10_300, 10_197]
+    s = return_stats(navs, [0] * len(navs))
+    assert s.sharpe == pytest.approx(0.005 / 0.015 * 252**0.5, rel=1e-3)
+    assert s.sortino == pytest.approx(0.005 / (0.0002 / 4) ** 0.5 * 252**0.5, rel=1e-3)
+
+
+def test_sortino_is_zero_without_a_losing_session() -> None:
+    s = return_stats([100, 101, 102, 103], [0, 0, 0, 0])
+    assert s.sortino == 0.0
+    assert s.sharpe > 0
+
+
 def test_unknown_allocation_fails_closed() -> None:
     with pytest.raises(ValueError, match="allocation"):
         load_run_config(overrides={"allocation": "reject-all-typo", "num_sessions": 1})

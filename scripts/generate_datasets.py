@@ -50,6 +50,28 @@ def generate_synthetic_and_sample(*, master_seed: int = 42) -> tuple[Path, Path]
     return sample_dir / "instruments.json", sample_dir / "clients.json"
 
 
+def generate_scale(*, master_seed: int = 42, num_clients: int = 500) -> tuple[Path, Path]:
+    """10x scale set (HANDOFF 3.4): the sample universe with ``num_clients`` clients.
+
+    Same master seed, so the instrument book is identical to the sample's; only the client
+    population grows. Edge fixtures are included as in the sample.
+    """
+    sf = StreamFactory(master_seed)
+    book = generate_universe(sf, start_date=date(2025, 4, 1))
+    clients, _, _ = generate_clients(
+        sf,
+        book,
+        num_clients=num_clients,
+        num_sessions=500,
+        edge_yaml_path=ROOT / "datasets" / "synthetic" / "edge_clients.yaml",
+        include_edge_fixtures=True,
+    )
+    scale_dir = ROOT / "datasets" / "evaluation" / "scale"
+    _dump_book(book, scale_dir / "instruments.json")
+    _dump_clients(clients, scale_dir / "clients.json")
+    return scale_dir / "instruments.json", scale_dir / "clients.json"
+
+
 def generate_oos(
     *,
     seed: int = 7777,
@@ -144,7 +166,9 @@ def generate_llm_fixtures() -> list[Path]:
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point for dataset generation script."""
     parser = argparse.ArgumentParser(description="Generate ATLAS committed datasets")
-    parser.add_argument("--variant", choices=["all", "sample", "oos", "llm"], default="all")
+    parser.add_argument(
+        "--variant", choices=["all", "sample", "oos", "llm", "scale"], default="all"
+    )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--oos-seed", type=int, default=7777)
     args = parser.parse_args(argv)
@@ -155,6 +179,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.variant in ("all", "oos"):
         inst_p, cli_p = generate_oos(seed=args.oos_seed)
         print(f"Generated OOS: {inst_p}, {cli_p}")
+    if args.variant == "scale":
+        inst_p, cli_p = generate_scale(master_seed=args.seed)
+        print(f"Generated 10x scale set: {inst_p}, {cli_p}")
     if args.variant in ("all", "llm"):
         paths = generate_llm_fixtures()
         print(f"Generated {len(paths)} recorded LLM fixtures")

@@ -1,0 +1,21 @@
+# 10x scale run (HANDOFF 3.4): the sample config with 500 clients (the 50 sample clients plus
+# 450 more from the same generator and seed). Generate with: python scripts/generate_datasets.py --variant scale
+master_seed: 42
+calendar: configs/calendar_in.yaml
+start_date: 2025-04-01
+end_date: 2027-03-31
+instruments: datasets/evaluation/scale/instruments.json
+clients: datasets/evaluation/scale/clients.json
+edge_clients: datasets/synthetic/edge_clients.yaml
+scenario: datasets/synthetic/scenarios/systemic_combined.yaml
+extra_scenarios: [datasets/synthetic/scenarios/rule_change.yaml]
+rulesets: [policies/ruleset_v1.yaml, policies/ruleset_v2_example.yaml]
+market_model: configs/market_model.yaml
+costs_liquidity: configs/costs_liquidity.yaml
+optimizer: configs/optimizer.yaml
+policy_portfolios: configs/policy_portfolios.yaml
+workers: 4
+fsync_policy: per_batch
+checkpoint_every_sessions: 25
+allocation: cvar
+parser: null
