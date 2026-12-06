@@ -144,6 +144,12 @@ footer { color: var(--ink-3); font-size: 12px; padding: 28px 0 40px; }
   nav.sections { display: none; }
   .bar-row { grid-template-columns: 150px 1fr 40px; }
 }
+@media (max-width: 600px) {
+  .pill { white-space: normal; margin-left: 0; }
+  .checks td:first-child { width: auto; white-space: nowrap; }
+  .checks td:nth-child(2) { white-space: normal; }
+  .checks td:nth-child(3) { overflow-wrap: anywhere; }
+}
 @media print {
   nav.sections, .toolbar, .d-head .close { display: none; }
   .table-scroll, .tab-body { max-height: none; overflow: visible; }

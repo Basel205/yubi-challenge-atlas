@@ -80,7 +80,8 @@ failing lint and type checks. That is no longer true.
 - V7 does not recompute post-trade rule measures and V8 checks recorded sweeps without
   re-running them, although V5 now rebuilds the state they would need. V5 re-prices positions
   on fresh quotes only; stale or missing-quote markdowns come from the `VALUATION` records. Both limits are stated in `docs/verification_plan.md`.
-- Container budget of 90 s is not met (120.6 s measured in M7).
+- Container budget of 90 s is not met: 136.0 s at `ec93b78` (with V5; total 160.9 s, within
+  the 180 s budget), 120.6 s in M7 before V5.
 - R08 and R09 with missing rating or maturity data report measure None (as the gate does); spec 6.2 suggests the position value V_i as the measure. Status, violation and reason are unaffected.
 - Sample run holds only cash from about session 325 to 499 (found while building the report). Not a defect in the optimizer: ruleset v2 (session 300) raises the rating floor from BBB to AA, which excludes every debt and liquid fund (rated AA-), the T-bills have matured, and the remaining eligible bonds have negative or near-zero expected return with 2 to 4% volatility in the stress scenario, while cash has zero return and zero risk in the model. The CVaR LP therefore returns 100% cash as its optimum (LP inputs traced at session 320 for the first three account types that came back all-cash; not every archetype was traced). A model with a cash yield or new T-bill issues would behave differently; changing either alters the golden hash and needs an ADR.
 
