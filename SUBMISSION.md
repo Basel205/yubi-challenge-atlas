@@ -2,7 +2,7 @@ Submission Header: Problem 5 - Autonomous Portfolio Management System (ATLAS)
 Candidate Name: Basel Ali Khan  
 Institution & Roll Identifier: VIT | 23BCE1981  
 GitHub Repository Link: https://github.com/Basel205/yubi-challenge-atlas  
-Target Commit Hash: 8eb5dbc1864ad82187478701fdc7190cd9e499e5
+Target Commit Hash: a44c047fcdd09bc3dff967491822abf07e34d017
 
 ## 1. Problem Definition
 
