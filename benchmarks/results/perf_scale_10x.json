@@ -1,0 +1,74 @@
+{
+  "accounts": 500,
+  "config": "configs/scale_10x.yaml",
+  "cpu_count": 20,
+  "header": {
+    "command": "atlas perf --config configs/scale_10x.yaml --workers 4 --sessions 50 --name perf_scale_10x"
+  },
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.3",
+  "runs": [
+    {
+      "account_sessions_per_s": 199.6,
+      "logical_ledger_hash": "552b5720e739628a5147ff1b72c4080963d95b296deb1267b83529830368f520",
+      "run_status": "OK",
+      "session_loop_s": 125.27,
+      "sessions_per_s": 0.399,
+      "speedup_vs_first": 1.0,
+      "stages": {
+        "decisions": {
+          "calls": 50,
+          "max_ms": 6224.904,
+          "p50_ms": 573.136,
+          "p95_ms": 773.75,
+          "p99_ms": 6224.904,
+          "total_s": 34.622
+        },
+        "execute": {
+          "calls": 50,
+          "max_ms": 218.651,
+          "p50_ms": 61.444,
+          "p95_ms": 105.372,
+          "p99_ms": 218.651,
+          "total_s": 3.395
+        },
+        "gate": {
+          "calls": 13874,
+          "max_ms": 10.134,
+          "p50_ms": 0.944,
+          "p95_ms": 1.272,
+          "p99_ms": 2.48,
+          "total_s": 13.494
+        },
+        "ledger_append": {
+          "calls": 76945,
+          "max_ms": 58.284,
+          "p50_ms": 0.34,
+          "p95_ms": 1.192,
+          "p99_ms": 1.591,
+          "total_s": 38.772
+        },
+        "scenario_matrix": {
+          "calls": 50,
+          "max_ms": 49.82,
+          "p50_ms": 7.718,
+          "p95_ms": 10.737,
+          "p99_ms": 49.82,
+          "total_s": 0.437
+        },
+        "session": {
+          "calls": 50,
+          "max_ms": 12278.0,
+          "p50_ms": 2321.047,
+          "p95_ms": 2704.276,
+          "p99_ms": 12278.0,
+          "total_s": 125.272
+        }
+      },
+      "wall_s": 155.98,
+      "workers": 4
+    }
+  ],
+  "same_hash_for_every_worker_count": true,
+  "sessions": 50
+}

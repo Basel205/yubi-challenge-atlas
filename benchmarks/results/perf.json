@@ -1,0 +1,194 @@
+{
+  "accounts": 50,
+  "config": "configs/sample.yaml",
+  "cpu_count": 20,
+  "header": {
+    "command": "atlas perf --config configs/sample.yaml --workers 1,2,4 --sessions 50 --name perf"
+  },
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.3",
+  "runs": [
+    {
+      "account_sessions_per_s": 195.4,
+      "logical_ledger_hash": "9aa3ba075f36c2b8e86047eb2de25da341ebff18a37b7492c22c0ba2d00d9380",
+      "run_status": "OK",
+      "session_loop_s": 12.8,
+      "sessions_per_s": 3.908,
+      "speedup_vs_first": 1.0,
+      "stages": {
+        "decisions": {
+          "calls": 50,
+          "max_ms": 636.749,
+          "p50_ms": 64.199,
+          "p95_ms": 219.079,
+          "p99_ms": 636.749,
+          "total_s": 5.259
+        },
+        "execute": {
+          "calls": 37,
+          "max_ms": 22.833,
+          "p50_ms": 3.469,
+          "p95_ms": 11.419,
+          "p99_ms": 22.833,
+          "total_s": 0.225
+        },
+        "gate": {
+          "calls": 7352,
+          "max_ms": 18.641,
+          "p50_ms": 0.389,
+          "p95_ms": 0.946,
+          "p99_ms": 1.119,
+          "total_s": 3.359
+        },
+        "ledger_append": {
+          "calls": 6734,
+          "max_ms": 4.766,
+          "p50_ms": 0.344,
+          "p95_ms": 1.124,
+          "p99_ms": 1.391,
+          "total_s": 3.144
+        },
+        "scenario_matrix": {
+          "calls": 50,
+          "max_ms": 9.499,
+          "p50_ms": 7.995,
+          "p95_ms": 8.719,
+          "p99_ms": 9.499,
+          "total_s": 0.401
+        },
+        "session": {
+          "calls": 50,
+          "max_ms": 929.659,
+          "p50_ms": 183.23,
+          "p95_ms": 430.929,
+          "p99_ms": 929.659,
+          "total_s": 12.795
+        }
+      },
+      "wall_s": 15.9,
+      "workers": 1
+    },
+    {
+      "account_sessions_per_s": 187.2,
+      "logical_ledger_hash": "9aa3ba075f36c2b8e86047eb2de25da341ebff18a37b7492c22c0ba2d00d9380",
+      "run_status": "OK",
+      "session_loop_s": 13.35,
+      "sessions_per_s": 3.744,
+      "speedup_vs_first": 0.96,
+      "stages": {
+        "decisions": {
+          "calls": 50,
+          "max_ms": 2247.937,
+          "p50_ms": 53.25,
+          "p95_ms": 136.878,
+          "p99_ms": 2247.937,
+          "total_s": 5.567
+        },
+        "execute": {
+          "calls": 37,
+          "max_ms": 24.696,
+          "p50_ms": 3.287,
+          "p95_ms": 10.554,
+          "p99_ms": 24.696,
+          "total_s": 0.219
+        },
+        "gate": {
+          "calls": 700,
+          "max_ms": 1.981,
+          "p50_ms": 0.953,
+          "p95_ms": 1.181,
+          "p99_ms": 1.326,
+          "total_s": 0.663
+        },
+        "ledger_append": {
+          "calls": 6734,
+          "max_ms": 12.943,
+          "p50_ms": 0.348,
+          "p95_ms": 1.136,
+          "p99_ms": 1.393,
+          "total_s": 3.205
+        },
+        "scenario_matrix": {
+          "calls": 50,
+          "max_ms": 9.447,
+          "p50_ms": 7.884,
+          "p95_ms": 8.483,
+          "p99_ms": 9.447,
+          "total_s": 0.398
+        },
+        "session": {
+          "calls": 50,
+          "max_ms": 2534.97,
+          "p50_ms": 183.421,
+          "p95_ms": 360.617,
+          "p99_ms": 2534.97,
+          "total_s": 13.354
+        }
+      },
+      "wall_s": 16.59,
+      "workers": 2
+    },
+    {
+      "account_sessions_per_s": 197.2,
+      "logical_ledger_hash": "9aa3ba075f36c2b8e86047eb2de25da341ebff18a37b7492c22c0ba2d00d9380",
+      "run_status": "OK",
+      "session_loop_s": 12.67,
+      "sessions_per_s": 3.945,
+      "speedup_vs_first": 1.01,
+      "stages": {
+        "decisions": {
+          "calls": 50,
+          "max_ms": 2209.767,
+          "p50_ms": 44.593,
+          "p95_ms": 133.72,
+          "p99_ms": 2209.767,
+          "total_s": 4.963
+        },
+        "execute": {
+          "calls": 37,
+          "max_ms": 24.717,
+          "p50_ms": 3.653,
+          "p95_ms": 10.763,
+          "p99_ms": 24.717,
+          "total_s": 0.217
+        },
+        "gate": {
+          "calls": 700,
+          "max_ms": 2.243,
+          "p50_ms": 0.962,
+          "p95_ms": 1.274,
+          "p99_ms": 1.924,
+          "total_s": 0.683
+        },
+        "ledger_append": {
+          "calls": 6734,
+          "max_ms": 8.574,
+          "p50_ms": 0.346,
+          "p95_ms": 1.141,
+          "p99_ms": 1.455,
+          "total_s": 3.188
+        },
+        "scenario_matrix": {
+          "calls": 50,
+          "max_ms": 8.606,
+          "p50_ms": 7.95,
+          "p95_ms": 8.334,
+          "p99_ms": 8.606,
+          "total_s": 0.397
+        },
+        "session": {
+          "calls": 50,
+          "max_ms": 2494.094,
+          "p50_ms": 170.387,
+          "p95_ms": 354.278,
+          "p99_ms": 2494.094,
+          "total_s": 12.675
+        }
+      },
+      "wall_s": 15.84,
+      "workers": 4
+    }
+  ],
+  "same_hash_for_every_worker_count": true,
+  "sessions": 50
+}

@@ -15,13 +15,13 @@ failing lint and type checks. That is no longer true.
 | Workstream | Status | Evidence | Open work |
 |---|---|---|---|
 | WS-0 contracts and scaffolding | Merged | `milestone-0`; contracts, schemas, ADR-0001 to ADR-0009 | ADR-0010 implemented (M1): ledger `SCHEMA_VERSION` 2, no key fields in `RUN_HEADER`/`CHECKPOINT` |
-| WS-A finance core | Merged | `milestone-2`; pricing, simulation, clients, datasets | Out-of-sample run not yet done |
+| WS-A finance core | Merged | `milestone-2`; pricing, simulation, clients, datasets | Out-of-sample run done (`configs/out_of_sample.yaml`, README Results) |
 | WS-B1 compliance engine | Merged | rules, gate, approvals, headroom, state machine | Formal and mutation checks are in the Cut or Should tier (spec 20.2) |
 | WS-B2 independent reference | Merged | `milestone-3`; differential tests pass | — |
 | WS-C execution, ledger, liquidity | Merged | `milestone-4`; TOCTOU, replay, recovery and clearing tests pass | — |
 | WS-D decision layer | Merged; full sample run completes | `daeec8c`; 500-session sample run exits 0 with 0 INCIDENTs | Trigger change (spec 20.2 item T) approved and implemented |
 | WS-E verification | Done (scoped) | `atlas verify` implements V1 to V12 (V5 to V8 scoped) with tamper tests | V5 takes stale-quote markdowns from the records; V7 does not recompute post-trade measures |
-| WS-F evaluation and delivery | Partial | CLI (`run`, `verify`, `report`, `run-all`), Dockerfile, README, SUBMISSION placeholders | Benchmark, golden hash, delivery scripts, real numbers in SUBMISSION |
+| WS-F evaluation and delivery | Done | CLI (`run`, `verify`, `report`, `run-all`, `benchmark`, `stress`, `perf`, `dashboard`), Dockerfile, README, SUBMISSION with measured numbers | — |
 
 ## Fixes made in this audit
 

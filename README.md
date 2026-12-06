@@ -41,9 +41,10 @@ ATLAS run: OK <logical ledger hash>
 V1_LEDGER_CHAIN: PASS — verified <n> records
 V2_CHECKPOINTS: PASS — ...
 V3_APPROVALS: PASS — ...; unauthorized_executions=0
-V7_SUITABILITY: PASS — ...; executed_unsuitable_trades=0
 V4_BINDING: PASS — ...
+V5_STATE_RECONSTRUCTION: PASS — 50 accounts rebuilt from initial_state.json ...
 V6_ACCOUNTING: PASS — ...
+V7_SUITABILITY: PASS — ...; executed_unsuitable_trades=0
 V8_PASSIVE_BREACHES: PASS — ...; unmanaged_passive_breaches=0
 V9_LIQUIDITY: PASS — ...
 V10_MARKET_CONSISTENCY: PASS — ...
@@ -212,6 +213,14 @@ counters 0 / 0 / 0.
 The 13 short payments under `redemption_pressure` are unannounced redemptions, which no
 policy can see in advance (ADR-0011, scope limits).
 
+Performance (`make perf`, `benchmarks/results/perf.md`; `make scale`,
+`benchmarks/results/perf_scale_10x.md`; 50 sessions each, single measurements on the
+development desktop): about 200 account-sessions/s with 50 accounts and with 500 accounts, so
+run time grows linearly with accounts. 1, 2 and 4 workers run at the same speed and give the
+same logical hash. Gate p99 is 1.1 ms per basket with 1 worker. At 500 accounts the ledger
+append takes 31% of the session loop, agent decisions 28% and the gate 11%: the single
+writer is the first bottleneck (SUBMISSION section 7).
+
 ### Rogue-agent ablation
 
 `atlas ablation` (`configs/ablation_rogue.yaml`, 500 sessions, 50 clients) replaces the
@@ -266,6 +275,18 @@ killed.
 `atlas run --config FILE` takes a YAML config like `configs/sample.yaml`. Its paths point to
 instruments, clients, scenario, rulesets and model configs. Input formats are the JSON Schemas
 in `schemas/`. Invalid input exits with code 3.
+
+The same image runs your own data. Relative paths in the config resolve against `/app`, so a
+mounted `custom/` directory can hold the config and its files, and it can reuse the image's
+own files (for example `configs/market_model.yaml`):
+
+```sh
+docker build -t atlas:local .
+docker run --rm --network none -v "$PWD/custom:/app/custom:ro" -v "$PWD/results:/app/results"   atlas:local run-all --config custom/my.yaml --out /app/results
+```
+
+Leave out `--golden`: the committed golden hash belongs to the sample data, so any other input
+would exit 4 on the comparison.
 
 ## Repository map
 

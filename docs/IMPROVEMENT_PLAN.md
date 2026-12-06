@@ -1,5 +1,8 @@
 # ATLAS improvement plan (Sunday 6 December 2026, written 08:15 IST)
 
+> Superseded working note, kept for the record. The final state is in `README.md`,
+> `SUBMISSION.md` and `WORKSTREAM_STATUS.md`.
+
 **Deadline:** 17:00 IST today. A commit made after that time disqualifies the entry.
 **Code freeze:** 15:30 IST, as set in `docs/HANDOFF.md`.
 This plan is ordered by risk to the submission first and by feature value second. Every item has

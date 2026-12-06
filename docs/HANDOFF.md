@@ -1,5 +1,8 @@
 # ATLAS — Execution Handoff (2026-12-05, about 23:00 IST)
 
+> Superseded working note, kept for the record. The final state is in `README.md`,
+> `SUBMISSION.md` and `WORKSTREAM_STATUS.md`.
+
 This file is the full context for a fresh agent session. Read it first, then
 `WORKSTREAM_STATUS.md`, then the spec sections it cites. Paste the prompt in section 8
 into the new chat.
