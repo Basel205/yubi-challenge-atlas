@@ -41,6 +41,12 @@ withdrawals (`src/atlas/agents/withdrawal_funding.py`):
    liquid first, in whole lots. The quantity covers the gap after spread and fee. Planned
    rebalancing sells that settle in time count first.
 4. The basket carries the trigger code `WITHDRAWAL_FUNDING`.
+5. If the rebalance basket fails the compliance dry run and no trimmed version passes, the
+   agent proposes a `RAISE_CASH` basket of funding sales only. Found in the first
+   `atlas_mv` rerun (seed 1000): the mean-variance target for C010 was 100 % cash, the
+   "sell everything" basket failed R16 and R17 every session, and the withdrawal at session
+   336 went unpaid. With the fallback, 480 units of INS001 are sold at session 333 and the
+   withdrawal is paid in full. The sample golden hash is unchanged by this step.
 
 The SELL legs go through the same compliance gate, approval and execution as every other leg.
 Nothing bypasses the gate.

@@ -217,6 +217,12 @@ class RebalancingAgent:
         verdict = ctx.dry_run_fn(ctx.account, basket)
         if verdict.decision != "APPROVE":
             trimmed = _trim_rebalance_until_approved(ctx=ctx, basket=basket, agent_name=self.name)
+            if trimmed is None and funding.gap_paise > 0:
+                # The rebalance failed the dry run; still raise the cash an announced
+                # withdrawal needs with a basket of funding sales only (ADR-0011).
+                trimmed = _funding_only_basket(
+                    ctx=ctx, funding=funding, quotes=quotes, fee_map=fee_map, basket_id=bid
+                )
             if trimmed is None:
                 return RebalancingOutput(
                     payload=None,
@@ -235,6 +241,32 @@ class RebalancingAgent:
                 ),
             ),
         )
+
+
+def _funding_only_basket(
+    *,
+    ctx: AgentContext,
+    funding: FundingNeed,
+    quotes: dict[str, InstrumentQuote],
+    fee_map: dict[str, int],
+    basket_id: str,
+) -> TradeBasket | None:
+    """A RAISE_CASH basket of funding sales only, or None if it fails the dry run."""
+    legs = _funding_sells(ctx=ctx, funding=funding, sell_legs=[], quotes=quotes, fee_map=fee_map)
+    if not legs:
+        return None
+    basket = TradeBasket(
+        basket_id=basket_id,
+        account_id=ctx.account.account_id,
+        agent_id=RebalancingAgent.name,
+        purpose=Purpose.RAISE_CASH,
+        legs=tuple(sorted(legs, key=lambda x: x.instrument_id)),
+        based_on_account_version=ctx.account.version,
+        based_on_snapshot_id=ctx.view.snapshot.snapshot_id,
+        idempotency_key=basket_id,
+        trigger_codes=("WITHDRAWAL_FUNDING",),
+    )
+    return basket if ctx.dry_run_fn(ctx.account, basket).decision == "APPROVE" else None
 
 
 def _funding_sells(
