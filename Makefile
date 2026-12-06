@@ -23,7 +23,8 @@ run-local:
 
 run:
 	docker build -t atlas:local .
-	docker run --rm -v "$(CURDIR)/results:/app/results" atlas:local
+	mkdir -p results
+	docker run --rm --network none -v "$(CURDIR)/results:/app/results" atlas:local
 
 verify:
 	uv run atlas verify results

@@ -32,7 +32,7 @@ if [[ "${ATLAS_RESULTS_VOLUME:-0}" == "1" ]]; then
   VOL="atlas-clean-$$"
   MOUNT=(-v "$VOL:/app/results")
 else
-  chmod 0777 "$WORK/results"
+  # Same mount as `make run`: a directory owned by the invoking user with its default mode.
   MOUNT=(-v "$WORK/results:/app/results")
 fi
 set +e

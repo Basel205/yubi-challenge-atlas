@@ -35,3 +35,40 @@ jobs:
 
       - name: Run unit tests
         run: uv run pytest
+
+  one-command-run:
+    # The README's one command, exactly as an evaluator runs it, on a Linux host: cold image
+    # build, 500-session run, independent verification, report and golden-hash comparison.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: make run (timed; fails on any step or on a golden-hash mismatch)
+        run: |
+          start=$(date +%s)
+          make run
+          end=$(date +%s)
+          echo "make run: $((end - start)) s on $(nproc) CPUs (budget 180 s)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Evidence package is complete and owned by the invoking user
+        run: |
+          test -s results/report.html
+          test -s results/verification_report.json
+          test "$(stat -c %u results/ledger.jsonl)" = "$(id -u)"
+
+      - name: Root-owned mount (Docker creates the missing host path)
+        run: |
+          docker run --rm --network none -v "$PWD/results-root:/app/results" atlas:local \
+            run --config configs/sample.yaml --out /app/results --sessions 3
+          test "$(stat -c %u results-root)" = "10001"
+
+      - name: Unwritable mount fails closed with exit 3
+        run: |
+          mkdir results-ro && chmod 555 results-ro
+          set +e
+          docker run --rm --network none -v "$PWD/results-ro:/app/results" atlas:local \
+            run --config configs/sample.yaml --out /app/results --sessions 3
+          status=$?
+          set -e
+          test "$status" = "3"

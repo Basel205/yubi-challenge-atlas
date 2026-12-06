@@ -1,5 +1,5 @@
 # Keep the build context small: the image copies only pyproject.toml, uv.lock,
-# src/, configs/, policies/, schemas/, datasets/ and benchmarks/golden/.
+# src/, configs/, policies/, schemas/, datasets/, benchmarks/golden/ and docker/entrypoint.sh.
 .git
 .github
 .venv

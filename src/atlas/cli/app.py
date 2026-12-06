@@ -1,6 +1,10 @@
 """Typer CLI for running, verifying, and reporting ATLAS evidence packages."""
 
 import json
+import shutil
+import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import typer
@@ -14,6 +18,48 @@ from atlas.verifier import verify_package
 
 app = typer.Typer(help="ATLAS: autonomous portfolio management and compliance simulation")
 
+STAGE_HELP = (
+    "Write the evidence package to a new directory under this local path, then copy it to "
+    "--out at the end. A Docker Desktop bind mount is several times slower for the run's many "
+    "small appends than one bulk copy. The image sets it to a directory on the container disk."
+)
+
+
+@contextmanager
+def _staged(out: Path, stage_root: Path | None) -> Iterator[Path]:
+    """Yield the directory to write the evidence package to.
+
+    Without a stage root that is ``out`` itself. With one, it is a new directory under the
+    stage root; its contents are copied to ``out`` when the block exits, also when a step
+    fails, so the evidence of a failed run is still delivered. The copy is byte-for-byte, so
+    every hash in the package is unchanged.
+    """
+    if stage_root is None:
+        yield out
+        return
+    stage_root.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="atlas-", dir=stage_root))
+    try:
+        yield work
+    finally:
+        _copy_contents(work, out)
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def _copy_contents(src: Path, dst: Path) -> None:
+    """Copy file contents only: no mode, owner or timestamps.
+
+    ``shutil.copytree`` also copies the source directory's metadata onto ``dst``. A bind
+    mount's root (Docker Desktop) refuses that with EPERM even when its files are writable.
+    """
+    dst.mkdir(parents=True, exist_ok=True)
+    for path in sorted(src.rglob("*")):
+        target = dst / path.relative_to(src)
+        if path.is_dir():
+            target.mkdir(exist_ok=True)
+        else:
+            shutil.copyfile(path, target)
+
 
 @app.command()
 def run(
@@ -22,9 +68,12 @@ def run(
     workers: int | None = typer.Option(None, min=1),
     sessions: int | None = typer.Option(None, min=1),
     resume: bool = typer.Option(False),
+    stage: Path | None = typer.Option(None, envvar="ATLAS_STAGE_DIR", help=STAGE_HELP),
 ) -> None:
     """Run the deterministic simulation and write its evidence package."""
-    _run(config=config, out=out, workers=workers, sessions=sessions, resume=resume)
+    # --resume continues the package already in --out, so it is never staged.
+    with _staged(out, None if resume else stage) as work:
+        _run(config=config, out=work, workers=workers, sessions=sessions, resume=resume)
 
 
 def _run(
@@ -39,6 +88,9 @@ def _run(
         result = run_simulation(
             load_run_config(config, overrides=overrides), output_dir=out, resume=resume
         )
+    except PermissionError as exc:
+        typer.echo(f"permission error: {exc} (is {out} writable by this user?)", err=True)
+        raise typer.Exit(3) from exc
     except (OSError, ValueError) as exc:
         typer.echo(f"input error: {exc}", err=True)
         raise typer.Exit(3) from exc
@@ -65,7 +117,7 @@ def verify(results_dir: Path = typer.Argument(..., exists=True)) -> None:
     """Independently verify the structural integrity of an evidence package."""
     report = verify_package(results_dir)
     for check in report.checks:
-        typer.echo(f"{check.name}: {check.status} â€” {check.detail}")
+        typer.echo(f"{check.name}: {check.status} — {check.detail}")
     if report.status != "PASS":
         raise typer.Exit(1)
 
@@ -198,6 +250,7 @@ def run_all(
         None,
         help="File with the expected logical ledger hash; exit 4 if the run differs.",
     ),
+    stage: Path | None = typer.Option(None, envvar="ATLAS_STAGE_DIR", help=STAGE_HELP),
 ) -> None:
     """Run, independently verify, and report in one fail-closed command."""
     expected: str | None = None
@@ -210,9 +263,11 @@ def run_all(
         except (OSError, ValueError) as exc:
             typer.echo(f"input error: {exc}", err=True)
             raise typer.Exit(3) from exc
-    actual = _run(config=config, out=out, workers=workers, sessions=sessions, resume=False)
-    verify(out)
-    report(out)
+    with _staged(out, stage) as work:
+        actual = _run(config=config, out=work, workers=workers, sessions=sessions, resume=False)
+        verify(work)
+        report_name = write_report(work).name
+    typer.echo(out / report_name)
     if expected is not None:
         if actual != expected:
             typer.echo(f"golden hash: MISMATCH expected {expected} got {actual}", err=True)

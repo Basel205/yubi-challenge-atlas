@@ -33,7 +33,7 @@ def _patch_pipeline(monkeypatch: pytest.MonkeyPatch, actual: str) -> None:
 
     monkeypatch.setattr(cli, "_run", fake_run)
     monkeypatch.setattr(cli, "verify", lambda _out: None)
-    monkeypatch.setattr(cli, "report", lambda _out: None)
+    monkeypatch.setattr(cli, "write_report", lambda out: Path(out) / "report.html")
 
 
 @pytest.mark.parametrize(("actual", "exit_code"), [(HASH_A, 0), (HASH_B, 4)])
@@ -47,6 +47,23 @@ def test_run_all_compares_against_golden(
         cli.app, ["run-all", "--out", str(tmp_path / "out"), "--golden", str(golden)]
     )
     assert result.exit_code == exit_code
+
+
+def test_unwritable_output_is_reported_as_a_permission_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A container whose results mount it cannot write must say so, not "input error".
+    def denied(*_: object, **__: object) -> object:
+        raise PermissionError(13, "Permission denied", "/app/results/public_key.pem")
+
+    monkeypatch.setattr(cli, "load_run_config", lambda *_a, **_k: object())
+    monkeypatch.setattr(cli, "run_simulation", denied)
+    out = tmp_path / "out"
+    result = CliRunner().invoke(cli.app, ["run", "--out", str(out)])
+    assert result.exit_code == 3
+    assert "permission error" in result.output
+    assert "input error" not in result.output
+    assert str(out) in result.output
 
 
 def test_golden_refuses_partial_runs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

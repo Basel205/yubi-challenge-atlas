@@ -39,6 +39,24 @@ golden hash: MATCH <logical ledger hash>
 
 Without Docker: `make run-local` (needs [uv](https://docs.astral.sh/uv/)).
 
+`make run` creates `results/` and mounts it into the container. The image's entrypoint
+(`docker/entrypoint.sh`) starts as root only to choose an unprivileged user that can write
+that mount, then drops privileges before ATLAS runs. It uses `atlas` (uid 10001) when that
+user can write the mount. Otherwise it uses the directory's owner, so on Linux the evidence
+files belong to you. If no unprivileged user can write the mount, it exits with code 3 and
+says why. ATLAS never runs as root. CI job `one-command-run` runs `make run` on Linux and
+checks the root-owned and unwritable cases.
+
+Inside the image, `ATLAS_STAGE_DIR` makes the run write the package on the container disk and
+copy it byte for byte to the mount at the end. On Docker Desktop, the run's many small appends
+through a bind mount were the bottleneck. Timings of `make run` on this Windows host (Docker
+Desktop, warm build cache):
+
+- writing straight to the mount: 397.6 s in total, of which the run took 374.2 s;
+- with staging: 159.0 s in total, of which the run took 120.3 s.
+
+The ledger hash is unchanged (golden MATCH).
+
 `results/report.html` is a single offline page built only from the package files: book NAV
 against capital in, accounts in breach and invested share per session, breaches by rule, a
 client table with per-client detail (NAV path, compliance states, holdings, trades, cases),
