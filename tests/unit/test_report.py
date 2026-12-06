@@ -115,3 +115,20 @@ def test_missing_verification_report_is_shown_as_not_run(package: Path, tmp_path
     assert isinstance(verification, dict)
     assert verification["status"] == "NOT_RUN"
     assert verification["checks"] == []
+
+
+def test_session_replay_uses_only_embedded_data(package: Path) -> None:
+    doc = (package / "report.html").read_text(encoding="utf-8")
+    for control in ('id="play"', 'id="scrub"', 'id="readout"', "prefers-reduced-motion"):
+        assert control in doc
+    data = _embedded(doc)
+    # The replay counts trades per session from the embedded per-client trades: together they
+    # must account for every trade in the package.
+    detail = data["detail"]
+    assert isinstance(detail, dict)
+    sessions = data["run"]["sessions"]  # type: ignore[index]
+    per_session = [0] * sessions
+    for d in detail.values():
+        for t in d["trades"]:
+            per_session[t[0]] += 1
+    assert sum(per_session) == data["trades_total"]
