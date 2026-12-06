@@ -21,13 +21,16 @@ equal ``initial_hashes``), it applies ``EVENT_APPLIED``, ``RULESET_ACTIVATED``,
 
 Taken from the records, not recomputed: positions valued from a stale, missing or invalid
 quote (their markdown follows the configured data-quality policy, which the verifier does not
-re-implement), ``TXN`` leg values (V6 re-derives them), and coupon and maturity cash.
+re-implement), ``TXN`` leg values (V6 re-derives them), recovery payments, and whether a
+coupon or maturity was due in its session (the payment schedule). Coupon and maturity
+amounts are recomputed: quantity equal to the rebuilt holding, times
+``half_even(face * rate / frequency)``, plus face value at maturity.
 """
 
 import hashlib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from decimal import Decimal
+from decimal import ROUND_HALF_EVEN, Context, Decimal
 from typing import Any, cast
 
 from atlas.contracts.ledger_records import LedgerRecord, LedgerRecordType
@@ -242,7 +245,9 @@ class _Pricing:
     repriced: int = 0
     from_record: int = 0
 
-    def reprice(self, acct: _Account, session: int, entries: list[Any]) -> None:
+    def reprice(self, acct: _Account, session: int, entries: list[Any]) -> bool:
+        """Re-value what a fresh quote allows; True if every position was re-valued."""
+        before = self.from_record
         quotes = self.quotes.get(session, {})
         for entry in entries:
             iid = str(entry["instrument_id"])
@@ -268,6 +273,7 @@ class _Pricing:
                     f"at the published price are worth {value}"
                 )
             self.repriced += 1
+        return self.from_record == before
 
 
 def _valuation(
@@ -294,8 +300,15 @@ def _valuation(
         )
     if int(p["holdings_value_paise"]) != sum(int(e["value_paise"]) for e in entries):
         raise _MismatchError(f"{acct.account_id} holdings value is not the sum of its positions")
-    if pricing is not None:
-        pricing.reprice(acct, session, entries)
+    if (
+        pricing is not None
+        and pricing.reprice(acct, session, entries)
+        and (int(p["markdown_total_paise"]) != 0 or p["valuation_uncertain"] is not False)
+    ):
+        raise _MismatchError(
+            f"{acct.account_id} valuation reports a markdown or uncertainty, "
+            "but every position was priced from a fresh quote"
+        )
     for entry in entries:
         acct.positions[str(entry["instrument_id"])][1] = int(entry["carrying_value_paise_after"])
     if p.get("mark_posting") is not None:
@@ -317,8 +330,52 @@ def _settlement(acct: _Account, p: Mapping[str, Any]) -> None:
     acct.version += 1
 
 
-def _corporate_cash(acct: _Account, p: Mapping[str, Any], kind: LedgerRecordType) -> None:
+_CTX = Context(prec=40, rounding=ROUND_HALF_EVEN)
+
+
+def _coupon_per_unit(inst: Mapping[str, Any]) -> int:
+    """half_even(face * rate / frequency); 0 without a rate or a frequency (spec 5.3)."""
+    rate, freq = inst.get("coupon_rate"), int(inst.get("coupon_frequency") or 0)
+    if rate is None or freq == 0:
+        return 0
+    exact = _CTX.divide(
+        _CTX.multiply(Decimal(int(inst["face_value_paise"])), Decimal(str(rate))), freq
+    )
+    return int(exact.to_integral_value(rounding=ROUND_HALF_EVEN))
+
+
+def _check_corporate_amount(
+    acct: _Account, p: Mapping[str, Any], kind: LedgerRecordType, inst: Mapping[str, Any]
+) -> None:
+    """A coupon or maturity pays on the rebuilt holding at the instrument's own terms."""
     iid = str(p["instrument_id"])
+    held = acct.positions.get(iid)
+    qty = int(p["quantity"])
+    if held is None or held[0] <= 0 or held[0] != qty:
+        raise _MismatchError(
+            f"{acct.account_id} {kind.value} on {qty} units of {iid}, "
+            f"but holds {held[0] if held else 0}"
+        )
+    unit = _coupon_per_unit(inst)
+    if kind == LedgerRecordType.MATURITY:
+        unit += int(inst["face_value_paise"])
+    if int(p["amount_paise"]) != unit * qty:
+        raise _MismatchError(
+            f"{acct.account_id} {kind.value} on {iid} pays {p['amount_paise']}, not {qty} x {unit}"
+        )
+
+
+def _corporate_cash(
+    acct: _Account,
+    p: Mapping[str, Any],
+    kind: LedgerRecordType,
+    instruments: Mapping[str, Mapping[str, Any]],
+    counts: list[int],
+) -> None:
+    iid = str(p["instrument_id"])
+    if kind in (LedgerRecordType.COUPON, LedgerRecordType.MATURITY):
+        _check_corporate_amount(acct, p, kind, instruments[iid])
+        counts[0] += 1
     acct.cash += int(p["amount_paise"])
     if kind == LedgerRecordType.COUPON:
         if iid in acct.positions:
@@ -448,6 +505,8 @@ def _reconstruct(
         for k, v in dict(initial_obj["instruments"]["instruments"]).items()
     }
     lag_of = {iid: lags.get(cls, 1) for iid, cls in classes.items()}
+    book = {str(k): dict(v) for k, v in dict(initial_obj["instruments"]["instruments"]).items()}
+    cash_checked = [0]
 
     hashes = closes = 0
     for rec in records:
@@ -489,10 +548,10 @@ def _reconstruct(
                 )
             closes += 1
             continue
-        if kind not in _ACCOUNT_RECORDS:
-            continue
         cid = p.get("account_id")
-        if cid is None:
+        if kind not in _ACCOUNT_RECORDS or cid is None:
+            if p.get("state_hash_after") is not None:
+                raise _MismatchError(f"{kind.value} carries a state hash that V5 cannot apply")
             continue
         if str(cid) not in accounts:
             raise _MismatchError(f"record for unknown account {cid}")
@@ -510,7 +569,7 @@ def _reconstruct(
         elif kind == LedgerRecordType.TXN:
             _txn(acct, p, rec.session, lag_of)
         else:
-            _corporate_cash(acct, p, kind)
+            _corporate_cash(acct, p, kind, book, cash_checked)
         if p.get("state_hash_after") is not None:
             hashes += 1
         _expect(acct, p, kind.value)
@@ -527,5 +586,6 @@ def _reconstruct(
         _NAME,
         f"{len(accounts)} accounts rebuilt from initial_state.json; {hashes} state hashes and "
         f"{closes} session closes match; I1 to I7 and the trial balance hold at every close"
-        + priced,
+        + priced
+        + f"; {cash_checked[0]} coupon and maturity payments recomputed",
     )

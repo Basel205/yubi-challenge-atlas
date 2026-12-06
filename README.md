@@ -78,7 +78,7 @@ The verifier (`src/atlas/verifier`, imports only `atlas.contracts`) implements:
 | V2 | Ed25519 checkpoint signatures; the last record is a signed checkpoint |
 | V3 | Every approval's signature, payload hash, nonce; every `TXN` covered by a single-use approval with equal legs, session window and limit prices |
 | V4 | Every executed approval bound to its basket's legs, the account version rebuilt from the ledger, the active ruleset and the session's snapshot |
-| V5 | Every account rebuilt from `initial_state.json`; every recorded state hash, session-close hash and trial balance matches; positions on fresh quotes re-priced from the published snapshot; I1 to I7 hold at every close |
+| V5 | Every account rebuilt from `initial_state.json`; every recorded state hash, session-close hash and trial balance matches; positions on fresh quotes re-priced from the published snapshot; coupon and maturity cash recomputed; I1 to I7 hold at every close |
 | V6 | Postings balance; `TXN` and settlement postings re-derived from the legs; receivables never negative |
 | V7 | Every executed basket bound to an `APPROVE` verdict; pre-trade state equals the sweep; cure mode and gate decision re-derived |
 | V8 | Passive breaches detected and escalated within the R25 window |

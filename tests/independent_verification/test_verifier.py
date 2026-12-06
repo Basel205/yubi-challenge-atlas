@@ -872,3 +872,52 @@ def test_v5_takes_stale_quotes_from_the_record_and_says_so(evidence: Path) -> No
     assert check.status == "PASS"
     assert "re-priced" in check.detail
     assert ", 0 on stale" not in check.detail
+
+
+@pytest.mark.independent_verification
+def test_v5_detects_a_markdown_on_a_fully_fresh_valuation(evidence: Path) -> None:
+    def edit(records: list[Record]) -> None:
+        val = _p(_find(records, lambda r: r["type"] == "VALUATION" and _p(r)["positions"]))
+        val["markdown_total_paise"] = 5
+        val["valuation_uncertain"] = True
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V5"] == "FAIL"
+    assert (
+        "every position was priced from a fresh quote"
+        in verify_package(evidence).check("V5").detail
+    )
+
+
+@pytest.mark.independent_verification
+def test_v5_fails_on_a_state_hash_it_cannot_apply(evidence: Path) -> None:
+    """A state hash on a record type V5 does not rebuild is a finding, not a silent skip."""
+    records = _load_ledger(evidence / "ledger.jsonl")
+    initial = json.loads((evidence / "initial_state.json").read_text(encoding="utf-8"))
+    i = next(k for k, r in enumerate(records) if r.type.value == "SESSION_OPEN")
+    forged = dict(records[i].payload)
+    forged["state_hash_after"] = "0" * 64
+    records[i] = records[i].model_copy(update={"payload": forged})
+    check = verify_state_reconstruction(records=records, initial_obj=initial)
+    assert check.status == "FAIL"
+    assert "carries a state hash that V5 cannot apply" in check.detail
+
+
+@pytest.mark.independent_verification
+def test_v5_recomputes_coupon_and_maturity_cash(evidence: Path) -> None:
+    """A coupon raised by 1 paisa, with both posting legs raised too, still balances."""
+    records = _records(evidence)
+    if not any(r["type"] in ("COUPON", "MATURITY") for r in records):
+        pytest.skip("fixture has no coupon or maturity")
+
+    def edit(recs: list[Record]) -> None:
+        pay = _p(_find(recs, lambda r: r["type"] in ("COUPON", "MATURITY")))
+        pay["amount_paise"] += 1
+        for entry in pay["postings"][0]["entries"]:
+            if entry["side"] == "DR" or entry["name"] == "HOLDINGS_MV":
+                entry["amount_paise"] += 1
+
+    status = _reseal_edit(evidence, edit)
+    assert status["V5"] == "FAIL"
+    detail = verify_package(evidence).check("V5").detail
+    assert " pays " in detail and " x " in detail, detail
