@@ -115,7 +115,7 @@ make check        # ruff, ruff format, mypy --strict, schema check, pytest
 make benchmark    # atlas benchmark: 3 strategies x 3 seeds, writes benchmarks/results/
 make prove        # atlas prove: Z3 proofs and negative controls, writes formal_report.json
 make words        # SUBMISSION.md word limit
-make mutation     # mutation testing of the rule and R05 modules (about 6 minutes, 6 workers)
+make mutation     # mutation testing of 21 modules (15 minutes measured with 4 workers; make uses 6)
 uv run atlas ablation   # rogue-agent ablation, writes benchmarks/results/ablation.{md,json}
 ```
 
@@ -182,18 +182,18 @@ done.
 
 ### Mutation testing
 
-`make mutation` (`src/atlas/adversarial/mutation_runner.py`) applies 973 single AST
+`make mutation` (`src/atlas/adversarial/mutation_runner.py`) applies 1,049 single AST
 mutations (swapped comparisons, `+`/`-`, `and`/`or`, a dropped conjunct, an integer constant
 plus or minus one, a failure status replaced by PASS) to the seven compliance rule modules
 (six rule families and the registry), the R24 cure criterion, pro-rata clearing, the R05
 validator, four accounting modules (postings, identities I1 to I7, journal, NAV) and six
 ledger modules (record hashing, reader, torn-tail recovery and resume, writer, checkpoints,
-replay), and runs each module's targeted tests against every mutant. Result in
-`benchmarks/results/mutation_report.json`: 803 killed, 0 survived, 170 equivalent. 114
+replay) and the exact money arithmetic (`core/money.py`), and runs each module's targeted tests against every mutant. Result in
+`benchmarks/results/mutation_report.json`: 874 killed, 0 survived, 175 equivalent. 114
 equivalents are found by a structural rule (a constant passed as `violation=` to
-`make_result` on a PASS or UNKNOWN result, which `make_result` zeroes); 56 are reviewed by
-hand, each with its reason in the runner. The raw score is 82.5 %, the score excluding
-equivalents 100 %. `--audit-equivalent` reruns all 170 with the labels ignored: none is
+`make_result` on a PASS or UNKNOWN result, which `make_result` zeroes); 61 are reviewed by
+hand, each with its reason in the runner. The raw score is 83.3 %, the score excluding
+equivalents 100 %. `--audit-equivalent` reruns all 175 with the labels ignored: none is
 killed.
 
 ## Your own data

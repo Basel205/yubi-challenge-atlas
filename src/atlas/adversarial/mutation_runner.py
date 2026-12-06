@@ -46,6 +46,12 @@ _LEDGER_TESTS = (
     "tests/determinism/test_ledger_replay_and_recovery.py",
     "tests/mutation/test_accounting_ledger.py",
 )
+_MONEY_TESTS = (
+    "tests/unit/test_core_money_and_decimal.py",
+    "tests/unit/test_pricing_fixtures.py",
+    "tests/mutation/test_money_boundaries.py",
+    "tests/property/test_accounting_properties.py",
+)
 TARGETS: dict[str, tuple[str, ...]] = {
     "src/atlas/compliance/rules/eligibility_rules.py": _RULE_TESTS,
     "src/atlas/compliance/rules/exposure_rules.py": _RULE_TESTS,
@@ -75,6 +81,7 @@ TARGETS: dict[str, tuple[str, ...]] = {
     "src/atlas/ledger/writer.py": _LEDGER_TESTS,
     "src/atlas/ledger/checkpoints.py": _LEDGER_TESTS,
     "src/atlas/ledger/replay.py": _LEDGER_TESTS,
+    "src/atlas/core/money.py": _MONEY_TESTS,
 }
 
 _ZERO_VIOLATION = (
@@ -161,6 +168,18 @@ _NO_CLOSE_SENTINEL = (
 _CHECKPOINT_SEQ_POSITIVE = (
     "with nothing retained, checkpoints are kept if through_seq <= max_seq; a checkpoint's "
     "through_seq is at least 1, so a bound of 0 or -1 drops every one either way"
+)
+_ZERO_SIGN = (
+    "a numerator of 0 gives a quotient of 0, and a quotient of 0 is returned as 0 whatever "
+    "the sign, so treating 0 as negative changes nothing"
+)
+_QUOTIENT_NON_NEGATIVE = (
+    "the quotient comes from divmod of an absolute value by a positive denominator, so it is "
+    "never -1; when it is 0, sign * 0 is 0, the value the guard returns"
+)
+_ZERO_NAV_RATIO = (
+    "at a NAV of exactly 0 the ratio test reads 10000 * exposure > limit * 0, which is "
+    "exposure > 0, the same as the zero-NAV branch"
 )
 _NONE_NOT_A_KEY = (
     "account ids are non-empty strings, so None is never a key of accounts and the "
@@ -450,6 +469,11 @@ EQUIVALENT: dict[tuple[str, int, str, str], str] = {
         "DROP_CONJUNCT",
         "if target_cid in accounts: accounts[target_cid] = apply_record(accounts[target_cid], rec, profiles_by_version=profiles_by_account.get(target_cid), settlement_la",  # noqa: E501
     ): _NONE_NOT_A_KEY,
+    ("src/atlas/core/money.py", 42, "CMP_SWAP", "num <= 0"): _ZERO_SIGN,
+    ("src/atlas/core/money.py", 42, "CONST_PLUS_ONE", "num < 1"): _ZERO_SIGN,
+    ("src/atlas/core/money.py", 47, "CONST_MINUS_ONE", "quotient == -1"): _QUOTIENT_NON_NEGATIVE,
+    ("src/atlas/core/money.py", 111, "CMP_SWAP", "nav < 0"): _ZERO_NAV_RATIO,
+    ("src/atlas/core/money.py", 111, "CONST_MINUS_ONE", "nav <= -1"): _ZERO_NAV_RATIO,
 }
 
 
