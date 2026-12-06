@@ -810,3 +810,27 @@ def test_v5_detects_an_edited_opening_balance(evidence: Path) -> None:
     path.write_text(json.dumps(initial), encoding="utf-8")
     report = verify_package(evidence)
     assert report.check("V5").status == "FAIL"
+
+
+@pytest.mark.independent_verification
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda init: init.pop("settlement_lags"),
+        lambda init: init.update(initial_hashes=[]),
+        lambda init: init["clients"][0].update(initial_cash_paise="lots"),
+        lambda init: init["clients"][0].update(initial_holdings={"x": 1}),
+        lambda init: init.update(instruments=None),
+    ],
+)
+def test_v5_fails_closed_on_malformed_opening_state(
+    evidence: Path, edit: Callable[[dict[str, Any]], object]
+) -> None:
+    path = evidence / "initial_state.json"
+    initial = json.loads(path.read_text(encoding="utf-8"))
+    edit(initial)
+    path.write_text(json.dumps(initial), encoding="utf-8")
+    report = verify_package(evidence)
+    assert report.status == "FAIL"
+    failed = {c.name.split("_", 1)[0] for c in report.checks if c.status == "FAIL"}
+    assert failed & {"V0", "V5"}, report.as_dict()

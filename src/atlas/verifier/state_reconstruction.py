@@ -350,8 +350,8 @@ def verify_state_reconstruction(
         return _reconstruct(records, initial_obj, at)
     except _MismatchError as exc:
         return fail(_NAME, str(exc), at[-1] if at else None)
-    except (KeyError, TypeError, ValueError) as exc:
-        return fail(_NAME, f"malformed evidence: {exc}", at[-1] if at else None)
+    except (KeyError, TypeError, ValueError, AttributeError, ArithmeticError, IndexError) as exc:
+        return fail(_NAME, f"malformed evidence: {exc!r}", at[-1] if at else None)
 
 
 _ACCOUNT_RECORDS = frozenset(
