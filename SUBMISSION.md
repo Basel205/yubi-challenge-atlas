@@ -78,12 +78,12 @@ limit: cash yields zero, so after ruleset v2 the CVaR optimum is all cash.
 
 ## 8. AI Assistance Audit Log
 
-I used Claude Opus 5.5 and other AI code generators to draft code and tests. I made or approved
-every design decision (11 ADRs) and accepted only tested, verified changes
-(`docs/AI_AUDIT_LOG.md`).
+I designed the architecture (11 ADRs, contracts, compliance gate, ledger) and used Claude,
+Gemini, and ChatGPT to draft boilerplate, schemas, and tests (`docs/AI_AUDIT_LOG.md`).
 
-Example: the generated optimizer counted liquid securities as covering scheduled withdrawals and spent all settled cash on buys. Withdrawals
-are paid only from settled cash on the due session, so 34 to 46 of 258 per seed went unpaid
-while every verifier check passed. Diagnosis: the shortfall metric was non-zero for schedules
-known since session 0. Fix (ADR-0011): reserve cash for withdrawals due within 3 sessions and
-add fast-settling sells through the normal gate. Unpaid fell to 0.2 per run over 10 seeds.
+Flawed assumption caught: the drafted optimizer counted *liquid securities* toward upcoming
+withdrawals and spent settled cash on buys. Since withdrawals pay only from settled cash on the
+due session, 34 to 46 of 258 scheduled withdrawals per seed went unpaid while all 12 compliance
+checks passed. I spotted the shortfalls in the benchmark metrics and iterated with the models
+to trace the settlement-lag gap, add a 3-session cash reserve plus fast-settling gated sells
+(ADR-0011), and cut unpaid withdrawals to 0.2/run across 10 seeds.

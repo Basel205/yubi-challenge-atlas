@@ -1,10 +1,9 @@
 # AI Assistance Audit Log
 
-AI assistants (Claude Opus 5.5, Gemini and other code generators) drafted parts of the code,
-schemas and tests. Design decisions are recorded as ADRs in `docs/decisions/` and were made or
-approved by the candidate. Every change was accepted only after the test suite and a verified
-run. The entries below are real defects in AI-generated output: how each was found, why it
-happened, and the fix.
+The system architecture and design decisions (`docs/decisions/`, ADRs 0001–0011) were authored
+by the candidate, with Claude, Gemini, and ChatGPT used selectively to draft boilerplate,
+schemas, and test cases. Every change was reviewed and accepted only after passing the test
+suite and verification checks. The entries below log real defects caught in generated output.
 
 ## Defects in generated code
 
