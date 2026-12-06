@@ -23,9 +23,11 @@ cannot prove.
 
 ## 3. User Interface Design
 
-`make run` prints the run hash, verifier checks and golden-hash result. `report.html` is a
-self-contained audit report. `atlas verify`, `atlas benchmark` and `atlas run --config` cover
-the rest.
+`make run` prints the run hash, verifier checks and golden-hash result. `report.html` is an
+offline, dependency-free audit page built only from the evidence: book NAV, breaches and
+rules over time with a session-replay slider, all 50 clients with drill-down, and the 12
+verifier checks. `make dashboard` builds `dashboard.html` from the committed results: stress
+matrix, 10-seed forest plots with confidence intervals, paired deltas and the ablation.
 
 ## 4. System Architecture & Technical Approach
 
@@ -57,23 +59,23 @@ modules, 0 survivors (175 labelled equivalent, raw score 83.3%). Not done: Z3 F2
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
-From `benchmarks/results/quick_benchmark.md` (500 sessions, 50 clients, seeds 1000 to 1002,
-same market path per seed). All 9 runs verify PASS with 0 unauthorized, 0 unsuitable and 0
-unmanaged. Annualised time-weighted return: `atlas_cvar` 2.47 to 3.03%, `static_policy` 0.91
-to 3.99%, `reject_all` 0.03 to 0.04%. Max drawdown: 0.08 to 0.19% versus 6.83 to 8.84%
-static. CVaR95 (21 sessions): 3 to 11 bps versus 469 to 547 bps. `reject_all` leaves 4,078
-to 4,782 breach account-sessions and 10 to 13 escalations. Rogue-agent ablation (500
-sessions): 3,711 illegal baskets; with the gate, 0 executed; a gate-off sandbox
-counterfactual shows 3,283 would have breached a rule. Out-of-sample run: 2,171 trades,
-verify PASS, counters 0. Clean-clone Docker run (Windows host): build 25 s, container 136 s
-(over the 90 s target), total 161 s within 180 s; verify 11.8 s.
+From `benchmarks/results/seed_stats.md` (500 sessions, 50 clients, seeds 1000 to 1009, same
+market path per seed; 95% bootstrap intervals of the mean). All 40 runs verify PASS with 0
+unauthorized, 0 unsuitable, 0 unmanaged. `atlas_cvar` versus `static_policy`: return 2.57%
+versus 2.51% (difference not significant), max drawdown 0.49% versus 8.06%, CVaR95 30 versus
+487 bps, Sharpe 12.3 versus 0.7; drawdown and CVaR lower on 10 of 10 seeds. Unpaid announced
+withdrawals: 0.2 versus 24.9 per run (34 to 46 before ADR-0011). Stress matrix
+(`stress.md`, 6 scenarios, 500 sessions): all verify PASS 12/12, counters 0/0/0, 0 unpaid
+announced withdrawals (13 unannounced redemptions short). Rogue-agent ablation: 3,711 illegal baskets, 0
+executed with the gate, 3,283 would have breached without it. Out-of-sample (60 unseen clients, other seed): 2,194 trades, verify PASS, counters 0.
+Docker (clean clone of `21d1d5e`, Windows host, other runs in parallel): build 22 s, run
+130 s, total 152 s within 180 s, golden hash MATCH; verify 12.0 s.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
 The single writer, central liquidity clearing and per-record canonical hashing make every trade
 auditable but cap throughput; at 10x accounts they are the bottleneck. The remedy is sharding
-accounts into independent ledgers with a shared, ordered liquidity boundary. Three seeds give
-no confidence interval.
+accounts into independent ledgers with a shared, ordered liquidity boundary.
 
 ## 8. AI Assistance Audit Log
 

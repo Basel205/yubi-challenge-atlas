@@ -1,0 +1,52 @@
+{
+  "checks": {
+    "V10_MARKET_CONSISTENCY": "PASS",
+    "V11_LOOK_AHEAD": "PASS",
+    "V12_SUMMARY": "PASS",
+    "V1_LEDGER_CHAIN": "PASS",
+    "V2_CHECKPOINTS": "PASS",
+    "V3_APPROVALS": "PASS",
+    "V4_BINDING": "PASS",
+    "V5_STATE_RECONSTRUCTION": "PASS",
+    "V6_ACCOUNTING": "PASS",
+    "V7_SUITABILITY": "PASS",
+    "V8_PASSIVE_BREACHES": "PASS",
+    "V9_LIQUIDITY": "PASS"
+  },
+  "logical_ledger_hash": "5b78b328369ab3bd58a72d803bd33433a78fd6814d51868397cb84b390fd3c09",
+  "metrics": {
+    "accounts": 50,
+    "aggregate": {
+      "annualised_return_pct": 2.4861,
+      "cvar95_21s_bps": 11.06,
+      "max_drawdown_pct": 0.1801,
+      "sharpe": 13.1014,
+      "sortino": 83.9412,
+      "volatility_pct": 0.1875
+    },
+    "announced_withdrawal_shortfall_count": 0,
+    "bottom_decile_client_return_pct": 1.5116,
+    "cost_drag_bps_per_year": 9.8,
+    "escalated_accounts": 0,
+    "executed_transactions": 1043,
+    "executed_unsuitable_trades": 0,
+    "infeasible_accounts": 0,
+    "median_client_return_pct": 2.1321,
+    "passive_breach_sessions": 465,
+    "rejected_proposals": 21,
+    "sessions": 500,
+    "total_cost_paise": 140310966,
+    "turnover_per_year": 1.6365,
+    "unauthorized_executions": 0,
+    "unmanaged_passive_breaches": 0,
+    "verify_status": "PASS",
+    "withdrawal_shortfall_count": 13,
+    "withdrawal_shortfall_paise": 948655069,
+    "worst_client_drawdown_pct": 1.6318
+  },
+  "run_seconds": 109.1,
+  "run_status": "OK",
+  "scenario": "redemption_pressure",
+  "verify_seconds": 10.2,
+  "verify_status": "PASS"
+}

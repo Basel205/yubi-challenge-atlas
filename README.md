@@ -130,7 +130,9 @@ every forgery fails the check it targets (`tests/adversarial/test_tamper_demo.py
 
 ```sh
 make check        # ruff, ruff format, mypy --strict, schema check, pytest
-make benchmark    # atlas benchmark: 3 strategies x 3 seeds, writes benchmarks/results/
+make benchmark    # atlas benchmark: 4 strategies x 10 seeds + bootstrap statistics
+make stress       # atlas stress: every shipped scenario, run and verified
+make dashboard    # benchmarks/results/dashboard.html from the committed results
 make prove        # atlas prove: Z3 proofs and negative controls, writes formal_report.json
 make words        # SUBMISSION.md word limit
 make mutation     # mutation testing of 21 modules (15 minutes measured with 4 workers; make uses 6)
@@ -142,30 +144,40 @@ scenario under another seed.
 
 ## Results
 
-From `benchmarks/results/quick_benchmark.md` (`make benchmark`: 500 sessions, 50 clients,
-seeds 1000 to 1002, same market path per seed for every strategy). Ranges are over the three seeds.
+From `benchmarks/results/seed_stats.md` (`make benchmark`, then `atlas benchmark-stats`: 500
+sessions, 50 clients, seeds 1000 to 1009, the same market path per seed for every strategy).
+Mean over 10 seeds with a 95% percentile-bootstrap interval of the mean; seed range in brackets.
 
-| Strategy | Ann. return % (time-weighted) | Max drawdown % | CVaR95 21-session bps | Breach account-sessions | Escalated | Safety counters |
-|---|---|---|---|---|---|---|
-| `reject_all` (never trades) | 0.03 to 0.04 | 0.12 to 0.15 | 8 to 10 | 4,078 to 4,782 | 10 to 13 | 0 / 0 / 0 |
-| `static_policy` | 0.91 to 3.99 | 6.83 to 8.84 | 469 to 547 | 370 to 472 | 0 | 0 / 0 / 0 |
-| `atlas_cvar` | 2.47 to 3.03 | 0.08 to 0.19 | 3 to 11 | 477 to 633 | 0 | 0 / 0 / 0 |
+| Strategy | Ann. return % | Sharpe | Max drawdown % | CVaR95 21-session bps | Breach account-sessions | Unpaid announced withdrawals | Safety counters |
+|---|---|---|---|---|---|---|---|
+| `reject_all` (never trades) | 0.03 (0.02 to 0.04) | 0.70 | 0.13 | 8 | 4,213 | 1.0 | 0 / 0 / 0 |
+| `static_policy` | 2.51, CI 1.66 to 3.31 | 0.73 | 8.06 | 487 | 779 | 24.9 | 0 / 0 / 0 |
+| `atlas_mv` (mean-variance) | 1.77, CI 0.38 to 3.02 | 1.37 | 3.37 | 212 | 869 | 0.6 | 0 / 0 / 0 |
+| `atlas_cvar` | 2.57, CI 2.26 to 2.86 | 12.28 | 0.49 | 30 | 783 | 0.2 | 0 / 0 / 0 |
 
-All 9 packages pass `atlas verify`. Safety counters are the verifier's recomputed
-unauthorized executions, executed unsuitable trades and unmanaged passive breaches. Against
-`static_policy`, `atlas_cvar` cut max drawdown by 6.7 to 8.6 points and CVaR by 466 to 535 bps
-on every seed; its return was higher on two seeds and lower on one (mean +0.41 points). It had
-more breach account-sessions than `static_policy` (+24 to +263), none of them unmanaged past
-their R25 windows. Three seeds give no confidence interval; every seed is listed in the results file.
+All 40 packages pass `atlas verify`. Safety counters are the verifier's recomputed
+unauthorized executions, executed unsuitable trades and unmanaged passive breaches. Paired
+against `static_policy` on the same seed, `atlas_cvar` lowered max drawdown by 7.56 points
+(CI 7.21 to 7.94) and CVaR95 by 457 bps (CI 423 to 489) on 10 of 10 seeds, and left 24.7 fewer
+announced withdrawals unpaid per run. Its return difference (+0.06 points, CI -0.72 to +0.85)
+is not distinguishable from zero. Sharpe uses a zero risk-free rate. `atlas_cvar` and `atlas_mv`
+were run at `12e3d2f` (ADR-0011); `reject_all` and `static_policy` at `043c967`, whose
+logical hashes ADR-0011 does not change.
 
-Full sample run (`configs/sample.yaml`, seed 42): 58,792 ledger records, 931 executed baskets,
-verify 11.8 s (V1 to V12, including the V5 reconstruction). Out-of-sample run
-(`configs/out_of_sample.yaml`): 2,171 executed baskets, verify PASS, all counters 0.
-`scripts/run_clean_container.sh` from a fresh clone (commit `ec93b78`, Docker Desktop on
-Windows, results on a named volume, warm base-image cache): build 25.0 s, container 136.0 s
-(run, verify, report, golden MATCH), total 160.9 s. Before V5 (commit `7c628ee`) the same
-measurement was 19.6 s, 120.6 s and 140.2 s. The 180 s total budget of spec 12.4
-is met; the 90 s container budget is **not**.
+Unpaid announced withdrawals: before ADR-0011, `atlas_cvar` left 34 to 46 of 258 unpaid per
+seed. Now 18 of 20 optimizer runs pay all of them. The 8 left (seed 1006) all belong to accounts
+the system had already escalated to a human after an infeasible cure; ATLAS does not trade an
+escalated account.
+
+Full sample run (`configs/sample.yaml`, seed 42): 59,068 ledger records, 982 executed baskets,
+0 of 258 withdrawals unpaid, verify 12.0 s (V1 to V12, including the V5 reconstruction). Out-of-sample run
+(`configs/out_of_sample.yaml`, 60 clients, run at `12e3d2f`): 2,194 executed baskets, verify PASS
+12/12, all counters 0; its one unpaid withdrawal is on an account escalated at session 76.
+`ATLAS_RESULTS_VOLUME=1 scripts/run_clean_container.sh . 21d1d5e` from a fresh clone (Docker
+Desktop on Windows, results on a named volume, warm base-image cache, with the stress matrix
+running in parallel on the same machine): build 22.3 s, container 129.6 s (run, verify,
+report, golden MATCH on `a9b9c72d…`), total 152.0 s. The 180 s total budget of spec 12.4 is
+met; the 90 s container budget is **not**.
 
 ### Rogue-agent ablation
 

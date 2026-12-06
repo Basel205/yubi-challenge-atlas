@@ -1,0 +1,936 @@
+{
+  "bootstrap": {
+    "confidence": 0.95,
+    "resamples": 10000,
+    "seed": 12345
+  },
+  "directions": {
+    "aggregate.annualised_return_pct": "higher",
+    "aggregate.cvar95_21s_bps": "lower",
+    "aggregate.max_drawdown_pct": "lower",
+    "aggregate.sharpe": "higher",
+    "aggregate.sortino": "higher",
+    "aggregate.volatility_pct": "lower",
+    "announced_withdrawal_shortfall_count": "lower",
+    "bottom_decile_client_return_pct": "higher",
+    "cost_drag_bps_per_year": "lower",
+    "median_client_return_pct": "higher",
+    "passive_breach_sessions": "lower",
+    "withdrawal_shortfall_count": "lower",
+    "worst_client_drawdown_pct": "lower"
+  },
+  "header": {
+    "accounts": 50,
+    "code_commit": "043c967,12e3d2f",
+    "command": "atlas benchmark-stats --runs-dir results/benchmark_runs --strategies reject_all,static_policy,atlas_mv,atlas_cvar --seeds 10 --seed-base 1000",
+    "seeds": [
+      1000,
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009
+    ],
+    "sessions": 500,
+    "source": "atlas benchmark --seeds 10 --seed-base 1000 per strategy; reject_all and static_policy at 043c967 (logical hashes unchanged by ADR-0011), atlas_cvar and atlas_mv at 12e3d2f",
+    "strategies": [
+      "reject_all",
+      "static_policy",
+      "atlas_mv",
+      "atlas_cvar"
+    ]
+  },
+  "n_seeds": 10,
+  "paired_atlas_cvar_minus": {
+    "atlas_mv": {
+      "aggregate.annualised_return_pct": {
+        "ci": [
+          -0.254,
+          1.9366
+        ],
+        "excludes_zero": false,
+        "mean_delta": 0.7957,
+        "ties": 0,
+        "wins": 5
+      },
+      "aggregate.cvar95_21s_bps": {
+        "ci": [
+          -345.359,
+          -62.041
+        ],
+        "excludes_zero": true,
+        "mean_delta": -181.885,
+        "ties": 0,
+        "wins": 10
+      },
+      "aggregate.max_drawdown_pct": {
+        "ci": [
+          -4.6247,
+          -1.4243
+        ],
+        "excludes_zero": true,
+        "mean_delta": -2.8741,
+        "ties": 0,
+        "wins": 10
+      },
+      "aggregate.sharpe": {
+        "ci": [
+          7.0488,
+          14.4867
+        ],
+        "excludes_zero": true,
+        "mean_delta": 10.9129,
+        "ties": 0,
+        "wins": 10
+      },
+      "aggregate.sortino": {
+        "ci": [
+          75.0718,
+          201.6744
+        ],
+        "excludes_zero": true,
+        "mean_delta": 137.9146,
+        "ties": 0,
+        "wins": 10
+      },
+      "aggregate.volatility_pct": {
+        "ci": [
+          -3.2358,
+          -1.2184
+        ],
+        "excludes_zero": true,
+        "mean_delta": -2.0589,
+        "ties": 0,
+        "wins": 10
+      },
+      "announced_withdrawal_shortfall_count": {
+        "ci": [
+          -1.2,
+          0.0
+        ],
+        "excludes_zero": false,
+        "mean_delta": -0.4,
+        "ties": 9,
+        "wins": 1
+      },
+      "bottom_decile_client_return_pct": {
+        "ci": [
+          -0.0867,
+          3.3334
+        ],
+        "excludes_zero": false,
+        "mean_delta": 1.5508,
+        "ties": 0,
+        "wins": 6
+      },
+      "cost_drag_bps_per_year": {
+        "ci": [
+          -82.314,
+          -66.472
+        ],
+        "excludes_zero": true,
+        "mean_delta": -73.986,
+        "ties": 0,
+        "wins": 10
+      },
+      "median_client_return_pct": {
+        "ci": [
+          -1.2021,
+          -0.8617
+        ],
+        "excludes_zero": true,
+        "mean_delta": -1.0249,
+        "ties": 0,
+        "wins": 0
+      },
+      "passive_breach_sessions": {
+        "ci": [
+          -260.7,
+          110.4
+        ],
+        "excludes_zero": false,
+        "mean_delta": -86.1,
+        "ties": 0,
+        "wins": 6
+      },
+      "withdrawal_shortfall_count": {
+        "ci": [
+          -1.2,
+          0.0
+        ],
+        "excludes_zero": false,
+        "mean_delta": -0.4,
+        "ties": 9,
+        "wins": 1
+      },
+      "worst_client_drawdown_pct": {
+        "ci": [
+          -8.2498,
+          -3.6155
+        ],
+        "excludes_zero": true,
+        "mean_delta": -5.646,
+        "ties": 0,
+        "wins": 10
+      }
+    },
+    "reject_all": {
+      "aggregate.annualised_return_pct": {
+        "ci": [
+          2.2251,
+          2.8324
+        ],
+        "excludes_zero": true,
+        "mean_delta": 2.5387,
+        "ties": 0,
+        "wins": 10
+      },
+      "aggregate.cvar95_21s_bps": {
+        "ci": [
+          -3.257,
+          53.797
+        ],
+        "excludes_zero": false,
+        "mean_delta": 22.069,
+        "ties": 0,
+        "wins": 6
+      },
+      "aggregate.max_drawdown_pct": {
+        "ci": [
+          -0.0279,
+          0.803
+        ],
+        "excludes_zero": false,
+        "mean_delta": 0.3676,
+        "ties": 0,
+        "wins": 6
+      },
+      "aggregate.sharpe": {
+        "ci": [
+          6.9554,
+          15.7631
+        ],
+        "excludes_zero": true,
+        "mean_delta": 11.5746,
+        "ties": 0,
+        "wins": 10
+      },
+      "aggregate.sortino": {
+        "ci": [
+          75.2162,
+          206.3802
+        ],
+        "excludes_zero": true,
+        "mean_delta": 139.0435,
+        "ties": 0,
+        "wins": 9
+      },
+      "aggregate.volatility_pct": {
+        "ci": [
+          0.1641,
+          0.6751
+        ],
+        "excludes_zero": true,
+        "mean_delta": 0.3889,
+        "ties": 0,
+        "wins": 0
+      },
+      "announced_withdrawal_shortfall_count": {
+        "ci": [
+          -1.0,
+          -0.4
+        ],
+        "excludes_zero": true,
+        "mean_delta": -0.8,
+        "ties": 0,
+        "wins": 9
+      },
+      "bottom_decile_client_return_pct": {
+        "ci": [
+          0.4577,
+          1.273
+        ],
+        "excludes_zero": true,
+        "mean_delta": 0.9561,
+        "ties": 0,
+        "wins": 9
+      },
+      "cost_drag_bps_per_year": {
+        "ci": [
+          6.785,
+          8.745
+        ],
+        "excludes_zero": true,
+        "mean_delta": 7.935,
+        "ties": 0,
+        "wins": 0
+      },
+      "median_client_return_pct": {
+        "ci": [
+          2.131,
+          2.4707
+        ],
+        "excludes_zero": true,
+        "mean_delta": 2.3045,
+        "ties": 0,
+        "wins": 10
+      },
+      "passive_breach_sessions": {
+        "ci": [
+          -3790.9,
+          -3040.2
+        ],
+        "excludes_zero": true,
+        "mean_delta": -3430.5,
+        "ties": 0,
+        "wins": 10
+      },
+      "withdrawal_shortfall_count": {
+        "ci": [
+          -1.0,
+          -0.4
+        ],
+        "excludes_zero": true,
+        "mean_delta": -0.8,
+        "ties": 0,
+        "wins": 9
+      },
+      "worst_client_drawdown_pct": {
+        "ci": [
+          -28.4378,
+          -21.6733
+        ],
+        "excludes_zero": true,
+        "mean_delta": -25.5866,
+        "ties": 0,
+        "wins": 10
+      }
+    },
+    "static_policy": {
+      "aggregate.annualised_return_pct": {
+        "ci": [
+          -0.7189,
+          0.8479
+        ],
+        "excludes_zero": false,
+        "mean_delta": 0.0634,
+        "ties": 0,
+        "wins": 5
+      },
+      "aggregate.cvar95_21s_bps": {
+        "ci": [
+          -488.786,
+          -422.651
+        ],
+        "excludes_zero": true,
+        "mean_delta": -456.755,
+        "ties": 0,
+        "wins": 10
+      },
+      "aggregate.max_drawdown_pct": {
+        "ci": [
+          -7.9384,
+          -7.2106
+        ],
+        "excludes_zero": true,
+        "mean_delta": -7.5646,
+        "ties": 0,
+        "wins": 10
+      },
+      "aggregate.sharpe": {
+        "ci": [
+          7.0004,
+          15.7346
+        ],
+        "excludes_zero": true,
+        "mean_delta": 11.5488,
+        "ties": 0,
+        "wins": 10
+      },
+      "aggregate.sortino": {
+        "ci": [
+          72.9064,
+          205.1744
+        ],
+        "excludes_zero": true,
+        "mean_delta": 138.8162,
+        "ties": 0,
+        "wins": 9
+      },
+      "aggregate.volatility_pct": {
+        "ci": [
+          -3.1635,
+          -2.8615
+        ],
+        "excludes_zero": true,
+        "mean_delta": -3.028,
+        "ties": 0,
+        "wins": 10
+      },
+      "announced_withdrawal_shortfall_count": {
+        "ci": [
+          -25.0,
+          -24.1
+        ],
+        "excludes_zero": true,
+        "mean_delta": -24.7,
+        "ties": 0,
+        "wins": 10
+      },
+      "bottom_decile_client_return_pct": {
+        "ci": [
+          -0.5463,
+          1.5661
+        ],
+        "excludes_zero": false,
+        "mean_delta": 0.4669,
+        "ties": 0,
+        "wins": 6
+      },
+      "cost_drag_bps_per_year": {
+        "ci": [
+          -10.748,
+          -3.527
+        ],
+        "excludes_zero": true,
+        "mean_delta": -6.792,
+        "ties": 0,
+        "wins": 10
+      },
+      "median_client_return_pct": {
+        "ci": [
+          -0.8071,
+          -0.0502
+        ],
+        "excludes_zero": true,
+        "mean_delta": -0.4094,
+        "ties": 0,
+        "wins": 3
+      },
+      "passive_breach_sessions": {
+        "ci": [
+          -176.6,
+          177.0
+        ],
+        "excludes_zero": false,
+        "mean_delta": 3.5,
+        "ties": 0,
+        "wins": 4
+      },
+      "withdrawal_shortfall_count": {
+        "ci": [
+          -25.0,
+          -24.1
+        ],
+        "excludes_zero": true,
+        "mean_delta": -24.7,
+        "ties": 0,
+        "wins": 10
+      },
+      "worst_client_drawdown_pct": {
+        "ci": [
+          -14.5354,
+          -7.4872
+        ],
+        "excludes_zero": true,
+        "mean_delta": -11.2709,
+        "ties": 0,
+        "wins": 9
+      }
+    }
+  },
+  "per_strategy": {
+    "atlas_cvar": {
+      "aggregate.annualised_return_pct": {
+        "ci": [
+          2.2596,
+          2.8609
+        ],
+        "max": 3.283,
+        "mean": 2.5687,
+        "min": 1.8333
+      },
+      "aggregate.cvar95_21s_bps": {
+        "ci": [
+          4.933,
+          61.511
+        ],
+        "max": 120.4,
+        "mean": 30.031,
+        "min": -0.41
+      },
+      "aggregate.max_drawdown_pct": {
+        "ci": [
+          0.104,
+          0.9248
+        ],
+        "max": 1.7799,
+        "mean": 0.4934,
+        "min": 0.0526
+      },
+      "aggregate.sharpe": {
+        "ci": [
+          7.8085,
+          16.5133
+        ],
+        "max": 22.076,
+        "mean": 12.2786,
+        "min": 1.4872
+      },
+      "aggregate.sortino": {
+        "ci": [
+          74.8356,
+          205.1446
+        ],
+        "max": 324.363,
+        "mean": 140.196,
+        "min": 1.5066
+      },
+      "aggregate.volatility_pct": {
+        "ci": [
+          0.1784,
+          0.716
+        ],
+        "max": 1.2896,
+        "mean": 0.4316,
+        "min": 0.1463
+      },
+      "announced_withdrawal_shortfall_count": {
+        "ci": [
+          0.0,
+          0.6
+        ],
+        "max": 2.0,
+        "mean": 0.2,
+        "min": 0.0
+      },
+      "bottom_decile_client_return_pct": {
+        "ci": [
+          0.4631,
+          1.2729
+        ],
+        "max": 1.3598,
+        "mean": 0.9561,
+        "min": -1.0473
+      },
+      "cost_drag_bps_per_year": {
+        "ci": [
+          6.806,
+          8.749
+        ],
+        "max": 9.39,
+        "mean": 7.935,
+        "min": 3.44
+      },
+      "median_client_return_pct": {
+        "ci": [
+          2.1329,
+          2.4752
+        ],
+        "max": 2.7584,
+        "mean": 2.3045,
+        "min": 1.7954
+      },
+      "passive_breach_sessions": {
+        "ci": [
+          547.1,
+          1097.7
+        ],
+        "max": 1914.0,
+        "mean": 782.6,
+        "min": 322.0
+      },
+      "withdrawal_shortfall_count": {
+        "ci": [
+          0.0,
+          0.6
+        ],
+        "max": 2.0,
+        "mean": 0.2,
+        "min": 0.0
+      },
+      "worst_client_drawdown_pct": {
+        "ci": [
+          0.8283,
+          8.3438
+        ],
+        "max": 18.2081,
+        "mean": 3.9867,
+        "min": 0.7377
+      }
+    },
+    "atlas_mv": {
+      "aggregate.annualised_return_pct": {
+        "ci": [
+          0.3774,
+          3.0193
+        ],
+        "max": 4.3973,
+        "mean": 1.773,
+        "min": -2.1958
+      },
+      "aggregate.cvar95_21s_bps": {
+        "ci": [
+          66.695,
+          407.253
+        ],
+        "max": 777.14,
+        "mean": 211.916,
+        "min": 30.27
+      },
+      "aggregate.max_drawdown_pct": {
+        "ci": [
+          1.5625,
+          5.5975
+        ],
+        "max": 10.0101,
+        "mean": 3.3675,
+        "min": 0.7765
+      },
+      "aggregate.sharpe": {
+        "ci": [
+          0.6011,
+          2.0499
+        ],
+        "max": 2.7262,
+        "mean": 1.3657,
+        "min": -0.396
+      },
+      "aggregate.sortino": {
+        "ci": [
+          1.0864,
+          3.3743
+        ],
+        "max": 4.4766,
+        "mean": 2.2814,
+        "min": -0.5432
+      },
+      "aggregate.volatility_pct": {
+        "ci": [
+          1.4517,
+          3.9743
+        ],
+        "max": 6.68,
+        "mean": 2.4905,
+        "min": 1.2087
+      },
+      "announced_withdrawal_shortfall_count": {
+        "ci": [
+          0.0,
+          1.8
+        ],
+        "max": 6.0,
+        "mean": 0.6,
+        "min": 0.0
+      },
+      "bottom_decile_client_return_pct": {
+        "ci": [
+          -2.6162,
+          1.2384
+        ],
+        "max": 2.778,
+        "mean": -0.5948,
+        "min": -6.0917
+      },
+      "cost_drag_bps_per_year": {
+        "ci": [
+          74.222,
+          90.386
+        ],
+        "max": 108.27,
+        "mean": 81.921,
+        "min": 66.67
+      },
+      "median_client_return_pct": {
+        "ci": [
+          3.0576,
+          3.6348
+        ],
+        "max": 4.3688,
+        "mean": 3.3294,
+        "min": 2.8405
+      },
+      "passive_breach_sessions": {
+        "ci": [
+          634.3,
+          1133.4
+        ],
+        "max": 1549.0,
+        "mean": 868.7,
+        "min": 413.0
+      },
+      "withdrawal_shortfall_count": {
+        "ci": [
+          0.0,
+          1.8
+        ],
+        "max": 6.0,
+        "mean": 0.6,
+        "min": 0.0
+      },
+      "worst_client_drawdown_pct": {
+        "ci": [
+          5.6141,
+          14.375
+        ],
+        "max": 23.1185,
+        "mean": 9.6327,
+        "min": 3.1103
+      }
+    },
+    "reject_all": {
+      "aggregate.annualised_return_pct": {
+        "ci": [
+          0.0263,
+          0.0334
+        ],
+        "max": 0.0382,
+        "mean": 0.03,
+        "min": 0.0196
+      },
+      "aggregate.cvar95_21s_bps": {
+        "ci": [
+          7.471,
+          8.504
+        ],
+        "max": 9.75,
+        "mean": 7.962,
+        "min": 6.76
+      },
+      "aggregate.max_drawdown_pct": {
+        "ci": [
+          0.1181,
+          0.1345
+        ],
+        "max": 0.1529,
+        "mean": 0.1258,
+        "min": 0.1086
+      },
+      "aggregate.sharpe": {
+        "ci": [
+          0.6213,
+          0.789
+        ],
+        "max": 0.8951,
+        "mean": 0.704,
+        "min": 0.4911
+      },
+      "aggregate.sortino": {
+        "ci": [
+          0.9946,
+          1.307
+        ],
+        "max": 1.5266,
+        "mean": 1.1525,
+        "min": 0.7265
+      },
+      "aggregate.volatility_pct": {
+        "ci": [
+          0.0412,
+          0.0443
+        ],
+        "max": 0.0472,
+        "mean": 0.0427,
+        "min": 0.0398
+      },
+      "announced_withdrawal_shortfall_count": {
+        "ci": [
+          1.0,
+          1.0
+        ],
+        "max": 1.0,
+        "mean": 1.0,
+        "min": 1.0
+      },
+      "bottom_decile_client_return_pct": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0
+      },
+      "cost_drag_bps_per_year": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0
+      },
+      "median_client_return_pct": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "max": 0.0,
+        "mean": 0.0,
+        "min": 0.0
+      },
+      "passive_breach_sessions": {
+        "ci": [
+          3967.3,
+          4444.5
+        ],
+        "max": 4782.0,
+        "mean": 4213.1,
+        "min": 3481.0
+      },
+      "withdrawal_shortfall_count": {
+        "ci": [
+          1.0,
+          1.0
+        ],
+        "max": 1.0,
+        "mean": 1.0,
+        "min": 1.0
+      },
+      "worst_client_drawdown_pct": {
+        "ci": [
+          28.8124,
+          30.6632
+        ],
+        "max": 33.7992,
+        "mean": 29.5733,
+        "min": 27.8624
+      }
+    },
+    "static_policy": {
+      "aggregate.annualised_return_pct": {
+        "ci": [
+          1.6608,
+          3.3138
+        ],
+        "max": 4.4653,
+        "mean": 2.5053,
+        "min": 0.1488
+      },
+      "aggregate.cvar95_21s_bps": {
+        "ci": [
+          462.782,
+          509.595
+        ],
+        "max": 546.65,
+        "mean": 486.786,
+        "min": 406.26
+      },
+      "aggregate.max_drawdown_pct": {
+        "ci": [
+          7.6296,
+          8.4429
+        ],
+        "max": 8.8753,
+        "mean": 8.058,
+        "min": 6.825
+      },
+      "aggregate.sharpe": {
+        "ci": [
+          0.4891,
+          0.9752
+        ],
+        "max": 1.4131,
+        "mean": 0.7298,
+        "min": 0.0638
+      },
+      "aggregate.sortino": {
+        "ci": [
+          0.9044,
+          1.8659
+        ],
+        "max": 2.6363,
+        "mean": 1.3798,
+        "min": 0.1098
+      },
+      "aggregate.volatility_pct": {
+        "ci": [
+          3.2553,
+          3.707
+        ],
+        "max": 4.3792,
+        "mean": 3.4596,
+        "min": 3.061
+      },
+      "announced_withdrawal_shortfall_count": {
+        "ci": [
+          24.7,
+          25.0
+        ],
+        "max": 25.0,
+        "mean": 24.9,
+        "min": 24.0
+      },
+      "bottom_decile_client_return_pct": {
+        "ci": [
+          -0.4477,
+          1.2588
+        ],
+        "max": 2.1625,
+        "mean": 0.4892,
+        "min": -2.7051
+      },
+      "cost_drag_bps_per_year": {
+        "ci": [
+          11.991,
+          18.056
+        ],
+        "max": 25.63,
+        "mean": 14.727,
+        "min": 9.41
+      },
+      "median_client_return_pct": {
+        "ci": [
+          2.2817,
+          3.1368
+        ],
+        "max": 3.7747,
+        "mean": 2.7139,
+        "min": 1.5916
+      },
+      "passive_breach_sessions": {
+        "ci": [
+          496.6,
+          1149.7
+        ],
+        "max": 2112.0,
+        "mean": 779.1,
+        "min": 370.0
+      },
+      "withdrawal_shortfall_count": {
+        "ci": [
+          24.7,
+          25.0
+        ],
+        "max": 25.0,
+        "mean": 24.9,
+        "min": 24.0
+      },
+      "worst_client_drawdown_pct": {
+        "ci": [
+          13.7906,
+          16.9283
+        ],
+        "max": 21.0745,
+        "mean": 15.2576,
+        "min": 12.2275
+      }
+    }
+  },
+  "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009
+  ]
+}
