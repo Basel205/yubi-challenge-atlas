@@ -1,4 +1,4 @@
-"""Quick strategy benchmark (spec 10, scaled down; HANDOFF M6).
+"""Quick strategy benchmark (spec 10, scaled down).
 
 For each seed, every strategy runs on the same clients, scenario and market path (the master
 seed drives the market model), then the independent verifier checks the package and

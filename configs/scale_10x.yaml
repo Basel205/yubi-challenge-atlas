@@ -1,4 +1,4 @@
-# 10x scale run (HANDOFF 3.4): the sample config with 500 clients (the 50 sample clients plus
+# 10x scale run (SUBMISSION section 7): the sample config with 500 clients (the 50 sample clients plus
 # 450 more from the same generator and seed). Generate with: python scripts/generate_datasets.py --variant scale
 master_seed: 42
 calendar: configs/calendar_in.yaml

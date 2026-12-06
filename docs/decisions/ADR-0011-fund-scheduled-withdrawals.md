@@ -1,8 +1,8 @@
 # ADR-0011: Fund Scheduled Client Withdrawals Before They Fall Due
 
 - **Date:** 2026-12-06
-- **Status:** Accepted. Approved by the candidate on 2026-12-06 ("Yes, fix it", decision D1 in
-  `docs/IMPROVEMENT_PLAN.md`). This changes the golden logical hash.
+- **Status:** Accepted — approved by the candidate (Basel Ali Khan) on 2026-12-06. This changes
+  the golden logical hash.
 - **Sections:** 5.3 (scheduled withdrawals), 7 (decision layer), 9.8 and 12.5 (golden hash)
 
 ## Context
@@ -72,7 +72,8 @@ Scope limits:
 2. **Pay the shortfall later from the next proceeds.** Rejected. Section 5.3 defines a scheduled
    withdrawal by its session. A late payment is still a failure to the client, and the event
    step semantics are frozen.
-3. **Document it as a limitation.** This was the bail-out if the fix was not green by 13:00 IST.
+3. **Document it as a limitation.** Rejected: the defect harms clients and the fix is local
+   to the rebalancing agent.
 
 ## Measured effect
 

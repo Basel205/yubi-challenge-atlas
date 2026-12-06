@@ -51,7 +51,7 @@ def generate_synthetic_and_sample(*, master_seed: int = 42) -> tuple[Path, Path]
 
 
 def generate_scale(*, master_seed: int = 42, num_clients: int = 500) -> tuple[Path, Path]:
-    """10x scale set (HANDOFF 3.4): the sample universe with ``num_clients`` clients.
+    """10x scale set (SUBMISSION section 7): the sample universe with ``num_clients`` clients.
 
     Same master seed, so the instrument book is identical to the sample's; only the client
     population grows. Edge fixtures are included as in the sample.

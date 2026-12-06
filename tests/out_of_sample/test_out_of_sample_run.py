@@ -1,10 +1,10 @@
-"""Out-of-sample run (spec 7.10, HANDOFF M5).
+"""Out-of-sample run (spec 7.10).
 
 ``configs/out_of_sample.yaml`` uses a different master seed (7777), a different universe (OOS*
 instruments in other sectors), different clients and the OOS stress scenario. The same code
 must trade on it, pass the independent verifier and report zero safety violations. The test
-runs the first 30 sessions to stay fast; the full 500-session result is recorded in
-WORKSTREAM_STATUS.md with the command that produced it.
+runs the first 30 sessions to stay fast; the full 500-session result is in README.md
+(Results) with the command that produced it.
 """
 
 import json
